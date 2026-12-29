@@ -344,6 +344,7 @@
   }
   .sub-btn:hover { filter: brightness(1.06); }
   .sub-btn:active { transform: scale(0.97); }
+  .sub-btn:disabled, .btn-unsub:disabled { opacity: 0.55; cursor: not-allowed; filter: none; transform: none; }
   .btn-unsub {
     min-height: 48px;
     padding: 0 16px;
@@ -752,19 +753,23 @@
       <section class="block" id="notify" aria-labelledby="notify-title" style="padding-top:0;">
         <div class="subscribe-card">
           <h3 id="notify-title">🔔 새 게임 · 업데이트 알림 받기</h3>
-          <form id="subscribe-form" class="sub-form"
+          <form id="subscribe-form" class="sub-form" novalidate
                 action="https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/formResponse"
                 method="POST" target="gform-target">
             <div class="sub-row">
-              <input id="sub-email" type="email" name="entry.337354717" required
+              <input id="sub-email" type="email" name="entry.337354717" required maxlength="120"
                      placeholder="이메일 주소 입력" autocomplete="email" inputmode="email" aria-label="이메일 주소">
               <input id="sub-type" type="hidden" name="entry.2034862175" value="구독 신청">
+              <!-- 허니팟(봇 트랩): 사람 눈에는 보이지 않음. 값이 채워지면 자동화 봇으로 보고 전송하지 않습니다. -->
+              <input id="sub-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                     style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
               <button id="sub-apply" class="sub-btn" type="submit">알림 받기</button>
               <button id="sub-cancel" class="btn-unsub" type="button">구독 해지</button>
             </div>
             <p class="sub-note">새 게임 출시 소식만 가볍게 보내드려요. 광고 스팸 없음 ·
               <a id="sub-open" href="https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/viewform?usp=pp_url&amp;entry.2034862175=%EA%B5%AC%EB%8F%85%20%EC%8B%A0%EC%B2%AD" target="_blank" rel="noopener">새 창에서 신청하기</a>
             </p>
+            <p class="sub-note">🛡️ 자동 도배 방지 적용 · 이메일은 새 게임 알림 외에 사용하지 않아요</p>
             <p id="sub-msg" class="sub-msg" role="status" aria-live="polite"></p>
           </form>
           <iframe id="gform-target" name="gform-target" title="구글 폼 제출" style="display:none" aria-hidden="true" tabindex="-1"></iframe>
@@ -787,19 +792,134 @@
     var typeField = document.getElementById('sub-type');
     var msg = document.getElementById('sub-msg');
     var openLink = document.getElementById('sub-open');
+    var honeypot = document.getElementById('sub-website');
+    var btnApply = document.getElementById('sub-apply');
+    var btnCancel = document.getElementById('sub-cancel');
     var FORM_VIEW = 'https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/viewform?usp=pp_url&entry.2034862175=%EA%B5%AC%EB%8F%85%20%EC%8B%A0%EC%B2%AD';
     var MSG_APPLY = '✅ 구독 신청 완료! 새 게임이 나오면 가장 먼저 알려 드릴게요.';
     var MSG_CANCEL = '✅ 구독 해지 요청이 접수되었습니다. 다음 발송부터 제외해 드릴게요.';
     var MSG_EMPTY = '이메일 주소를 입력해 주세요.';
+    var MSG_INVALID = '이메일 주소 형식을 확인해 주세요.';
+    var MSG_TOO_FAST = '자동 등록 방지를 위해 페이지가 열린 뒤 잠시 후 다시 시도해 주세요.';
+    var MSG_DUPLICATE = '이미 구독 신청된 이메일입니다.';
+    var MSG_LIMIT = '짧은 시간에 요청이 너무 많았어요. 24시간 후 다시 시도해 주세요.';
 
+    /* 과다 등록 · 자동화 봇 방어 설정 */
+    var MIN_DWELL_MS = 2000;          /* 페이지 로드 후 최소 체류 시간 */
+    var COOLDOWN_MS = 60000;          /* 연속 요청 쿨다운 60초 */
+    var MAX_PER_DAY = 3;              /* 24시간 내 최대 전송 횟수 */
+    var DAY_MS = 24 * 60 * 60 * 1000;
+    var LOCK_MS = 1500;               /* 전송 중 버튼 잠금 시간 */
+    var LS_LOG = 'xionsoft_sub_log_v1';
+    var LS_EMAILS = 'xionsoft_sub_emails_v1';
+    var EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+    var UNSAFE_RE = /[\r\n\t<>"'\\]/;
+
+    var hasPerf = !!(window.performance && typeof performance.now === 'function');
+    var pageStart = hasPerf ? performance.now() : Date.now();
+    var sending = false;
+
+    function elapsed() {
+      return (hasPerf ? performance.now() : Date.now()) - pageStart;
+    }
+    function readList(key) {
+      try {
+        var v = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+    function writeList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+    }
     function show(text, isError) {
       msg.textContent = text;
       msg.className = 'sub-msg show' + (isError ? ' err' : '');
+    }
+    function setBusy(busy) {
+      sending = busy;
+      btnApply.disabled = busy;
+      btnCancel.disabled = busy;
     }
     function syncOpenLink() {
       var v = email.value.trim();
       openLink.href = FORM_VIEW + (v ? '&entry.337354717=' + encodeURIComponent(v) : '');
     }
+
+    function handle(type) {
+      if (sending) return;
+      var isUnsub = (type === '구독 해지');
+      var successText = isUnsub ? MSG_CANCEL : MSG_APPLY;
+
+      /* 1) 허니팟에 값이 있으면 봇 → 실제 전송 없이 성공한 척 조용히 무시 */
+      if (honeypot && honeypot.value) {
+        show(successText, false);
+        return;
+      }
+
+      /* 2) 이메일 정규화(trim·소문자) 및 엄격 검증 */
+      var v = (email.value || '').trim().toLowerCase();
+      if (!v) {
+        show(MSG_EMPTY, true);
+        email.focus();
+        return;
+      }
+      if (v.length > 120 || UNSAFE_RE.test(v) || !EMAIL_RE.test(v)) {
+        show(MSG_INVALID, true);
+        email.focus();
+        return;
+      }
+      email.value = v;
+
+      /* 3) 최소 체류 시간(2초) 미만이면 자동화 봇으로 간주해 차단 */
+      if (elapsed() < MIN_DWELL_MS) {
+        show(MSG_TOO_FAST, true);
+        return;
+      }
+
+      /* 4) 60초 쿨다운 · 24시간 내 최대 3회 */
+      var now = Date.now();
+      var log = readList(LS_LOG).filter(function (t) {
+        return typeof t === 'number' && t <= now && now - t < DAY_MS;
+      });
+      if (log.length >= MAX_PER_DAY) {
+        writeList(LS_LOG, log);
+        show(MSG_LIMIT, true);
+        return;
+      }
+      var last = log.length ? Math.max.apply(null, log) : 0;
+      if (last && now - last < COOLDOWN_MS) {
+        var wait = Math.ceil((COOLDOWN_MS - (now - last)) / 1000);
+        show('잠시 후 다시 시도해 주세요 (' + wait + '초)', true);
+        return;
+      }
+
+      /* 5) 이미 구독 신청 완료한 이메일은 재전송 차단 (해지 시에는 목록에서 제거) */
+      var emails = readList(LS_EMAILS).filter(function (x) { return typeof x === 'string'; });
+      if (!isUnsub && emails.indexOf(v) !== -1) {
+        show(MSG_DUPLICATE, true);
+        return;
+      }
+
+      /* 6) 실제 전송: 이력 저장 → 버튼 잠금 → 숨김 iframe으로 POST */
+      log.push(now);
+      writeList(LS_LOG, log);
+      if (isUnsub) {
+        writeList(LS_EMAILS, emails.filter(function (x) { return x !== v; }));
+      } else {
+        emails.push(v);
+        writeList(LS_EMAILS, emails.slice(-50));
+      }
+
+      typeField.value = type;
+      setBusy(true);
+      show(successText, false);
+      HTMLFormElement.prototype.submit.call(form);
+      setTimeout(function () {
+        setBusy(false);
+        if (isUnsub) typeField.value = '구독 신청';
+      }, LOCK_MS);
+    }
+
     email.addEventListener('input', function () {
       syncOpenLink();
       if (msg.classList.contains('err')) {
@@ -809,26 +929,14 @@
     });
     openLink.addEventListener('click', syncOpenLink);
 
-    form.addEventListener('submit', function () {
-      typeField.value = '구독 신청';
-      show(MSG_APPLY, false);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      handle('구독 신청');
     });
-
-    document.getElementById('sub-cancel').addEventListener('click', function () {
-      if (!email.value.trim()) {
-        show(MSG_EMPTY, true);
-        email.focus();
-        return;
-      }
-      if (!email.checkValidity()) {
-        email.reportValidity();
-        return;
-      }
-      typeField.value = '구독 해지';
-      show(MSG_CANCEL, false);
-      HTMLFormElement.prototype.submit.call(form);
-      setTimeout(function () { typeField.value = '구독 신청'; }, 1000);
+    btnCancel.addEventListener('click', function () {
+      handle('구독 해지');
     });
+    syncOpenLink();
   })();
   </script>
 
