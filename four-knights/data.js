@@ -100,7 +100,7 @@ const NODES=[],KEY={},ROADS=[];
 // 성까지 남은 칸 수: 순위와 앞뒤 구분에 쓴다
 const LEFT=(()=>{const D=NODES.map(()=>999),q=[KEY.K];D[KEY.K]=0;while(q.length){const a=q.shift();for(const e of NODES[a].e)if(D[e]===999){D[e]=D[a]+1;q.push(e)}}return D})(),PROG=i=>1-LEFT[i]/LEFT[0];
 // 해안가 사냥 퀘스트(소금 해안)가 진행 중일 때 지도에 띄울 '해안가' 이름표 자리: 해안 칸 오른쪽 빈 틈, 방앗간마을·갈매기마을 이름표 사이
-const COAST=(()=>{const c=NODES.filter(n=>n.r==='coast');return{n:'해안가',x:Math.max(...c.map(n=>n.x))+1.7,y:(YS.B+YS.G)/2}})(),coastOn=p=>Object.keys(p.qs).some(k=>QUEST[k].r==='coast');
+const COAST=(()=>{const c=NODES.filter(n=>n.r==='coast');return{n:'해안가',x:Math.max(...c.map(n=>n.x))+1.7,y:(YS.B+YS.G)/2-2.4}})(),coastOn=p=>Object.keys(p.qs).some(k=>QUEST[k].r==='coast');
 const TN={battle:'전투',chest:'보물',event:'사건',spring:'샘물',town:'마을',boss:'관문',treasure:'큰 보물',elite:'강적',warp:'지름길',slide:'산사태'};
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를');
 const ga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
