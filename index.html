@@ -536,7 +536,13 @@
       var v = email.value.trim();
       openLink.href = FORM_VIEW + (v ? '&entry.337354717=' + encodeURIComponent(v) : '');
     }
-    email.addEventListener('input', syncOpenLink);
+    email.addEventListener('input', function () {
+      syncOpenLink();
+      if (msg.classList.contains('err')) {
+        msg.textContent = '';
+        msg.className = 'sub-msg';
+      }
+    });
     openLink.addEventListener('click', syncOpenLink);
 
     form.addEventListener('submit', function () {
