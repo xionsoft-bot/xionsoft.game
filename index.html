@@ -286,6 +286,98 @@
     color: var(--muted);
   }
 
+  /* Subscribe Card (새 게임 알림 구독 — 구글 폼 연동) */
+  .subscribe-card {
+    background: linear-gradient(145deg, #12121a 0%, #0d0d14 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 22px 20px;
+  }
+  .subscribe-card h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--gold-hi);
+  }
+  .sub-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .sub-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sub-row input[type="email"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(8, 8, 12, 0.7);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .sub-row input[type="email"]::placeholder { color: rgba(166, 157, 137, 0.75); }
+  .sub-row input[type="email"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(230, 198, 124, 0.16);
+  }
+  .sub-btn {
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f3da9b 0%, #c49844 100%);
+    color: #161108;
+    font-weight: 800;
+    font-size: 15px;
+    border: 1px solid #f8e8ba;
+    box-shadow: 0 8px 22px rgba(230, 198, 124, 0.22);
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .sub-btn:hover { filter: brightness(1.06); }
+  .sub-btn:active { transform: scale(0.97); }
+  .btn-unsub {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn-unsub:hover { border-color: var(--card-border); color: var(--gold-hi); }
+  .sub-note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .sub-note a {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .sub-note a:hover { color: var(--gold-hi); }
+  .sub-msg {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--gold-hi);
+    display: none;
+  }
+  .sub-msg.show { display: block; }
+  .sub-msg.err { color: #f2b8a0; }
+
   footer {
     margin-top: 24px;
     padding: 24px 0 max(32px, env(safe-area-inset-bottom));
@@ -391,6 +483,29 @@
           </div>
         </div>
       </section>
+
+      <!-- 새 게임 알림 구독 (Google Forms formResponse POST → 숨김 iframe) -->
+      <section class="block" id="notify" aria-labelledby="notify-title" style="padding-top:0;">
+        <div class="subscribe-card">
+          <h3 id="notify-title">🔔 새 게임 · 업데이트 알림 받기</h3>
+          <form id="subscribe-form" class="sub-form"
+                action="https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/formResponse"
+                method="POST" target="gform-target">
+            <div class="sub-row">
+              <input id="sub-email" type="email" name="entry.337354717" required
+                     placeholder="이메일 주소 입력" autocomplete="email" inputmode="email" aria-label="이메일 주소">
+              <input id="sub-type" type="hidden" name="entry.2034862175" value="구독 신청">
+              <button id="sub-apply" class="sub-btn" type="submit">알림 받기</button>
+              <button id="sub-cancel" class="btn-unsub" type="button">구독 해지</button>
+            </div>
+            <p class="sub-note">새 게임 출시 소식만 가볍게 보내드려요. 광고 스팸 없음 ·
+              <a id="sub-open" href="https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/viewform?usp=pp_url&amp;entry.2034862175=%EA%B5%AC%EB%8F%85%20%EC%8B%A0%EC%B2%AD" target="_blank" rel="noopener">새 창에서 신청하기</a>
+            </p>
+            <p id="sub-msg" class="sub-msg" role="status" aria-live="polite"></p>
+          </form>
+          <iframe id="gform-target" name="gform-target" title="구글 폼 제출" style="display:none" aria-hidden="true" tabindex="-1"></iframe>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -401,5 +516,50 @@
       </div>
     </footer>
   </div>
+  <script>
+  (function () {
+    var form = document.getElementById('subscribe-form');
+    var email = document.getElementById('sub-email');
+    var typeField = document.getElementById('sub-type');
+    var msg = document.getElementById('sub-msg');
+    var openLink = document.getElementById('sub-open');
+    var FORM_VIEW = 'https://docs.google.com/forms/d/e/1FAIpQLSdDLIfwrPKT6dEwb4omJvSqYRfsMbDZrP9cGbnGR57hPDWkfA/viewform?usp=pp_url&entry.2034862175=%EA%B5%AC%EB%8F%85%20%EC%8B%A0%EC%B2%AD';
+    var MSG_APPLY = '✅ 구독 신청 완료! 새 게임이 나오면 가장 먼저 알려 드릴게요.';
+    var MSG_CANCEL = '✅ 구독 해지 요청이 접수되었습니다. 다음 발송부터 제외해 드릴게요.';
+    var MSG_EMPTY = '이메일 주소를 입력해 주세요.';
+
+    function show(text, isError) {
+      msg.textContent = text;
+      msg.className = 'sub-msg show' + (isError ? ' err' : '');
+    }
+    function syncOpenLink() {
+      var v = email.value.trim();
+      openLink.href = FORM_VIEW + (v ? '&entry.337354717=' + encodeURIComponent(v) : '');
+    }
+    email.addEventListener('input', syncOpenLink);
+    openLink.addEventListener('click', syncOpenLink);
+
+    form.addEventListener('submit', function () {
+      typeField.value = '구독 신청';
+      show(MSG_APPLY, false);
+    });
+
+    document.getElementById('sub-cancel').addEventListener('click', function () {
+      if (!email.value.trim()) {
+        show(MSG_EMPTY, true);
+        email.focus();
+        return;
+      }
+      if (!email.checkValidity()) {
+        email.reportValidity();
+        return;
+      }
+      typeField.value = '구독 해지';
+      show(MSG_CANCEL, false);
+      HTMLFormElement.prototype.submit.call(form);
+      setTimeout(function () { typeField.value = '구독 신청'; }, 1000);
+    });
+  })();
+  </script>
 </body>
 </html>
