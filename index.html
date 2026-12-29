@@ -630,12 +630,60 @@
     color: var(--muted);
     font-size: 12.5px;
     display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  footer a:hover { color: var(--gold); }
+
+  /* XIONSOFT 패밀리 사이트 */
+  .family-title {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+  }
+  .family-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .family-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(230, 198, 124, 0.05);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .family-link:hover {
+    border-color: var(--gold);
+    background: rgba(230, 198, 124, 0.1);
+  }
+  .family-link strong {
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .family-link:hover strong { color: var(--gold-hi); }
+  .family-link span {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .footer-base {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  footer a:hover { color: var(--gold); }
+  @media (max-width: 640px) {
+    .family-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   @media (min-width: 820px) {
     .featured-card {
@@ -778,10 +826,33 @@
     </main>
 
     <footer>
-      <div>© 2026 XIONSOFT Interactive Studio · All rights reserved.</div>
-      <div style="display:flex;gap:14px;">
-        <a href="four-knights/">FOUR KNIGHTS, ONE CROWN</a>
-        <a href="https://www.xionsoft.co.kr" target="_blank" rel="noopener">xionsoft.co.kr</a>
+      <nav class="family" aria-labelledby="family-title">
+        <div class="family-title" id="family-title">XIONSOFT 패밀리 사이트</div>
+        <div class="family-links">
+          <a class="family-link" href="https://www.xionsoft.co.kr/" target="_blank" rel="noopener">
+            <strong>게임 블로그</strong>
+            <span>UltimateGameScope</span>
+          </a>
+          <a class="family-link" href="https://hist.xionsoft.co.kr/" target="_blank" rel="noopener">
+            <strong>역사 속 오늘</strong>
+            <span>hist.xionsoft.co.kr</span>
+          </a>
+          <a class="family-link" href="https://ani.xionsoft.co.kr/" target="_blank" rel="noopener">
+            <strong>Ani Frame by Frame</strong>
+            <span>ani.xionsoft.co.kr</span>
+          </a>
+          <a class="family-link" href="https://tv.xionsoft.co.kr/" target="_blank" rel="noopener">
+            <strong>드라마·영화 노트</strong>
+            <span>tv.xionsoft.co.kr</span>
+          </a>
+        </div>
+      </nav>
+      <div class="footer-base">
+        <div>© 2026 XIONSOFT Interactive Studio · All rights reserved.</div>
+        <div style="display:flex;gap:14px;">
+          <a href="four-knights/">FOUR KNIGHTS, ONE CROWN</a>
+          <a href="https://www.xionsoft.co.kr" target="_blank" rel="noopener">xionsoft.co.kr</a>
+        </div>
       </div>
     </footer>
   </div>
