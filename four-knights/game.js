@@ -2,6 +2,7 @@
 {const $=i=>document.getElementById(i),SAVE='runemaster-re-1';let S=null,FAST=false,speed=1,sound=true,options=null,cam={x:240,y:800,z:2},want={x:240,y:800,z:2},drag=0,overview=false,pos=[];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>FAST?0:new Promise(r=>setTimeout(r,ms/speed));
+const AI_SPD=.7; // 컴퓨터 기사 3명의 차례 대기(차례 알림·이동·점프·도착 뒤 대기)를 전부 ×0.7 — 30% 빠르게
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const K=p=>KNIGHTS[p.k],cur=()=>S.ord[S.turn];
 // ── 소리
@@ -39,7 +40,7 @@ function widen(s){const old=[['A',7],['B',7],['C',8],['D',8],['E',7],['F',7]],ho
 // 금화 -20%는 내 수입에만 건다. 경쟁 기사까지 줄이면 경주가 느려져 오히려 쉬워진다 (난이도는 경쟁 기사의 수입 배율)
 // 주사위 두 개로 빨라진 만큼 전투 보상을 줄여 성장 속도를 맞춘다
 const PACE=.8;
-const gain=(p,x,g,raw)=>{const m=raw&&p.me?1:raw?[.75,.9,1.05][S.diff]:PACE*(p.me?1.3:[.8,1.2,1.55][S.diff]);p.g+=Math.round(g*m*(p.me?1:1/GOLD));p.x+=Math.round(x*m);let up=0;while(p.x>=need(p.lv)){p.x-=need(p.lv);p.lv++;p.hp+=8;up++}if(up){say(K(p).n+' 레벨 '+p.lv+' 달성!');if(p.me)fx('level')};return up};
+const gain=(p,x,g,raw)=>{const m=raw&&p.me?1:raw?[.75,.9,1.05][S.diff]:PACE*(p.me?1.3:[.8,1.2,1.55][S.diff]);p.g+=Math.round(g*m*(p.me?1:1/GOLD));p.x+=Math.round(x*m);let up=0;while(p.x>=need(p.lv)){p.x-=need(p.lv);p.lv++;if(!p.wd)p.hp+=8;up++}if(up){say(K(p).n+' 레벨 '+p.lv+' 달성!');if(p.me)fx('level')};return up};
 // 진행 중인 퀘스트 한 줄
 function qText(p){const a=Object.keys(p.qs);return a.length?a.slice(0,2).map(k=>QUEST[k].n+' '+p.qs[k].n+'/'+QUEST[k].k).join(' · ')+(a.length>2?' 외 '+(a.length-2)+'개':''):p.done.length===Object.keys(QUEST).length?'모두 완료':'다음 마을에서 받아요'}
 // 강적 퀘스트가 있으면 가장 가까운 강적을 지도에 표시한다
@@ -94,6 +95,8 @@ function frame(t){requestAnimationFrame(frame);if(!S||$('app').hidden||!$('battl
     mx.font='900 '+11*z+'px '+SERIF;const wd=mx.measureText(o.n).width+12*z,ty=overview?y+15*z:y-7,nx=overview?x:(x+23+wd-cam.ox)*cam.z>vw-78?Math.max(cam.ox+wd/2+3,x-23-wd/2):x+23+wd/2;{const pl=(d,c)=>{mx.fillStyle=c;mx.beginPath();mx.roundRect(nx-wd/2-d*z,ty-d*z,wd+2*d*z,(16+2*d)*z,(3+d)*z);mx.fill()},g=mx.createLinearGradient(0,ty,0,ty+16*z);g.addColorStop(0,'#fff3bd');g.addColorStop(.5,'#f3c556');g.addColorStop(1,'#cf922c');pl(2,'#2a160d');pl(1.2,'#f6dd95');pl(.4,'#5b3410');pl(0,g)}mx.fillStyle=INK;mx.fillText(o.n,nx,ty+12*z);
     // 끝내지 않은 퀘스트 배지: 받은 것은 빨간 !, 아직 못 받은 것은 회색 ?
     if(!me.done.includes(k)){const got=me.qs[k],bx=nx+wd/2+(overview?1:-1)*z,by=ty-1*z+(got&&!still?Math.sin(t/220)*1.2*z:0),R=6.2*z;for(const[r,c]of[[R+1.8*z,'#2a160d'],[R+.9*z,'#ffe08a'],[R,got?'#c4261c':'#6f6458']]){mx.fillStyle=c;mx.beginPath();mx.arc(bx,by,r,0,7);mx.fill()}mx.font='900 '+10*z+'px '+SERIF;mx.fillStyle='#fff6df';mx.fillText(got?'!':'?',bx,by+3.7*z)}}
+  // 해안가 사냥 퀘스트(해안 순찰)가 진행 중이면 해안가 지역에 이름표를 띄운다 (마을 이름표와 같은 모양, 바다빛)
+  if(coastOn(me)){const z=overview?3.5:1,x=COAST.x*TS,y=COAST.y*TS;mx.font='900 '+11*z+'px '+SERIF;const wd=mx.measureText(COAST.n).width+16*z,ty=y+(overview?4:-8)*z;{const pl=(d,c)=>{mx.fillStyle=c;mx.beginPath();mx.roundRect(x-wd/2-d*z,ty-d*z,wd+2*d*z,(16+2*d)*z,(4+d)*z);mx.fill()},g=mx.createLinearGradient(0,ty,0,ty+16*z);g.addColorStop(0,'#d9f7ff');g.addColorStop(.5,'#56bddc');g.addColorStop(1,'#22759c');pl(2,'#082030');pl(1.2,'#b9e8f5');pl(.4,'#0d3c55');pl(0,g)}mx.fillStyle='#06202f';mx.fillText(COAST.n,x,ty+12*z);}
   if(qn>=0){const n=NODES[qn],x=n.x*TS,y=n.y*TS-(n.t==='town'?44:28)+Math.sin(t/200)*3;mx.lineCap='round';for(const[w,c]of[[7.5,INK],[4.6,'#ffd84a']]){mx.strokeStyle=c;mx.lineWidth=w;mx.beginPath();mx.moveTo(x,y+2);mx.lineTo(x,y+8);mx.moveTo(x,y+14.5);mx.lineTo(x,y+14.6);mx.stroke()}mx.lineCap='butt'}
   // 말: 칸 위에 꽂힌 얼굴 메달
   const ord=[0,1,2,3].sort((a,b)=>(a===cur())-(b===cur())||pos[a].y-pos[b].y||b-a);for(const i of ord){const p=S.p[i],q=pos[i],on=i===cur(),grp=q.mv?[i]:[0,1,2,3].filter(j=>S.p[j].at===p.at&&!pos[j].mv),off=(grp.indexOf(i)-(grp.length-1)/2)*24,z=overview?1.45:on?.48:.42,x=q.x*TS+off*(overview?2:1),y=q.y*TS-1-(q.h||0)-(on&&!q.mv&&!still?Math.abs(Math.sin(t/300))*3:0);
@@ -141,14 +144,14 @@ async function tumble(el,nums,drop,side){el.innerHTML=nums.map(cube).join('');co
 // 이동 주사위 두 개. 같은 눈이면 이번 이동을 마친 뒤 한 번 더 굴린다(more: 추가 굴림이 남았는지)
 async function roll(p,more){const d=[d6(),d6()],dbl=d[0]===d[1];if(FAST)return d;if(!p.me){if(dbl&&more){fx('dbl',{v:.4});say(K(p).n+', 더블! 한 번 더!')}return d}
   $('die').hidden=false;await tumble($('die'),d,120,150);if(dbl){$('die').insertAdjacentHTML('beforeend','<b class="dbl">'+(more?'더블! 한 번 더!':'더블!')+'</b>');if(more)fx('dbl');else say(CAPMSG);await wait(more?1100:900)}else await wait(420);$('die').hidden=true;return d}
-async function walk(i,path){const p=S.p[i],q=pos[i];if(!FAST)q.mv=1;for(const n of path){const a=NODES[p.at],b=NODES[n];if(!FAST){focus(n);if(Math.abs(b.x-a.x)>.2)q.left=b.x<a.x;const T=(p.me?190:130)/speed,t0=performance.now();fx('step',{v:p.me?1:.45});await new Promise(r=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/T);q.x=a.x+(b.x-a.x)*k;q.y=a.y+(b.y-a.y)*k;q.h=Math.sin(k*Math.PI)*9;k<1?setTimeout(f,16):r()};f()})}p.at=n}q.mv=0;q.x=NODES[p.at].x;q.y=NODES[p.at].y;q.h=0;hud()}
-async function hop(i,to,up){const p=S.p[i],q=pos[i],a={x:q.x,y:q.y},b=NODES[to];p.at=to;if(!FAST){q.mv=1;focus(to);const T=900/speed,t0=performance.now();await new Promise(r=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/T);q.x=a.x+(b.x-a.x)*k;q.y=a.y+(b.y-a.y)*k;q.h=up?Math.sin(k*Math.PI)*46:Math.abs(Math.sin(k*18))*4;k<1?setTimeout(f,16):r()};f()});q.mv=0}q.x=b.x;q.y=b.y;q.h=0;hud()}
+async function walk(i,path){const p=S.p[i],q=pos[i];if(!FAST)q.mv=1;for(const n of path){const a=NODES[p.at],b=NODES[n];if(!FAST){focus(n);if(Math.abs(b.x-a.x)>.2)q.left=b.x<a.x;const T=(p.me?190:130*AI_SPD)/speed,t0=performance.now();fx('step',{v:p.me?1:.45});await new Promise(r=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/T);q.x=a.x+(b.x-a.x)*k;q.y=a.y+(b.y-a.y)*k;q.h=Math.sin(k*Math.PI)*9;k<1?setTimeout(f,16):r()};f()})}p.at=n}q.mv=0;q.x=NODES[p.at].x;q.y=NODES[p.at].y;q.h=0;hud()}
+async function hop(i,to,up){const p=S.p[i],q=pos[i],a={x:q.x,y:q.y},b=NODES[to];p.at=to;if(!FAST){q.mv=1;focus(to);const T=(p.me?900:900*AI_SPD)/speed,t0=performance.now();await new Promise(r=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/T);q.x=a.x+(b.x-a.x)*k;q.y=a.y+(b.y-a.y)*k;q.h=up?Math.sin(k*Math.PI)*46:Math.abs(Math.sin(k*18))*4;k<1?setTimeout(f,16):r()};f()});q.mv=0}q.x=b.x;q.y=b.y;q.h=0;hud()}
 const jump=i=>{const p=S.p[i];pos[i]={x:NODES[p.at].x,y:NODES[p.at].y,h:0,mv:0}};
 // ── 전투
 async function battle(i,m){const p=S.p[i];let b;if(!p.me||FAST){b=auto(p,m)}else b=await stage(p,m);p.hp=Math.max(0,b.p.hp);p.pot=b.p.pot;prog(p,'dbl',b.nd);prog(p,'pot',b.np);
   if(b.end==='win'){p.kills++;prog(p,'kill');prog(p,'reg',1,NODES[p.at].r);if(m.el||m.boss)prog(p,'elite');gain(p,m.x,m.g);if(!p.me)say(K(p).n+', '+m.n+' 격파')}
   else if(b.end==='flee'){if(!p.me)say(K(p).n+', '+m.n+'에게서 후퇴')}
-  else{const lost=p.g>>1;p.g-=lost;p.died++;p.hp=st(p).hp;p.at=KEY[p.home];jump(i);say(K(p).n+' 쓰러짐! '+TOWNS[p.home].n+'에서 회복');if(p.me){focus(p.at);await ask('쓰러졌다…',`<p>${esc(m.n)}에게 졌어요. 금화 ${lost}을 잃고 ${TOWNS[p.home].n}에서 깨어났습니다.</p><p>더 좋은 무기와 갑옷을 갖춘 뒤 다시 도전해 보세요.</p>`,[{t:'다시 일어선다',go:1}])}}
+  else{const lost=p.g>>1;p.g-=lost;p.died++;if(p.wd)p.hp=Math.max(1,p.hp);else p.hp=st(p).hp;p.at=KEY[p.home];jump(i);say(K(p).n+' 쓰러짐! '+TOWNS[p.home].n+(p.wd?'로 후퇴 (결투의 상처 그대로)':'에서 회복'));if(p.me){focus(p.at);await ask('쓰러졌다…',`<p>${esc(m.n)}에게 졌어요. 금화 ${lost}을 잃고 ${TOWNS[p.home].n}에서 깨어났습니다.</p><p>더 좋은 무기와 갑옷을 갖춘 뒤 다시 도전해 보세요.</p>`,[{t:'다시 일어선다',go:1}])}}
   hud();return b.end}
 async function throwDice(e){const el=$('calc'),foe=e.w==='m';if(e.how===1||e.how===2){el.innerHTML='<span class="rolls">'+e.d.map(v=>flat(v)).join('')+'</span>';knock(0,1500,.25,.04);await wait(140)}else await tumble(el,e.d,46,foe?90:-90);if(e.f){await wait(e.how?0:90);el.insertAdjacentHTML('beforeend',`<span class="eq">+ ${e.f[0]} − ${e.f[1]}${e.f[2]?`<em>${e.f[2]}</em>`:''}</span><b class="${foe?'foe':''}">${e.g}</b>`);await wait(e.how?170:380)}else await wait(280)}
 // 무기 단계별 베기: 색, 번짐, 굵기, 불꽃
@@ -199,7 +202,7 @@ async function stage(p,m){const wt=WT[p.w],at=AT[p.r],SL=SLASH[wt],AU=AURA[at];c
       else if(e.w==='p'){f.ap=1;f.ax=58;fx('swing');await wait(e.how?70:120);f.cut=11;f.cx=MX;f.cy=150;b.m.hp=e.mh;spark(MX-8,150,e.g?[0,5,14,18,24][wt]:8);if(wt===4&&e.g)f.bolt=14;if(e.g){f.bf=7;let pw=power(e.g,b.p.a-b.m.d,b.m.max,.7,e.dbl||e.crit);if(e.crit)pw=Math.max(.95,pw);burst(MX-10,160,e.dbl?'#c9382a':'#8e2a22');if(pw>.7)burst(MX-4,140,'#ffd9a0');if(e.gd){pw=Math.min(.6,pw*.7);fx('block',{p:pw})}else fx('hit',{p:pw,tier:wt});shake(pw,1,f)}else{burst(MX-14,150,'#ffe2a0');fx('clang')}f.n.push({t:e.g?'-'+e.g:'막힘',x:e.crit?MX-22:MX,y:e.crit?106:96,l:55,c:e.crit?'#ffb52e':e.dbl?'#ff8a5a':'#ffd84a',s:e.crit?1.3:1});if(e.crit&&e.g){pop('치명타!',MX-34,52,'#ffd23a','#e3261a',1.3);for(let i=0;i<2;i++)burst(MX-6,130,i?'#ffd23a':'#ff4a2a')}$('blog').textContent=e.t;bars();await wait(300);f.ax=0;f.ap=0}
       else if(e.w==='m'&&e.dodge){b.tele=0;f.bp=1;f.bx=-58;fx(e.big?'cry':'swing',{k:m.k,v:.8});f.gh=9;f.ax=-30;fx('dodge');await wait(110);pop(e.pk>1?e.pk+'연속 회피!':'회피!',GX+4,84,'#c9f6ff','#4cb8e8',e.pk>1?.8:1.05);pop('회피율 ×½',GX+4,114,'#dbe6ee','#7f9db3',.58);$('blog').textContent=e.t;bars();await wait(260);f.bx=0;f.bp=0;f.ax=0}
       else if(e.w==='m'){const g=f.ap===2;f.bp=1;f.bx=-58;b.tele=0;fx(e.big?'cry':'swing',{k:m.k,v:.8});await wait(e.how?70:120);b.p.hp=e.ph;f.arm=at===1?(g||!e.g?12:0):26;if(e.g){f.af=7;let pw=power(e.g,b.m.a-b.p.d,b.p.max,.3,!g&&(e.big||e.crit||e.dbl));if(e.crit&&!g)pw=Math.max(.95,pw);if(g)pw=Math.min(.6,pw*.7);burst(GX+16,160,g?'#ffe2a0':'#8e2a22');fx(g?'block':'hurt',{big:e.big,p:pw});shake(pw,-1,f,!g&&pw>=.6)}else{burst(GX+30,150,'#ffe2a0');fx('clang')}f.n.push({t:e.g?'-'+e.g:'막음',x:GX,y:e.crit?104:92,l:55,c:'#ff9a86',s:e.crit?1.3:1});if(e.crit&&e.g)pop('치명타!',GX+18,50,'#ffb03a','#d4140f',1.2);$('blog').textContent=e.t;bars();await wait(300);f.bx=0;f.bp=0}
-      else{$('blog').textContent=e.t;if(e.w==='g'){f.ap=2;f.arm=at===1?10:24;fx('guard')}if(e.w==='h'){b.p.hp=Math.min(b.p.max,hp0+Math.round(b.p.max*.5));f.n.push({t:'회복',x:GX,y:92,l:55,c:'#9ae08a'});fx('heal');bars()}if(e.w==='s'){f.bp=2;fx('guard')}if(e.w==='v'){f.bf=0;b.tele=0;for(let i=1;i<=8;i++){f.dead=i/11;await wait(55)}await wait(420);fx('rise');f.fl=46;f.rev=1;shake(1,-1,f,true);pop('부활!',MX-30,70,'#ffd0ff','#a01ee0',1.35);const top=b.m.max;for(let i=1;i<=16;i++){f.dead=Math.max(0,.72*(1-i/9));b.m.hp=Math.round(top*i/16);if(i===8){f.fl=30;shake(.8,1,f,true);burst(MX,150,'#b44aff');burst(MX,170,'#ff2a3a')}bars();await wait(60)}await wait(1300)}
+      else{$('blog').textContent=e.t;if(e.w==='g'){f.ap=2;f.arm=at===1?10:24;fx('guard')}if(e.w==='h'){b.p.hp=Math.min(b.p.max,hp0+Math.round(b.p.max*.5));f.n.push({t:'회복',x:GX,y:92,l:55,c:'#9ae08a'});fx('heal');bars()}if(e.w==='s'){f.bp=2;fx('guard')}if(e.w==='v'){f.bf=0;b.tele=0;for(let i=1;i<=8;i++){f.dead=i/11;await wait(55)}await wait(420);fx('rise');f.fl=46;f.rev=1;shake(1,-1,f,true);pop('부활!',MX-30,70,'#ffd0ff','#a01ee0',1.35);pop('능력 +15%',MX-30,106,'#ffe9ff','#b44aff',.9);if(e.b)$('blog').textContent=e.b;const top=b.m.max;for(let i=1;i<=16;i++){f.dead=Math.max(0,.72*(1-i/9));b.m.hp=Math.round(top*i/16);if(i===8){f.fl=30;shake(.8,1,f,true);burst(MX,150,'#b44aff');burst(MX,170,'#ff2a3a')}bars();await wait(60)}await wait(1300)}
         if(e.w==='t'){b.tele=1;f.bp=1}if(e.w==='t'||e.w==='r'){f.sh=10;fx(e.w==='r'?'rage':'cry',{k:m.k})}}
       if(e.cap){await wait(260);pop('두 번까지!',180,58,'#ffe9b0','#b5803a',.7);$('blog').textContent=CAPMSG;await wait(700)}
       await wait(nx&&nx.how?150:560)}
@@ -230,7 +233,7 @@ async function town(i,k){const p=S.p[i],T=TOWNS[k];p.home=k;await quests(i);
       {t:'길을 떠난다',v:'x',go:1,x:1}],art);
     if(v==='x')return;if(v==='inn'){pay(p,inn(p));p.hp=s.hp;fx('coin');fx('heal',{},.25)}if(v==='w'||v==='r'){const k=v==='w'?'w':'a',ln=await pickLine(p,k);if(ln){buy(p,k,ln);fx('anvil')}}if(v==='p'){pay(p,40);p.pot++;fx('coin')}
     if(v==='q')await qBoard();else await quests(i)}}
-function aiTown(p,k){const T=TOWNS[k],s=st(p);if(p.hp<s.hp*.8&&p.g>=inn(p)){pay(p,inn(p));p.hp=s.hp}for(let n=0;n<9;n++){const w=p.w<T.cap&&(p.w<=p.r||p.r>=T.cap);const l=w?p.w:p.r;if(l>=T.cap||p.g<COST[l])break;buy(p,w?'w':'a',w?K(p).wl:K(p).rl);say(K(p).n+', '+(w?WEAPON[p.w]:ARMOR[p.r])+' 장만')}while(p.pot<2&&p.g>=70){pay(p,40);p.pot++}p.hp=Math.max(p.hp,Math.round(s.hp*.5))}
+function aiTown(p,k){const T=TOWNS[k],s=st(p);if(!p.wd&&p.hp<s.hp*.8&&p.g>=inn(p)){pay(p,inn(p));p.hp=s.hp}for(let n=0;n<9;n++){const w=p.w<T.cap&&(p.w<=p.r||p.r>=T.cap);const l=w?p.w:p.r;if(l>=T.cap||p.g<COST[l])break;buy(p,w?'w':'a',w?K(p).wl:K(p).rl);say(K(p).n+', '+(w?WEAPON[p.w]:ARMOR[p.r])+' 장만')}if(!p.wd){while(p.pot<2&&p.g>=70){pay(p,40);p.pot++}p.hp=Math.max(p.hp,Math.round(s.hp*.5))}}
 // ── 사건
 async function event(i){const p=S.p[i],t=rt(NODES[p.at]),s=st(p),me=p.me&&!FAST,tell=async(h,x)=>{if(me)await ask(h,'<p>'+x+'</p>',[{t:'계속',go:1}],pic(BIG[p.k][0],NODES[p.at].r));else say(K(p).n+': '+h)};
   switch(Math.random()*8|0){
@@ -241,19 +244,20 @@ async function event(i){const p=S.p[i],t=rt(NODES[p.at]),s=st(p),me=p.me&&!FAST,
   case 4:p.extra=1;return tell('순풍','등 뒤에서 바람이 불어요. 한 번 더 굴립니다!');
   case 5:{const c=40+t*15,back=coins(c*2+20);const y=me?await ask('길 잃은 노인',`<p>“금화 ${c}만 빌려주겠나? 꼭 갚겠네.”</p>`,[{t:'건넨다',s:c+' 금화',v:1,off:p.g<c},{t:'지나친다',v:0,x:1}],pic(BIG[p.k][0],NODES[p.at].r)):p.g>=c;if(!y)return;p.g-=c;if(Math.random()<.7){gain(p,14+t*6,back,1);return tell('노인은 대장장이였다','감사의 뜻으로 금화 '+back+'과 경험치를 받았어요.')}return tell('노인은 사라졌다','금화 '+c+'과 함께 자취를 감췄어요.')}
   case 6:{const y=me?await ask('수상한 상자','<p>상자 안에서 무언가 달그락거려요.</p>',[{t:'열어 본다',v:1},{t:'그냥 간다',v:0,x:1}],pic(BIG[p.k][0],NODES[p.at].r)):p.hp>s.hp*.6;if(!y)return;if(Math.random()<.6){const g=coins(60+t*35);gain(p,0,g,1);return tell('횡재!','금화 '+g+'이 들어 있었어요.')}if(me)await ask('몬스터다!','<p>상자 뒤에서 몬스터가 튀어나왔어요!</p>',[{t:'싸운다',go:1,x:0}]);return battle(i,newMon(NODES[p.at]))}
-  default:p.hp=Math.min(s.hp,p.hp+Math.round(s.hp*.35));return tell('모닥불','따뜻한 불가에서 체력을 회복했어요.')}}
+  default:if(p.wd)return tell('모닥불','불가에 앉아 숨을 돌렸지만, 결투의 상처는 쉽게 낫지 않는다.');p.hp=Math.min(s.hp,p.hp+Math.round(s.hp*.35));return tell('모닥불','따뜻한 불가에서 체력을 회복했어요.')}}
 // 경쟁 기사가 나보다 먼저 왕좌에 닿으면(중간 관문에서는 묻지 않는다) 놔둘지, 결투로 끌어내릴지 고른다. 끌어내렸으면 true
 let duelPolicy='smart';
 async function challenge(i,n){const me=S.p[0],q=S.p[i],id=q.k+n.boss,D=S.duel=S.duel||{};if(n.boss!=='final'||D[id])return false;D[id]=S.round;
   const B=newBoss(n.boss),pass=odds(q,B).w,o=odds(me,rival(q)).w,pct=v=>Math.round(v*100)+'%';let go;
   if(FAST)go=duelPolicy==='always'||(duelPolicy==='smart'&&o>=.55&&pass>=.35);
-  else{focus(q.at);fx('start',{v:.7});await wait(500);const s=st(q);go=await ask('왕좌 앞에 먼저 닿았다!',`<p><b>${ga(K(q).n)}</b> 나보다 먼저 <b>${B.n}</b> 앞에 섰어요. 이대로 두면 왕을 먼저 구할 수도 있어요!</p><p>결투에서 이기면 상대는 <b>${DUEL.back.join('~')}칸</b> 뒤로 물러나고 <b>금화 절반</b>을 잃습니다. 같은 기사와는 한 번만 겨룰 수 있고, 물약은 쓸 수 없어요.</p><table class="vs"><tr><th><th>나 (${K(me).n})<th>${K(q).n}<tr><td>체력<td>${me.hp}/${st(me).hp}<td>${q.hp}/${s.hp}<tr><td>무기<td>+${st(me).a} ${ln('w',me)}<td>+${s.a} ${ln('w',q)}<tr><td>갑옷<td>${st(me).d} ${ln('a',me)}<td>${s.d} ${ln('a',q)}<tr><td>특수<td>${chips(me)}<td>${chips(q)}</table>`,[{t:'결투해서 끌어내린다!',s:'내 승산 '+pct(o),v:1,go:1},{t:'그냥 놔둔다',x:1,s:K(q).n+'의 돌파 승산 '+pct(pass),v:0}],pic([BIG[me.k][0],mirror(BIG[q.k][0])],n.r))}
+  else{focus(q.at);fx('start',{v:.7});await wait(500);const s=st(q);go=await ask('왕좌 앞에 먼저 닿았다!',`<p><b>${ga(K(q).n)}</b> 나보다 먼저 <b>${B.n}</b> 앞에 섰어요. 이대로 두면 왕을 먼저 구할 수도 있어요!</p><p>결투에서 이기면 상대는 <b>${DUEL.back.join('~')}칸</b> 뒤로 물러나고 <b>금화 절반</b>을 잃습니다. 같은 기사와는 한 번만 겨룰 수 있고, 물약은 쓸 수 없어요. 결투에서 남은 체력은 회복 없이 그대로 막보스전으로 이어집니다.</p><table class="vs"><tr><th><th>나 (${K(me).n})<th>${K(q).n}<tr><td>체력<td>${me.hp}/${st(me).hp}<td>${q.hp}/${s.hp}<tr><td>무기<td>+${st(me).a} ${ln('w',me)}<td>+${s.a} ${ln('w',q)}<tr><td>갑옷<td>${st(me).d} ${ln('a',me)}<td>${s.d} ${ln('a',q)}<tr><td>특수<td>${chips(me)}<td>${chips(q)}</table>`,[{t:'결투해서 끌어내린다!',s:'내 승산 '+pct(o),v:1,go:1},{t:'그냥 놔둔다',x:1,s:K(q).n+'의 돌파 승산 '+pct(pass),v:0}],pic([BIG[me.k][0],mirror(BIG[q.k][0])],n.r))}
   if(!go){if(!FAST)say(ga(K(q).n)+' '+B.n+'에게 도전한다');return false}
   const b=FAST?auto(me,rival(q)):await stage(me,{...rival(q),r:n.r});me.hp=Math.max(0,b.p.hp);S.stat&&(S.stat.n++,b.end==='win'&&S.stat.w++);
-  if(b.end==='win'){const g=coins(40+rt(n)*25),x=10+rt(n)*6,lost=Math.round(q.g*DUEL.lose),back=DUEL.back[0]+(Math.random()*(DUEL.back[1]-DUEL.back[0]+1)|0);q.g-=lost;q.drag=1;gain(me,x,g,1);hud();if(!FAST)await ask('결투 승리!',`<p>${eul(K(q).n)} 왕좌 앞에서 끌어내렸어요. <b>${back}칸</b> 뒤로 물러나고 금화 절반(<b>${lost}</b>)을 잃습니다.</p><p>내 보상: 금화 ${g}, 경험치 ${x}</p>`,[{t:'좋아!',go:1}],pic(BIG[me.k][3],n.r));
+  // 결투가 끝나면 상대 기사는 결투에서 남은 체력을 그대로 안고 간다(다 쓰러졌으면 1). 막보스전을 치를 때까지 여관·샘물·모닥불·물약·쓰러짐 회복이 모두 막힌다(q.wd)
+  q.hp=Math.max(1,b.m.hp);q.wd=1;
+  if(b.end==='win'){const g=coins(40+rt(n)*25),x=10+rt(n)*6,lost=Math.round(q.g*DUEL.lose),back=DUEL.back[0]+(Math.random()*(DUEL.back[1]-DUEL.back[0]+1)|0);q.g-=lost;q.drag=1;gain(me,x,g,1);hud();if(!FAST)await ask('결투 승리!',`<p>${eul(K(q).n)} 왕좌 앞에서 끌어내렸어요. <b>${back}칸</b> 뒤로 물러나고 금화 절반(<b>${lost}</b>)을 잃습니다.</p><p>${K(q).n}의 남은 체력은 <b>${q.hp}</b> — 회복 없이 그대로 막보스와 싸웁니다.</p><p>내 보상: 금화 ${g}, 경험치 ${x}</p>`,[{t:'좋아!',go:1}],pic(BIG[me.k][3],n.r));
     const path=[];let at=q.at;for(let z=0;z<back;z++){const nx=NODES[at].e.filter(e=>LEFT[e]>LEFT[at]).sort((a,b)=>(NODES[a].br||0)-(NODES[b].br||0))[0];if(nx==null)break;path.push(at=nx)}await walk(i,path);return true}
-  // 지거나 물러나면 상대는 그대로 관문에 도전한다
-  q.hp=Math.max(b.m.hp,Math.round(st(q).hp*.5));
+  // 내가 지거나 물러나면 상대는 그 남은 체력 그대로 곧바로 관문에 도전한다
   if(b.end==='lose'){me.died++;me.hp=Math.round(st(me).hp*.5);me.at=KEY[me.home];jump(0);hud();if(!FAST){focus(me.at);await ask('결투 패배…',`<p>${K(q).n}에게 졌어요. ${TOWNS[me.home].n}로 실려 와 체력 절반으로 깨어났습니다. 금화는 잃지 않았어요.</p><p>${ga(K(q).n)} 그대로 ${B.n}에게 도전합니다.</p>`,[{t:'다음엔 지지 않는다',go:1}]);focus(q.at)}}
   hud();return false}
 async function land(i){const p=S.p[i],n=NODES[p.at],s=st(p);
@@ -261,17 +265,19 @@ async function land(i){const p=S.p[i],n=NODES[p.at],s=st(p);
   if(n.t==='boss'){if(p.beat.includes(n.boss))return;const ms=missing(p,n.boss);
     if(ms.length){if(p.me&&!FAST)await ask('아직 들어갈 수 없어요',`<p><b>${nameOf(n.boss)}</b>에 들어가려면 퀘스트 <b class="red">${ms.length}개</b>를 더 끝내야 해요.</p>${qTable(p,ms)}`,[{t:'알겠어요',go:1}],ms.length<4?pic(monster(n.boss,0),n.boss==='final'?'dark':n.r,.8):null);return}
     if(!p.me&&await challenge(i,n))return;const m=newBoss(n.boss);if(p.me&&!FAST&&n.boss==='final')await ask('왕좌의 방','<p>“기사여, 너무 늦었다. 왕국의 룬은 이미 내 것이다.”</p>',[{t:'왕을 돌려받겠다',go:1,x:0}],pic(monster('final',0),'dark'));
-    if(await battle(i,m)==='win'){p.beat.push(n.boss);S.log&&S.log.push([n.boss,S.round,p.lv,p.w,p.r]);if(n.boss==='final')S.over=i+1;else say(K(p).n+', '+m.n+'의 관문 돌파!')}return}
+    const r=await battle(i,m);if(p.wd&&n.boss==='final')delete p.wd;if(r==='win'){p.beat.push(n.boss);S.log&&S.log.push([n.boss,S.round,p.lv,p.w,p.r]);if(n.boss==='final')S.over=i+1;else say(K(p).n+', '+m.n+'의 관문 돌파!')}return}
   if(n.t==='battle')return battle(i,newMon(n));
   if(n.t==='elite')return battle(i,newElite(n));
   if(n.t==='warp'||n.t==='slide'){const up=n.t==='warp';say(K(p).n+(up?', 지름길 발견! 앞으로 건너뛴다':', 산사태! 아래로 밀려난다'));fx(up?'warp':'slide',{v:p.me?1:.4});return hop(i,n.to,up)}
-  if(n.t==='spring'){const h=Math.round(s.hp*.6);p.hp=Math.min(s.hp,p.hp+h);fx('heal',{v:p.me?1:.4});say(K(p).n+', 샘물로 회복');return}
+  if(n.t==='spring'){if(p.wd){say(K(p).n+', 결투의 상처를 안고 샘물을 그냥 지나친다');return}const h=Math.round(s.hp*.6);p.hp=Math.min(s.hp,p.hp+h);fx('heal',{v:p.me?1:.4});say(K(p).n+', 샘물로 회복');return}
   if(n.t==='chest'||n.t==='treasure'){if(S.open[n.i]>S.round){say('상자가 비어 있다');return}const big=n.t==='treasure',g=coins(big?320:(35+rt(n)*24)*(.8+Math.random()*.5));S.open[n.i]=S.round+(big?25:7);gain(p,big?40:0,g,1);fx('chest',{v:p.me?1:.4});say(K(p).n+', 금화 '+g+(big?'과 룬의 지식':'')+' 획득');return}
   return event(i)}
 // ── 컴퓨터 기사의 판단
 // alt: 목표와 값어치가 같은 칸들. 전투가 목적이면 알맞은 전투 칸 아무 데나 좋다
 let alt=[];
 function goal(p){alt=[];const s=st(p),bold={용감:.55,신중:.8,욕심:.68}[K(p).plan],D=dist(p,p.at),can=i=>D[i]<900,near=a=>a.filter(can).sort((x,y)=>D[x]-D[y])[0];
+  // 막보스 앞 결투에서 진 기사는 회복이 막힌 상처를 안은 채 곧장 왕좌로 간다 (마을에서 쉬어도 낫지 않으니 마을로 돌지 않는다)
+  if(p.wd){const b=NODES.find(n=>n.boss==='final'&&!p.beat.includes(n.boss));if(b)return b.i}
   const towns=Object.keys(TOWNS);if(p.hp<s.hp*.45)return near(towns.map(k=>KEY[k]).filter(i=>i!==p.at));
   const lv=Math.min(p.w,p.r);if(lv<MAXL&&p.g>=COST[lv]+20){const t=near(towns.filter(k=>TOWNS[k].cap>lv).map(k=>KEY[k]).filter(i=>i!==p.at));if(t!=null)return t}
   const gates=NODES.filter(n=>n.boss&&!p.beat.includes(n.boss)&&can(n.i)&&!missing(p,n.boss).length);const past=false;let best=null;for(const g of gates){if(past&&['treant','serpent','ogre'].includes(g.boss))continue;const o=odds(p,newBoss(g.boss),1);if(o.w>=bold&&(!best||o.w>best.w))best={w:o.w,i:g.i}}
@@ -294,14 +300,14 @@ async function heads(p){const g=nextGate(p),d=dist(p,p.at)[g.i],ms=missing(p,g.b
 async function turn(i){const p=S.p[i];let owe=1,n=0,again=0;while(owe-->0&&!S.over){const died=p.died;p.drag=0;const dbl=await step(i,again,n<MORE);if(p.died>died||p.drag){if(p.me&&!FAST&&dbl&&n<MORE)say('쓰러져서 추가 굴림은 사라졌어요');break}again=0;if(dbl&&n<MORE){n++;owe++;again=1}if(p.extra)owe++}delete p.drag;p.extra=0}
 async function step(i,again,more){const p=S.p[i];p.extra=0;hud();if(!FAST){drag=0;focus(p.at)}
   if(p.me&&!FAST&&S.moved){delete S.moved;await ask('지도가 넓어졌어요','<p>마을이 세 곳 늘어서, 네 기사를 같은 구간의 비슷한 칸으로 옮겼어요. 장비, 금화, 레벨, 넘은 관문은 그대로예요.</p><p>이제 관문 보스를 만나려면 그 앞 마을들의 퀘스트를 끝내야 해요. 이미 넘은 관문의 퀘스트는 끝낸 것으로 쳐요.</p>',[{t:'계속하기',go:1}])}
-  await quests(i);if(p.me&&!FAST)await heads(p);if((!p.me||FAST)&&p.qs.D&&p.pot&&p.hp<st(p).hp){p.pot--;p.hp=Math.min(st(p).hp,p.hp+Math.round(st(p).hp*.5));prog(p,'pot');await quests(i)}
+  await quests(i);if(p.me&&!FAST)await heads(p);if((!p.me||FAST)&&!p.wd&&p.qs.D&&p.pot&&p.hp<st(p).hp){p.pot--;p.hp=Math.min(st(p).hp,p.hp+Math.round(st(p).hp*.5));prog(p,'pot');await quests(i)}
   if(p.me&&!FAST){options=null;await new Promise(r=>{const show=()=>{hud();acts([{t:again?'더블! 한 번 더 굴리기':'주사위 굴리기',c:'go',f:()=>{drag=0;r()}},{t:'물약 쓰기',off:!p.pot||p.hp>=st(p).hp,f:async()=>{p.pot--;prog(p,'pot');p.hp=Math.min(st(p).hp,p.hp+Math.round(st(p).hp*.5));fx('heal');await quests(i);show()}}])};show()});acts([{p:'주사위가 구른다…'}])}
-  else if(!FAST){acts([{p:K(p).n+(again?', 더블! 한 번 더':'의 차례')}]);await wait(260)}
+  else if(!FAST){acts([{p:K(p).n+(again?', 더블! 한 번 더':'의 차례')}]);await wait(260*AI_SPD)}
   const dc=await roll(p,more),n=dc[0]+dc[1],opt=reach(p,n);let to;
   if(p.me&&!FAST){options=opt;const a=NODES[p.at],xs=[a,...[...opt.keys()].map(k=>NODES[k])],x0=Math.min(...xs.map(q=>q.x))*TS-30,x1=Math.max(...xs.map(q=>q.x))*TS+30,y0=Math.min(...xs.map(q=>q.y))*TS-46,y1=Math.max(...xs.map(q=>q.y))*TS+30;const view=()=>{if(drag)return;const L=isWide()?0:34,z=Math.max(isWide()?1:vw/TW/TS,Math.min(BZ(),vw/(x1-x0+L*2),(vh-40)/(y1-y0)));want={x:(x0+x1)/2+L,y:(y0+y1)/2-20/z,z}};setTimeout(view,60);
     to=await new Promise(r=>{choose=k=>{choose=null;r(k)};acts([{p:dc[0]+' + '+dc[1]+' = '+n+'칸! 어디로 갈지 골라요.'},...[...opt.keys()].map(k=>{const q=NODES[k];return{c:'d',t:(LEFT[k]<=LEFT[p.at]?'↑ ':'↓ ')+(opt.get(k).some(i=>NODES[i].br)?'샛길 ':LEFT[k]<=LEFT[p.at]?'앞으로 ':'뒤로 ')+opt.get(k).length+'칸 · '+(q.t==='town'?TOWNS[q.k].n:q.boss?(p.beat.includes(q.boss)?'지나온 관문':BOSS[q.boss].n+(missing(p,q.boss).length?' · 퀘스트 '+missing(p,q.boss).length+'개 남음':' 승산 '+Math.round(odds(p,newBoss(q.boss)).w*100)+'%')):(q.t==='chest'||q.t==='treasure')&&S.open[k]>S.round?'빈 상자':TN[q.t]),f:()=>choose&&choose(k)}})])});options=null;drag=0;acts([{p:'이동 중…'}])}
   else to=decide(p,opt);
-  await walk(i,opt.get(to));await land(i);await quests(i);hud();if(!FAST&&!p.me)await wait(380);return dc[0]===dc[1]}
+  await walk(i,opt.get(to));await land(i);await quests(i);hud();if(!FAST&&!p.me)await wait(380*AI_SPD);return dc[0]===dc[1]}
 let gen=0;
 async function play(){const g=++gen;while(!S.over){await turn(cur());if(g!==gen)return;S.turn=(S.turn+1)%4;if(!S.turn)S.round++;if(S.round>400)break;save()}if(!FAST)await ending()}
 async function ending(){try{localStorage.removeItem(SAVE)}catch(e){}const w=S.p[S.over-1];song('win');const pending=ask(w.me?'룬의 기사 탄생!':'한발 늦었다…',`<p>${w.me?'재상이 쓰러지고 오르딘 왕이 풀려났습니다. 왕은 '+K(w).n+'에게 룬의 기사 칭호를 내렸어요.':ga(K(w).n)+' 먼저 왕을 구해 룬의 기사가 되었습니다.'}</p><table><tr><th>기사<th>레벨<th>처치<th>관문${[...S.p].sort((a,b)=>(b===w)-(a===w)||b.beat.length-a.beat.length||b.lv-a.lv).map(p=>`<tr><td>${K(p).n}${p.me?' (나)':''}<td>${p.lv}<td>${p.kills}<td>${p.beat.length}`).join('')}</table><p>${S.round}일 만에 끝났어요.</p><div id="end-rate"></div>`,[{t:'처음으로',go:1,x:0}],pic(BIG[w.k][0],w.me?'meadow':'dark'));mountEndRate();await pending;S=null;$('app').hidden=true;title()}

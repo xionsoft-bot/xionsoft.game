@@ -48,14 +48,16 @@ const TOWNS={A:{n:'새벽마을',cap:1},B:{n:'방앗간마을',cap:2},G:{n:'갈�
 const QUEST={
  A:{n:'들판의 소란',t:'kill',k:3,w:'아무 전투 칸',d:'괴물 3마리 처치',txt:'길목이 어수선하오. 아무 괴물이나 셋만 쫓아 주시오.',g:110,p:1},
  B:{n:'장터 살리기',t:'spend',k:150,w:'아무 마을',d:'금화 150 쓰기',txt:'장사가 영 안 되네. 어느 마을에서든 금화를 좀 써 주게.',g:140,p:1},
- G:{n:'해안 순찰',t:'reg',r:'coast',k:4,w:'소금 해안의 전투 칸',d:'소금 해안에서 전투 4번 승리',txt:'바닷가 괴물 때문에 배를 못 띄워요. 네 번만 이겨 주세요.',g:180,p:1},
+ G:{n:'해안 순찰',t:'reg',r:'coast',k:3,w:'소금 해안의 전투 칸',d:'소금 해안에서 전투 3번 승리',txt:'바닷가 괴물 때문에 배를 못 띄워요. 세 번만 이겨 주세요.',g:180,p:1},
  C:{n:'든든한 채비',t:'buy',k:1,w:'아무 마을 상점',d:'무기나 갑옷 새로 사기',txt:'숲은 위험해요. 무기든 갑옷이든 하나 새로 장만하세요.',g:210,p:2},
  D:{n:'약초꾼의 시험',t:'pot',k:1,w:'어디서나 (체력이 줄었을 때)',d:'물약 1개 마시기',txt:'새로 달인 물약일세. 한 병 마셔 보고 효과를 알려 주게.',g:250,p:3},
  E:{n:'행운의 주사위',t:'dbl',k:2,w:'아무 전투 칸',d:'전투에서 같은 눈 2번 내기',txt:'늪의 점괘가 그러더군. 같은 눈이 두 번 나오면 길이 열린다고.',g:300,p:1},
  H:{n:'산맥의 우두머리',t:'elite',k:2,w:'보랏빛 칼 표시 칸',d:'강적 2마리 처치',txt:'우두머리 두 놈만 꺾어 주시오. 보랏빛 칼 표시가 그놈들이오.',g:360,p:2},
- F:{n:'룬 부적',t:'kill',k:5,w:'아무 전투 칸',d:'괴물 5마리 처치',txt:'괴물 다섯을 베면 룬 부적을 주겠네. 무기 피해가 3 오르지.',g:240,p:1,charm:1},
- I:{n:'성터 정찰',t:'reg',r:'dark',k:4,w:'검은 성터의 전투 칸',d:'검은 성터에서 전투 4번 승리',txt:'성으로 가는 길을 뚫어 주시오. 네 번이면 충분하오.',g:420,p:2}};
-for(const k in QUEST)QUEST[k].g=coins(QUEST[k].g);
+ F:{n:'룬 부적',t:'kill',k:3,w:'아무 전투 칸',d:'괴물 3마리 처치',txt:'괴물 셋을 베면 룬 부적을 주겠네. 무기 피해가 3 오르지.',g:240,p:1,charm:1},
+ I:{n:'성터 정찰',t:'reg',r:'dark',k:3,w:'검은 성터의 전투 칸',d:'검은 성터에서 전투 3번 승리',txt:'성으로 가는 길을 뚫어 주시오. 세 번이면 충분하오.',g:420,p:2}};
+// 괴물 처치를 세는 퀘스트(처치·지역 전투 승리·강적 처치)는 최대 3번까지만 요구한다
+const KILLCAP=3;
+for(const k in QUEST){const q=QUEST[k];if(q.t==='kill'||q.t==='reg'||q.t==='elite')q.k=Math.min(q.k,KILLCAP);q.g=coins(q.g)}
 // 관문마다 먼저 끝내야 하는 퀘스트. 재상에게는 모두 끝내야 갈 수 있다
 const GATE={treant:['A','B','G','C'],serpent:['D'],ogre:['E','H'],captain:['F','I'],final:Object.keys(QUEST)};
 const missing=(p,b)=>GATE[b].filter(k=>!p.done.includes(k));
@@ -67,12 +69,13 @@ const grant=p=>{const o=[];for(const k in TOWNS)if(!p.qs[k]&&!p.done.includes(k)
 const qLine=(p,k)=>{const q=QUEST[k],n=p.qs[k]?p.qs[k].n:0;return q.d+' · '+n+'/'+q.k};
 // 길: 마을 사이 큰길에 놓이는 칸 (b 전투 c 보물 e 사건 s 샘물 t 큰 보물 w 지름길 d 산사태 !보스 관문)
 // br: 샛길 [갈라지는 칸, 만나는 칸, 놓이는 칸, 휘는 정도]. x는 강적. dir은 큰길이 휘는 쪽, w는 휘는 폭
+// 2026-12-29 밸런스 패치: 적이 나오는 전투 칸(b) 30→33개(+10%). 큰길 A·C·D에 하나씩 추가
 const LINE=[
- {k:'A',r:'meadow',s:'bcbebsw',dir:1,br:[1,5,'cbcec',4.2]},
+ {k:'A',r:'meadow',s:'bcbebsbw',dir:1,br:[1,5,'cbcec',4.2]},
  {k:'B',r:'coast',s:'bcebbcs',dir:-1,br:[1,5,'xx',1]},
  {k:'G',r:'coast',s:'bebcbsw',dir:1,w:2.8,br:[1,5,'cbsec',4]},
- {k:'C',r:'forest',s:'bwcsbeb',boss:'treant',dir:-1,br:[2,6,'cbcsc',4.2]},
- {k:'D',r:'swamp',s:'bcbtsde',boss:'serpent',dir:1,br:[1,4,'xx',1.6]},
+ {k:'C',r:'forest',s:'bwcbsbeb',boss:'treant',dir:-1,br:[2,6,'cbcsc',4.2]},
+ {k:'D',r:'swamp',s:'bcbtsbde',boss:'serpent',dir:1,br:[1,4,'xx',1.6]},
  {k:'E',r:'mount',s:'bcbsbtb',dir:-1,br:[1,5,'xx',-1.3]},
  {k:'H',r:'mount',s:'cbebsbc',boss:'ogre',dir:1,br:[1,5,'xx',-1.3]},
  {k:'F',r:'dark',s:'bcbsebw',dir:-1,br:[1,5,'cbsc',3.6]},
@@ -96,6 +99,8 @@ const NODES=[],KEY={},ROADS=[];
   for(const n of NODES){if(n.t==='warp')n.to=n.i+5;if(n.t==='slide')n.to=n.i-4}}
 // 성까지 남은 칸 수: 순위와 앞뒤 구분에 쓴다
 const LEFT=(()=>{const D=NODES.map(()=>999),q=[KEY.K];D[KEY.K]=0;while(q.length){const a=q.shift();for(const e of NODES[a].e)if(D[e]===999){D[e]=D[a]+1;q.push(e)}}return D})(),PROG=i=>1-LEFT[i]/LEFT[0];
+// 해안가 사냥 퀘스트(소금 해안)가 진행 중일 때 지도에 띄울 '해안가' 이름표 자리: 해안 칸 오른쪽 빈 틈, 방앗간마을·갈매기마을 이름표 사이
+const COAST=(()=>{const c=NODES.filter(n=>n.r==='coast');return{n:'해안가',x:Math.max(...c.map(n=>n.x))+1.7,y:(YS.B+YS.G)/2}})(),coastOn=p=>Object.keys(p.qs).some(k=>QUEST[k].r==='coast');
 const TN={battle:'전투',chest:'보물',event:'사건',spring:'샘물',town:'마을',boss:'관문',treasure:'큰 보물',elite:'강적',warp:'지름길',slide:'산사태'};
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를');
 const ga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
@@ -109,8 +114,10 @@ const perks=s=>[['치명',s.crit,'crit'],['연격',s.combo,'combo'],['반격',s.
 function newMon(node,name){const T=TIER[node.tr],k=name||pick(REG[node.r].m);const v=.9+Math.random()*.25;return{k,n:MON[k],hp:hard(T.hp*v),max:hard(T.hp*v),a:fierce(T.a),d:T.d,x:T.x,g:coins(T.g*v),boss:0}}
 // 강적: 한 단계 위 지역의 힘을 가진 우두머리
 function newElite(n){const m=newMon(n),T=TIER[Math.min(8,n.tr+2)];return{...m,el:1,n:'우두머리 '+m.n,hp:hard(T.hp),max:hard(T.hp),a:fierce(T.a),d:T.d,x:Math.round(T.x*1.5),g:coins(T.g*1.7)}}
-function newBoss(k){const b=BOSS[k];return{k,n:b.n,hp:hard(b.hp),max:hard(b.hp),a:fierce(b.a),d:b.d,x:b.x,g:coins(b.g),boss:1}}
-const fight=(p,m)=>({p:{...st(p),max:st(p).hp,hp:p.hp,pot:m.kn?0:p.pot},m:{...m},turn:0,charge:0,tele:0,end:'',nd:0,np:0});
+// 막보스(재상 카르벤)만 기본 능력(체력·공격·방어)을 ×1.10 더 올리고, 한 번 부활하면 그 능력에 ×1.15를 한 번 더 곱한다
+const FINAL_UP=1.10,FINAL_REV=1.15;
+function newBoss(k){const b=BOSS[k];let hp=hard(b.hp),a=fierce(b.a),d=b.d;if(k==='final'){hp=Math.round(hp*FINAL_UP);a=Math.round(a*FINAL_UP);d=Math.round(d*FINAL_UP)}return{k,n:b.n,hp,max:hp,a,d,x:b.x,g:coins(b.g),boss:1}}
+const fight=(p,m)=>({p:{...st(p),max:st(p).hp,hp:p.hp,pot:m.kn?0:p.pot,wd:p.wd||0},m:{...m},turn:0,charge:0,tele:0,end:'',nd:0,np:0});
 // 한 턴 진행. 화면과 컴퓨터 기사, 승산 계산이 모두 이 함수를 쓴다
 const TOP=3; // 더블, 치명타, 막기 뒤 강타가 겹쳐도 한 방 배율은 3배까지
 const luck=q=>q>0&&Math.random()*100<q;
@@ -132,7 +139,8 @@ function act(b,x){const ev=[],P=b.p,M=b.m,put=e=>{e.ph=P.hp;e.mh=M.hp;e.pk=P.dk|
   // 공격 한 차례: 보통 공격과 연격. 어느 쪽이든 더블이면 이어서 굴리되, 합쳐서 두 번까지
   const chain=(go,A,D)=>{let n=0;const run=how=>{let d=go(how);while(d&&D.hp>0){if(n>=MORE){ev[ev.length-1].cap=1;return}n++;d=go(3)}};run(0);if(D.hp>0&&luck(A.combo))run(1)};
   // 재상은 전투마다 한 번, 쓰러지는 순간 가득 찬 체력으로 되살아난다
-  const rise=()=>{if(M.k!=='final'||M.rev||M.hp>0)return false;M.rev=1;M.hp=M.max;M.dk=0;b.tele=0;put({w:'v',t:'“아직 끝나지 않았다… 어둠의 힘으로 다시 일어서리라!”'});return true};
+  // 부활하면 체력·공격·방어가 한 번 더 ×1.15 (FINAL_REV)
+  const rise=()=>{if(M.k!=='final'||M.rev||M.hp>0)return false;M.rev=1;M.max=Math.round(M.max*FINAL_REV);M.hp=M.max;M.a=Math.round(M.a*FINAL_REV);M.d=Math.round(M.d*FINAL_REV);M.dk=0;b.tele=0;put({w:'v',t:'“아직 끝나지 않았다… 어둠의 힘으로 다시 일어서리라!”',b:'재상 카르벤이 부활했다! 모든 능력 +15% (공격 '+M.a+' · 방어 '+M.d+' · 체력 '+M.max+')'});return true};
   if(x==='attack'){chain(hit,P,M);if(rise())return ev;
     if(M.guard&&M.hp>0&&luck(M.ctr)){foe(2);if(P.hp<=0){b.end='lose';return ev}}}
   if(x==='guard'){guard=1;b.charge=1;put({w:'g',t:'무기를 세워 막으며 힘을 모은다.'})}
@@ -146,7 +154,7 @@ function act(b,x){const ev=[],P=b.p,M=b.m,put=e=>{e.ph=P.hp;e.mh=M.hp;e.pk=P.dk|
   chain(foe,M,P);if(P.hp<=0){b.end='lose';return ev}
   if(guard&&luck(P.ctr)){hit(2);if(!rise()&&M.hp<=0)b.end='win'}
   return ev}
-function brain(b){const P=b.p,M=b.m,hit=Math.max(1,M.a+7-P.d);if(b.tele)return'guard';if(M.hp<=P.a+5-M.d)return'attack';if(P.hp<=hit*1.5&&P.pot)return'potion';if(!M.boss&&!M.kn&&P.hp<=hit&&M.hp>P.a+7-M.d)return'flee';if(P.ctr>=30&&!b.charge)return'guard';return'attack'}
+function brain(b){const P=b.p,M=b.m,hit=Math.max(1,M.a+7-P.d);if(b.tele)return'guard';if(M.hp<=P.a+5-M.d)return'attack';if(P.hp<=hit*1.5&&P.pot&&!P.wd)return'potion';if(!M.boss&&!M.kn&&P.hp<=hit&&M.hp>P.a+7-M.d)return'flee';if(P.ctr>=30&&!b.charge)return'guard';return'attack'}
 function auto(p,m){const b=fight(p,m);let i=0;while(!b.end&&i++<200)act(b,brain(b));return b}
 function odds(p,m,full){let w=0,l=0,q=full?{...p,hp:st(p).hp}:p;for(let i=0;i<40;i++){const b=auto(q,m);if(b.end==='win')w++;l+=q.hp-Math.max(0,b.p.hp)}return{w:w/40,l:l/40/st(p).hp}}
 const shut=(p,n)=>NODES[n].boss&&NODES[n].boss!=='x'&&!p.beat.includes(NODES[n].boss);
