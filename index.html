@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XIONSOFT Games — 웹게임 스튜디오</title>
+<meta name="description" content="XIONSOFT가 만든 웹게임 포털입니다. 설치나 로그인 없이 브라우저에서 바로 플레이할 수 있는 FOUR KNIGHTS, ONE CROWN을 만나보세요.">
+<meta property="og:title" content="XIONSOFT Games">
+<meta property="og:description" content="설치·로그인 없이 바로 즐기는 XIONSOFT 웹게임 로비 — FOUR KNIGHTS, ONE CROWN">
+<meta property="og:image" content="assets/four_knights_cover.jpg">
+<link rel="icon" href="assets/xionsoft_wordmark_modern.png">
+<!-- Google AdSense (xionsoft.co.kr 게시자 ID: pub-5271921306471867) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5271921306471867" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #08080c;
+    --card: #12121a;
+    --card-border: rgba(230, 198, 124, 0.22);
+    --gold: #e6c67c;
+    --gold-hi: #fff2cc;
+    --gold-lo: #b88e40;
+    --text: #f3ede0;
+    --muted: #a69d89;
+    --line: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 70% 42% at 50% 0%, rgba(230, 198, 124, 0.12) 0%, rgba(8, 8, 12, 0) 70%),
+      var(--bg);
+  }
+  a { color: inherit; text-decoration: none; }
+  .container {
+    width: min(100%, 1040px);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Header */
+  header {
+    padding: 26px 0 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand img {
+    height: 24px;
+    width: auto;
+    display: block;
+  }
+  .brand-tag {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  nav a:hover { color: var(--gold-hi); }
+
+  /* Hero Featured Game */
+  .hero {
+    padding: 36px 0 22px;
+  }
+  .hero-label {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .featured-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+  .featured-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0d0d14;
+  }
+  .featured-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .featured-card:hover .featured-media img {
+    transform: scale(1.03);
+  }
+  .badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(8, 8, 12, 0.78);
+    border: 1px solid rgba(230, 198, 124, 0.45);
+    color: var(--gold-hi);
+    font-size: 11.5px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .featured-body {
+    padding: 24px 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .game-title {
+    margin: 0;
+    font-size: clamp(24px, 4.2vw, 34px);
+    line-height: 1.15;
+    color: var(--gold-hi);
+    letter-spacing: 0.02em;
+    font-family: Georgia, "Noto Serif KR", serif;
+  }
+  .game-sub {
+    margin: -4px 0 0;
+    font-size: 14.5px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .game-desc {
+    margin: 0;
+    font-size: 14.5px;
+    color: #d6cebe;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .chip {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .btn-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f3da9b 0%, #c49844 100%);
+    color: #161108;
+    font-weight: 800;
+    font-size: 15px;
+    border: 1px solid #f8e8ba;
+    box-shadow: 0 8px 22px rgba(230, 198, 124, 0.25);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .btn-play:hover { filter: brightness(1.06); }
+  .btn-play:active { transform: scale(0.97); }
+  .btn-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(230, 198, 124, 0.06);
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* Ad Slot (게임 화면과 완전히 분리된 여백 영역) */
+  .ad-slot {
+    margin: 26px 0;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.015);
+    min-height: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .ad-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: rgba(255, 255, 255, 0.28);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  /* Sections */
+  section.block {
+    padding: 14px 0 28px;
+  }
+  .sec-title {
+    margin: 0 0 14px;
+    font-size: 18px;
+    color: var(--gold-hi);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .info-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--gold);
+  }
+  .info-card ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #d6cebe;
+    font-size: 14px;
+  }
+  .info-card li + li { margin-top: 6px; }
+
+  .coming-card {
+    background: linear-gradient(145deg, #101018 0%, #0b0b11 100%);
+    border: 1px dashed rgba(230, 198, 124, 0.28);
+    border-radius: 14px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .coming-card .kicker {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .coming-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  footer {
+    margin-top: 24px;
+    padding: 24px 0 max(32px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  footer a:hover { color: var(--gold); }
+
+  @media (min-width: 820px) {
+    .featured-card {
+      grid-template-columns: 1.25fr 1fr;
+    }
+    .featured-media { aspect-ratio: auto; min-height: 360px; }
+    .featured-body { padding: 32px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./">
+        <img src="assets/xionsoft_wordmark_modern.png" alt="XIONSOFT">
+        <span class="brand-tag">Games</span>
+      </a>
+      <nav>
+        <a href="#games">게임 목록</a>
+        <a href="#updates">업데이트</a>
+        <a href="https://www.xionsoft.co.kr" target="_blank" rel="noopener">블로그</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="games">
+        <div class="hero-label">Featured Game</div>
+        <article class="featured-card">
+          <div class="featured-media">
+            <img src="assets/four_knights_cover.jpg" alt="FOUR KNIGHTS, ONE CROWN — 네 기사, 하나의 왕관">
+            <span class="badge">LIVE · 무료 플레이</span>
+          </div>
+          <div class="featured-body">
+            <h1 class="game-title">FOUR KNIGHTS,<br>ONE CROWN</h1>
+            <p class="game-sub">네 기사, 하나의 왕관</p>
+            <p class="game-desc">
+              주사위를 굴려 73칸의 대륙을 누비고, 9개 마을의 의뢰를 마친 뒤 검은 성의 재상 카르벤을 쓰러뜨리세요.
+              로웰·세이라·보르그·미르 4인의 기사가 왕관 하나를 놓고 경쟁하는 16비트 픽셀아트 보드게임 RPG입니다.
+            </p>
+            <div class="chips">
+              <span class="chip">설치·로그인 없음</span>
+              <span class="chip">PC 2단 · 모바일 지원</span>
+              <span class="chip">자동 저장</span>
+              <span class="chip">BGM · 타격 SFX</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn-play" href="four-knights/">지금 플레이하기 →</a>
+              <a class="btn-sub" href="#guide">조작 · 게임 안내</a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 애드센스 반응형 배너 영역 (게임 화면과 완전 분리) -->
+      <div class="ad-slot" aria-label="광고 영역">
+        <div class="ad-label">Advertisement</div>
+        <!-- 애드센스 승인된 광고 단위 data-ad-slot 번호만 교체하면 바로 노출됩니다 -->
+        <ins class="adsbygoogle"
+             style="display:block;width:100%;"
+             data-ad-client="ca-pub-5271921306471867"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      </div>
+
+      <section class="block" id="guide">
+        <div class="grid-2">
+          <div class="info-card">
+            <h3>🎮 조작 · 특징</h3>
+            <ul>
+              <li><strong>더블 재굴림</strong>: 같은 눈이 나오면 이동·공격 한 번 더!</li>
+              <li><strong>3갈래 장비 트리</strong>: 무기(파괴/치명/질풍)·방어구(철벽/수호/그림자) 선택 강화</li>
+              <li><strong>4대 전투 스탯</strong>: 연격·치명타·반격·회피(연속 회피 시 반감)</li>
+              <li><strong>최종 관문 결투</strong>: 다른 기사가 막보스 앞에 먼저 도착하면 1대1 결투로 끌어내리기</li>
+            </ul>
+          </div>
+
+          <div class="coming-card" id="updates">
+            <div class="kicker">Next Project · Coming Soon</div>
+            <h3 style="margin:0;color:var(--gold-hi);font-size:18px;">두 번째 XIONSOFT 웹게임 준비 중</h3>
+            <p>
+              새로운 게임이 완성되면 이 포털에 바로 추가됩니다.
+              설치나 회원가입 없이 브라우저에서 언제든 다시 찾아와 플레이하실 수 있어요.
+            </p>
+            <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">
+              최신 업데이트: 2026-12-29 · XIONSOFT 스플래시 애니메이션 · 2단 레이아웃 · 더블/부활/회피 반감 적용
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 XIONSOFT Interactive Studio · All rights reserved.</div>
+      <div style="display:flex;gap:14px;">
+        <a href="four-knights/">FOUR KNIGHTS, ONE CROWN</a>
+        <a href="https://www.xionsoft.co.kr" target="_blank" rel="noopener">xionsoft.co.kr</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
