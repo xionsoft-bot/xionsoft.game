@@ -208,14 +208,14 @@
     font-size: 14px;
   }
 
-  /* Ad Slot (게임 화면과 완전히 분리된 여백 영역) */
+  /* Ad Slot (페이지 최하단 · 패밀리 사이트 아래 은은한 여백 영역) */
   .ad-slot {
-    margin: 26px 0;
-    padding: 12px;
+    margin: 6px 0 26px;
+    padding: 10px 12px;
     border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.10);
-    background: rgba(255, 255, 255, 0.015);
-    min-height: 98px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.012);
+    min-height: 90px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -225,7 +225,7 @@
   .ad-label {
     font-size: 10px;
     letter-spacing: 0.18em;
-    color: rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.22);
     margin-bottom: 6px;
     text-transform: uppercase;
   }
@@ -735,19 +735,6 @@
         <div class="game-list" id="game-list"></div>
       </section>
 
-      <!-- 애드센스 반응형 배너 영역 (게임 화면과 완전 분리) -->
-      <div class="ad-slot" aria-label="광고 영역">
-        <div class="ad-label">Advertisement</div>
-        <!-- 애드센스 디스플레이 광고 단위: game-xionsoft-lobby-banner (slot 7372522588) -->
-        <ins class="adsbygoogle"
-             style="display:block;width:100%;"
-             data-ad-client="ca-pub-5271921306471867"
-             data-ad-slot="7372522588"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
-
       <section class="block" id="guide">
         <div class="grid-2">
           <div class="info-card">
@@ -855,6 +842,19 @@
         </div>
       </div>
     </footer>
+
+    <!-- 애드센스 반응형 배너 영역 (페이지 최하단 · 패밀리 사이트 아래) -->
+    <div class="ad-slot" aria-label="광고 영역">
+      <div class="ad-label">Advertisement</div>
+      <!-- 애드센스 디스플레이 광고 단위: game-xionsoft-lobby-banner (slot 7372522588) -->
+      <ins class="adsbygoogle"
+           style="display:block;width:100%;"
+           data-ad-client="ca-pub-5271921306471867"
+           data-ad-slot="7372522588"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
   </div>
   <script>
   (function () {
