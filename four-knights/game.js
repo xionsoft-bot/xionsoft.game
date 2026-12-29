@@ -308,19 +308,33 @@ async function ending(){try{localStorage.removeItem(SAVE)}catch(e){}const w=S.p[
 // ── 엔딩 화면 별점 평가 (로비와 같은 Apps Script 웹앱 · source:'ending')
 const RATING_API='https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
 function mountEndRate(){const host=$('end-rate');if(!host)return;const LS='xionsoft_rating_four-knights-ending';let chosen=0,sending=false,baseCount=-1;
-  host.innerHTML='<p class="er-title">이 게임은 어땠나요?</p><div class="er-stars" role="radiogroup" aria-label="별점 선택 (1~5점)"></div><div class="er-row"><input class="er-comment" type="text" maxlength="300" placeholder="한 줄 의견 (선택)" autocomplete="off" aria-label="한 줄 의견 (선택)"><button type="button" class="er-send">보내기</button></div><p class="er-msg" role="status" aria-live="polite"></p>';
+  const ANON='익명';
+  function erMaskIp(raw){const s=String(raw==null?'':raw).trim();const m4=s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(m4&&+m4[1]<=255&&+m4[2]<=255&&+m4[3]<=255&&+m4[4]<=255)return Number(m4[1])+'.'+Number(m4[2])+'.*.*';if(s.indexOf(':')!==-1&&/^[0-9a-fA-F:]+$/.test(s)){let parts=null;if(s.indexOf('::')!==-1){const h=s.split('::');if(h.length===2){const L=h[0]?h[0].split(':'):[],R=h[1]?h[1].split(':'):[],z=8-L.length-R.length;if(z>=1){parts=L.slice();for(let i=0;i<z;i++)parts.push('0');parts=parts.concat(R)}}}else parts=s.split(':');if(parts&&parts.length===8&&parts.every(p=>/^[0-9a-fA-F]{1,4}$/.test(p)))return parts[0].toLowerCase()+':'+parts[1].toLowerCase()+':*:*'}return ANON}
+  let ipPromise=null;
+  function erGetMaskedIp(){if(ipPromise)return ipPromise;ipPromise=new Promise(resolve=>{let done=false;const timer=setTimeout(()=>{if(!done){done=true;resolve(ANON)}},2800);try{fetch('https://api.ipify.org?format=json',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(done)return;done=true;clearTimeout(timer);resolve(erMaskIp(d&&d.ip))}).catch(()=>{if(done)return;done=true;clearTimeout(timer);resolve(ANON)})}catch(e){clearTimeout(timer);done=true;resolve(ANON)}});ipPromise.then(ip=>{if(ip===ANON)ipPromise=null});return ipPromise}
+  const KO_RE=/(?:시+이*발+(?!점|역)|씨+이*발+|시+팔+|씨+팔+|씹+발+|씹+팔+|좆+|존+나+|지+랄+|병+신+|개+새+끼+|개+색+끼+|개+색+기+|개+쉐+이+|씹+새+끼+|니+애+미+|느+금+마+|창+녀+|걸+레+년+|틀+딱+|김+치+녀+|한+남+충+|맘+충+|급+식+충+|ㅅㅂ+|ㅆㅂ+|ㅈㄴ+|ㅂㅅ+)/;
+  const EN_WORDS=['fuck','motherfuck','shit','bitch','asshole','cunt','slut','whore','nigger','nigga','faggot','retard','dick','pussy','bastard'];
+  const EN_RE=(()=>{const sep='[\\s._\\-*·~^|]*';return new RegExp('(^|[^a-z])(?:'+EN_WORDS.map(w=>w.split('').map(c=>c+'+'+sep).join('')).join('|')+')')})();
+  const EN_COMPACT_RE=new RegExp('(?:'+EN_WORDS.join('|')+')');
+  function erProfanityVariant(s){const compact=s.replace(/[\s._\-*·~^|]+/g,'');const squeezed=compact.replace(/(.)\1+/g,'$1');if(KO_RE.test(compact)||KO_RE.test(squeezed))return true;if(EN_RE.test(s))return true;if(EN_COMPACT_RE.test(compact)||EN_COMPACT_RE.test(squeezed))return true;return false}
+  function erHasProfanity(text){const raw=String(text==null?'':text).replace(/[\u0000-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'').toLowerCase();if(erProfanityVariant(raw))return true;try{const nf=raw.normalize('NFKC');if(nf!==raw&&erProfanityVariant(nf))return true}catch(e){}return false}
+  host.innerHTML='<p class="er-title">이 게임은 어땠나요?</p><div class="er-stars" role="radiogroup" aria-label="별점 선택 (1~5점)"></div><div class="er-row"><input class="er-comment" type="text" maxlength="300" placeholder="한 줄 의견 (선택)" autocomplete="off" aria-label="한 줄 의견 (선택)"><button type="button" class="er-send">보내기</button></div><p class="er-notice">폭언 방지를 위해 IP 앞 2자리만 마스킹되어 함께 표시됩니다.</p><p class="er-msg" role="status" aria-live="polite"></p>';
   const stars=host.querySelector('.er-stars'),input=host.querySelector('.er-comment'),send=host.querySelector('.er-send'),msg=host.querySelector('.er-msg');
   const getUrl=()=>RATING_API+'?game=four-knights&t='+Date.now();
   fetch(getUrl(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok)baseCount=d.count|0}).catch(()=>{});
+  erGetMaskedIp();
   for(let v=1;v<=5;v++){const b=document.createElement('button');b.type='button';b.className='er-star';b.dataset.value=v;b.textContent='★';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.setAttribute('aria-label',v+'점');b.onclick=()=>{chosen=v;paint()};b.onmouseenter=()=>paint(v);b.onmouseleave=()=>paint();stars.append(b)}
   function paint(hover){const up=hover||chosen;stars.querySelectorAll('.er-star').forEach(b=>{const v=+b.dataset.value;b.classList.toggle('on',v<=up);b.setAttribute('aria-checked',v===chosen?'true':'false')})}
   function say(t,err){msg.textContent=t;msg.className='er-msg'+(err?' err':'')}
   let seen=false;try{seen=!!localStorage.getItem(LS)}catch(e){}
   if(seen)say('이미 평가를 남겨 주셨어요 — 다시 보내면 새 평가가 등록됩니다.');
   send.onclick=async()=>{if(sending)return;if(!(chosen>=1&&chosen<=5)){say('별점을 먼저 선택해 주세요.',true);return}
+    const comment=(input.value||'').replace(/\s+/g,' ').trim().slice(0,300);
+    if(erHasProfanity(comment)){say('욕설·비속어가 포함된 의견은 남길 수 없어요. 표현을 다듬어 다시 작성해 주세요.',true);return}
     sending=true;send.disabled=true;const old=send.textContent;send.textContent='보내는 중…';let updated=null,ok=false;
-    try{const r=await fetch(RATING_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({game:'four-knights',rating:chosen,comment:(input.value||'').replace(/\s+/g,' ').trim().slice(0,300),source:'ending'})});updated=await r.json()}catch(e){updated=null}
+    try{const maskedIp=await erGetMaskedIp();const r=await fetch(RATING_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({game:'four-knights',rating:chosen,comment:comment,source:'ending',masked_ip:maskedIp})});updated=await r.json()}catch(e){updated=null}
     if(updated&&updated.ok)ok=true;
+    else if(updated&&(updated.error==='profanity'||updated.error==='invalid_rating')){say(updated.message||'의견을 다시 확인해 주세요.',true);sending=false;send.disabled=false;send.textContent=old;return}
     else if(baseCount>=0){for(let i=0;i<4&&!ok;i++){await new Promise(r=>setTimeout(r,700));try{const d=await (await fetch(getUrl(),{cache:'no-store'})).json();if(d&&d.ok&&d.count>baseCount)ok=true}catch(e){}}}
     if(ok){try{localStorage.setItem(LS,'1')}catch(e){}say('✅ 감사합니다! 반영되었어요.');input.value='';send.textContent='보냈어요';setTimeout(()=>{send.disabled=false;send.textContent=old},1400)}
     else{say('전송에 실패했어요. 잠시 후 다시 시도해 주세요.',true);send.disabled=false;send.textContent=old}

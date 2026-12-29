@@ -587,6 +587,11 @@
   .rate-btn:hover { filter: brightness(1.06); }
   .rate-btn:active { transform: scale(0.97); }
   .rate-btn:disabled { opacity: 0.6; cursor: default; }
+  .rate-notice {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
   .rate-msg {
     margin: 12px 0 0;
     font-size: 13.5px;
@@ -617,11 +622,18 @@
     font-size: 13.5px;
     color: #d6cebe;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
     align-items: baseline;
   }
   .rate-quote .q-star { color: var(--gold); font-size: 12.5px; white-space: nowrap; }
   .rate-quote .q-text { word-break: break-word; }
+  .rate-quote .q-meta {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
 
   footer {
     margin-top: 24px;
@@ -779,6 +791,7 @@
                    placeholder="재밌었던 점이나 바라는 점을 한 줄로 남겨 주세요 (선택)" aria-label="한 줄 의견 (선택)">
             <button id="rate-submit" class="rate-btn" type="button">평가 남기기</button>
           </div>
+          <p class="rate-notice">폭언 방지를 위해 IP 앞 2자리만 마스킹되어 함께 표시됩니다.</p>
           <p id="rate-msg" class="rate-msg" role="status" aria-live="polite"></p>
           <div id="rate-recent" class="rate-recent" aria-live="polite"></div>
         </div>
@@ -1020,6 +1033,93 @@
     var RATING_API = 'https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
     var LS_KEY = 'xionsoft_rating_four-knights';
     var STAR_LABELS = { 1: '별로예요', 2: '아쉬워요', 3: '괜찮아요', 4: '재밌어요', 5: '최고예요!' };
+    var ANON_IP = '익명';
+
+    /* ── 마스킹 IP: 브라우저에서 앞 2자리만 남기고, 전체 IP는 어디에도 전송·저장하지 않음 ── */
+    function maskIp(raw) {
+      var s = String(raw == null ? '' : raw).trim();
+      var m4 = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+      if (m4) {
+        var ok4 = true;
+        for (var i = 1; i <= 4; i++) if (Number(m4[i]) > 255) ok4 = false;
+        if (ok4) return Number(m4[1]) + '.' + Number(m4[2]) + '.*.*';
+      }
+      if (s.indexOf(':') !== -1 && /^[0-9a-fA-F:]+$/.test(s)) {
+        var parts = null;
+        if (s.indexOf('::') !== -1) {
+          var halves = s.split('::');
+          if (halves.length === 2) {
+            var left = halves[0] ? halves[0].split(':') : [];
+            var right = halves[1] ? halves[1].split(':') : [];
+            var zeros = 8 - left.length - right.length;
+            if (zeros >= 1) {
+              parts = left.slice();
+              for (var z = 0; z < zeros; z++) parts.push('0');
+              parts = parts.concat(right);
+            }
+          }
+        } else {
+          parts = s.split(':');
+        }
+        if (parts && parts.length === 8) {
+          var ok6 = true;
+          for (var j = 0; j < 8; j++) if (!/^[0-9a-fA-F]{1,4}$/.test(parts[j])) ok6 = false;
+          if (ok6) return parts[0].toLowerCase() + ':' + parts[1].toLowerCase() + ':*:*';
+        }
+      }
+      return ANON_IP;
+    }
+    var maskedIpPromise = null;
+    function fetchMaskedIp() {
+      if (maskedIpPromise) return maskedIpPromise;
+      maskedIpPromise = new Promise(function (resolve) {
+        var done = false;
+        var timer = setTimeout(function () { if (!done) { done = true; resolve(ANON_IP); } }, 2800);
+        try {
+          fetch('https://api.ipify.org?format=json', { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (done) return; done = true; clearTimeout(timer); resolve(maskIp(d && d.ip)); })
+            .catch(function () { if (done) return; done = true; clearTimeout(timer); resolve(ANON_IP); });
+        } catch (e) { clearTimeout(timer); done = true; resolve(ANON_IP); }
+      });
+      maskedIpPromise.then(function (ip) { if (ip === ANON_IP) maskedIpPromise = null; });
+      return maskedIpPromise;
+    }
+
+    /* ── 욕설·비속어 1차 필터 (서버 doPost와 같은 규칙) ── */
+    var PROFANITY_KO_RE = /(?:시+이*발+(?!점|역)|씨+이*발+|시+팔+|씨+팔+|씹+발+|씹+팔+|좆+|존+나+|지+랄+|병+신+|개+새+끼+|개+색+끼+|개+색+기+|개+쉐+이+|씹+새+끼+|니+애+미+|느+금+마+|창+녀+|걸+레+년+|틀+딱+|김+치+녀+|한+남+충+|맘+충+|급+식+충+|ㅅㅂ+|ㅆㅂ+|ㅈㄴ+|ㅂㅅ+)/;
+    var PROFANITY_EN_WORDS = ['fuck', 'motherfuck', 'shit', 'bitch', 'asshole', 'cunt', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard', 'dick', 'pussy', 'bastard'];
+    var PROFANITY_EN_RE = (function () {
+      var sep = '[\\s._\\-*·~^|]*';
+      var parts = [];
+      for (var i = 0; i < PROFANITY_EN_WORDS.length; i++) {
+        var w = PROFANITY_EN_WORDS[i];
+        var p = '';
+        for (var j = 0; j < w.length; j++) p += w.charAt(j) + '+' + sep;
+        parts.push(p);
+      }
+      return new RegExp('(^|[^a-z])(?:' + parts.join('|') + ')');
+    })();
+    var PROFANITY_EN_COMPACT_RE = new RegExp('(?:' + PROFANITY_EN_WORDS.join('|') + ')');
+    function profanityVariant(s) {
+      var compact = s.replace(/[\s._\-*·~^|]+/g, '');
+      var squeezed = compact.replace(/(.)\1+/g, '$1');
+      if (PROFANITY_KO_RE.test(compact) || PROFANITY_KO_RE.test(squeezed)) return true;
+      if (PROFANITY_EN_RE.test(s)) return true;
+      if (PROFANITY_EN_COMPACT_RE.test(compact) || PROFANITY_EN_COMPACT_RE.test(squeezed)) return true;
+      return false;
+    }
+    /* 자모(ㅅㅂ)는 NFKC에서 호환 자모로 분해되므로 원문과 NFKC 변환본을 함께 검사 */
+    function hasProfanity(text) {
+      var raw = String(text == null ? '' : text)
+        .replace(/[\u0000-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, '').toLowerCase();
+      if (profanityVariant(raw)) return true;
+      try {
+        var nf = raw.normalize('NFKC');
+        if (nf !== raw && profanityVariant(nf)) return true;
+      } catch (e) {}
+      return false;
+    }
 
     var GAMES = [
       {
@@ -1213,8 +1313,14 @@
         var tx = document.createElement('span');
         tx.className = 'q-text';
         tx.textContent = String(r.comment == null ? '' : r.comment);   // textContent → XSS 안전
+        var meta = document.createElement('span');
+        meta.className = 'q-meta';
+        var ip = (r.masked_ip == null || r.masked_ip === '') ? ANON_IP : String(r.masked_ip);
+        var date = r.date == null ? '' : String(r.date).trim();
+        meta.textContent = (date ? date + ' · ' : '') + ip;   // textContent → XSS 안전
         q.appendChild(st);
         q.appendChild(tx);
+        q.appendChild(meta);
         recentNode.appendChild(q);
       });
     }
@@ -1322,16 +1428,23 @@
       if (submitNode.disabled) return;
       if (!(chosen >= 1 && chosen <= 5)) { showMsg('별점을 먼저 선택해 주세요. (1~5점)', 'err'); return; }
       var comment = (commentNode.value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (hasProfanity(comment)) {
+        showMsg('욕설·비속어가 포함된 의견은 남길 수 없어요. 표현을 다듬어 다시 작성해 주세요.', 'err');
+        return;
+      }
       var previousCount = ratingOf('four-knights').count || 0;
-      var payload = JSON.stringify({ game: 'four-knights', rating: chosen, comment: comment, source: 'lobby' });
       submitNode.disabled = true;
       submitNode.textContent = '보내는 중…';
 
-      fetch(RATING_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload
-      })
+      fetchMaskedIp()
+        .then(function (maskedIp) {
+          var payload = JSON.stringify({ game: 'four-knights', rating: chosen, comment: comment, source: 'lobby', masked_ip: maskedIp });
+          return fetch(RATING_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+        })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.ok) {
@@ -1339,18 +1452,22 @@
             applyRatings();
             return true;
           }
+          if (d && (d.error === 'profanity' || d.error === 'invalid_rating')) {
+            showMsg(d.message || '의견을 다시 확인해 주세요.', 'err');
+            return 'rejected';
+          }
           return verifyServerCount(previousCount);
         })
         .catch(function () { return verifyServerCount(previousCount); })
-        .then(function (ok) {
-          if (ok) {
+        .then(function (result) {
+          if (result === true) {
             try { localStorage.setItem(LS_KEY, '1'); } catch (e) {}
             showMsg('✅ 소중한 평가 감사합니다! 별점이 실시간으로 반영되었습니다.');
             commentNode.value = '';
             chosen = 0;
             paintStars();
             paintPicked();
-          } else {
+          } else if (result !== 'rejected') {
             showMsg('전송에 실패했어요. 잠시 후 다시 시도해 주세요.', 'err');
           }
           submitNode.disabled = false;
@@ -1359,6 +1476,7 @@
     });
 
     /* ── 시작 ── */
+    fetchMaskedIp();   // 제출 전에 미리 마스킹 IP를 받아 둠(실패 시 '익명')
     renderGames();
     loadRatings();
   })();
