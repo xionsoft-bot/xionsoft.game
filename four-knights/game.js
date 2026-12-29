@@ -45,8 +45,8 @@ const gain=(p,x,g,raw)=>{const m=raw&&p.me?1:raw?[.75,.9,1.05][S.diff]:PACE*(p.m
 function qText(p){const a=Object.keys(p.qs);return a.length?a.slice(0,2).map(k=>QUEST[k].n+' '+p.qs[k].n+'/'+QUEST[k].k).join(' · ')+(a.length>2?' 외 '+(a.length-2)+'개':''):p.done.length===Object.keys(QUEST).length?'모두 완료':'다음 마을에서 받아요'}
 // 강적 퀘스트가 있으면 가장 가까운 강적을 지도에 표시한다
 const qNode=p=>{if(!p.qs.H)return-1;const D=dist(p,p.at);return NODES.filter(n=>n.t==='elite'&&D[n.i]<900).sort((a,b)=>D[a.i]-D[b.i])[0]?.i??-1};
-// 마을별 퀘스트 확인표: 미수령, 진행 중 n/k, 완료를 배지로 보여 준다
-const qRow=(p,k)=>{const q=QUEST[k],d=p.done.includes(k),a=p.qs[k],n=a?a.n:0;return`<li class="${d?'ok':a?'on':'no'}"><p><b>${TOWNS[k].n}</b><i>${d?'완료':a?'진행 중 '+n+'/'+q.k:'미수령'}</i></p><p>${q.n}${a||d?'':' <small>'+q.d+'</small>'}</p>${a?`<small>${q.d} · ${q.w}</small>`:''}${a?`<span class="bar"><i style="width:${n/q.k*100}%"></i></span>`:''}</li>`};
+// 마을별 퀘스트 확인표: 미수락, 진행 중 n/k, 완료를 배지로 보여 준다
+const qRow=(p,k)=>{const q=QUEST[k],d=p.done.includes(k),a=p.qs[k],n=a?a.n:0;return`<li class="${d?'ok':a?'on':'no'}"><p><b>${TOWNS[k].n}</b><i>${d?'완료':a?'진행 중 '+n+'/'+q.k:'미수락'}</i></p><p>${q.n}${a||d?'':' <small>'+q.d+'</small>'}</p>${a?`<small>${q.d} · ${q.w}</small>`:''}${a?`<span class="bar"><i style="width:${n/q.k*100}%"></i></span>`:''}</li>`};
 const qTable=(p,ks)=>'<ul class="ql">'+ks.map(k=>qRow(p,k)).join('')+'</ul>';
 // 다음에 막힐 관문과 남은 퀘스트
 const nextGate=p=>NODES.filter(n=>n.boss&&!p.beat.includes(n.boss)).sort((a,b)=>LEFT[b.i]-LEFT[a.i])[0];
