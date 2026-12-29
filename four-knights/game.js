@@ -304,7 +304,28 @@ async function step(i,again,more){const p=S.p[i];p.extra=0;hud();if(!FAST){drag=
   await walk(i,opt.get(to));await land(i);await quests(i);hud();if(!FAST&&!p.me)await wait(380);return dc[0]===dc[1]}
 let gen=0;
 async function play(){const g=++gen;while(!S.over){await turn(cur());if(g!==gen)return;S.turn=(S.turn+1)%4;if(!S.turn)S.round++;if(S.round>400)break;save()}if(!FAST)await ending()}
-async function ending(){try{localStorage.removeItem(SAVE)}catch(e){}const w=S.p[S.over-1];song('win');await ask(w.me?'룬의 기사 탄생!':'한발 늦었다…',`<p>${w.me?'재상이 쓰러지고 오르딘 왕이 풀려났습니다. 왕은 '+K(w).n+'에게 룬의 기사 칭호를 내렸어요.':ga(K(w).n)+' 먼저 왕을 구해 룬의 기사가 되었습니다.'}</p><table><tr><th>기사<th>레벨<th>처치<th>관문${[...S.p].sort((a,b)=>(b===w)-(a===w)||b.beat.length-a.beat.length||b.lv-a.lv).map(p=>`<tr><td>${K(p).n}${p.me?' (나)':''}<td>${p.lv}<td>${p.kills}<td>${p.beat.length}`).join('')}</table><p>${S.round}일 만에 끝났어요.</p>`,[{t:'처음으로',go:1,x:0}],pic(BIG[w.k][0],w.me?'meadow':'dark'));S=null;$('app').hidden=true;title()}
+async function ending(){try{localStorage.removeItem(SAVE)}catch(e){}const w=S.p[S.over-1];song('win');const pending=ask(w.me?'룬의 기사 탄생!':'한발 늦었다…',`<p>${w.me?'재상이 쓰러지고 오르딘 왕이 풀려났습니다. 왕은 '+K(w).n+'에게 룬의 기사 칭호를 내렸어요.':ga(K(w).n)+' 먼저 왕을 구해 룬의 기사가 되었습니다.'}</p><table><tr><th>기사<th>레벨<th>처치<th>관문${[...S.p].sort((a,b)=>(b===w)-(a===w)||b.beat.length-a.beat.length||b.lv-a.lv).map(p=>`<tr><td>${K(p).n}${p.me?' (나)':''}<td>${p.lv}<td>${p.kills}<td>${p.beat.length}`).join('')}</table><p>${S.round}일 만에 끝났어요.</p><div id="end-rate"></div>`,[{t:'처음으로',go:1,x:0}],pic(BIG[w.k][0],w.me?'meadow':'dark'));mountEndRate();await pending;S=null;$('app').hidden=true;title()}
+// ── 엔딩 화면 별점 평가 (로비와 같은 Apps Script 웹앱 · source:'ending')
+const RATING_API='https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
+function mountEndRate(){const host=$('end-rate');if(!host)return;const LS='xionsoft_rating_four-knights-ending';let chosen=0,sending=false,baseCount=-1;
+  host.innerHTML='<p class="er-title">이 게임은 어땠나요?</p><div class="er-stars" role="radiogroup" aria-label="별점 선택 (1~5점)"></div><div class="er-row"><input class="er-comment" type="text" maxlength="300" placeholder="한 줄 의견 (선택)" autocomplete="off" aria-label="한 줄 의견 (선택)"><button type="button" class="er-send">보내기</button></div><p class="er-msg" role="status" aria-live="polite"></p>';
+  const stars=host.querySelector('.er-stars'),input=host.querySelector('.er-comment'),send=host.querySelector('.er-send'),msg=host.querySelector('.er-msg');
+  const getUrl=()=>RATING_API+'?game=four-knights&t='+Date.now();
+  fetch(getUrl(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok)baseCount=d.count|0}).catch(()=>{});
+  for(let v=1;v<=5;v++){const b=document.createElement('button');b.type='button';b.className='er-star';b.dataset.value=v;b.textContent='★';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.setAttribute('aria-label',v+'점');b.onclick=()=>{chosen=v;paint()};b.onmouseenter=()=>paint(v);b.onmouseleave=()=>paint();stars.append(b)}
+  function paint(hover){const up=hover||chosen;stars.querySelectorAll('.er-star').forEach(b=>{const v=+b.dataset.value;b.classList.toggle('on',v<=up);b.setAttribute('aria-checked',v===chosen?'true':'false')})}
+  function say(t,err){msg.textContent=t;msg.className='er-msg'+(err?' err':'')}
+  let seen=false;try{seen=!!localStorage.getItem(LS)}catch(e){}
+  if(seen)say('이미 평가를 남겨 주셨어요 — 다시 보내면 새 평가가 등록됩니다.');
+  send.onclick=async()=>{if(sending)return;if(!(chosen>=1&&chosen<=5)){say('별점을 먼저 선택해 주세요.',true);return}
+    sending=true;send.disabled=true;const old=send.textContent;send.textContent='보내는 중…';let updated=null,ok=false;
+    try{const r=await fetch(RATING_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({game:'four-knights',rating:chosen,comment:(input.value||'').replace(/\s+/g,' ').trim().slice(0,300),source:'ending'})});updated=await r.json()}catch(e){updated=null}
+    if(updated&&updated.ok)ok=true;
+    else if(baseCount>=0){for(let i=0;i<4&&!ok;i++){await new Promise(r=>setTimeout(r,700));try{const d=await (await fetch(getUrl(),{cache:'no-store'})).json();if(d&&d.ok&&d.count>baseCount)ok=true}catch(e){}}}
+    if(ok){try{localStorage.setItem(LS,'1')}catch(e){}say('✅ 감사합니다! 반영되었어요.');input.value='';send.textContent='보냈어요';setTimeout(()=>{send.disabled=false;send.textContent=old},1400)}
+    else{say('전송에 실패했어요. 잠시 후 다시 시도해 주세요.',true);send.disabled=false;send.textContent=old}
+    sending=false};
+  paint()}
 // ── 첫 화면
 let sel=0,diff=1;
 function title(){$('title').hidden=false;const c=$('tc'),wide=isWide(),W=wide?532:360;c.width=W*Q;c.height=300*Q;const x=c.getContext('2d');x.setTransform(Q,0,0,Q,(W-360)/2*Q,0);x.imageSmoothingEnabled=false;scene(x,'meadow',0,300,wide);const o=[(sel+1)%KNIGHTS.length,sel,(sel+2)%KNIGHTS.length,(sel+3)%KNIGHTS.length];[3,0,2,1].forEach(i=>{const s=BIG[o[i]][0],px=[58,140,222,300][i];x.fillStyle='#0008';x.beginPath();x.ellipse(px,291,38,6,0,0,7);x.fill();put(x,s,px,290,i===1?1:.86)});

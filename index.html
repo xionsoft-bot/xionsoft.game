@@ -378,6 +378,250 @@
   .sub-msg.show { display: block; }
   .sub-msg.err { color: #f2b8a0; }
 
+  /* 장르 필터 · 정렬 바 */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 18px 0 2px;
+  }
+  .genre-chips {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+  .genre-chips::-webkit-scrollbar { display: none; }
+  .genre-chip {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(230, 198, 124, 0.05);
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .genre-chip:hover { color: var(--gold-hi); border-color: var(--gold); }
+  .genre-chip.active {
+    background: linear-gradient(180deg, #f3da9b 0%, #c49844 100%);
+    border-color: #f8e8ba;
+    color: #161108;
+    font-weight: 800;
+  }
+  .sort-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .sort-wrap label {
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .sort-select {
+    min-height: 38px;
+    padding: 0 34px 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background-color: rgba(8, 8, 12, 0.85);
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e6c67c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    color: var(--gold-hi);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(230, 198, 124, 0.16); }
+  .sort-select option { background: #12121a; color: var(--text); }
+
+  /* 게임 카드: 장르 배지 · 실시간 별점 배지 */
+  .game-list { display: flex; flex-direction: column; gap: 18px; }
+  .media-badges {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+  }
+  .media-badges .badge { position: static; }
+  .rating-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(8, 8, 12, 0.82);
+    border: 1px solid rgba(230, 198, 124, 0.6);
+    color: var(--gold-hi);
+    font-size: 11.5px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+  .rating-badge.loading { color: var(--muted); border-color: rgba(230, 198, 124, 0.3); }
+  .genre-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .genre-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold-hi);
+    background: rgba(230, 198, 124, 0.12);
+    border: 1px solid rgba(230, 198, 124, 0.4);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .game-empty {
+    background: var(--card);
+    border: 1px dashed var(--card-border);
+    border-radius: 16px;
+    padding: 34px 22px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .game-empty strong { display: block; color: var(--gold-hi); font-size: 17px; margin-bottom: 6px; }
+
+  /* 평가 카드 (⭐ FOUR KNIGHTS, ONE CROWN 평가) */
+  .rate-card {
+    background: linear-gradient(145deg, #12121a 0%, #0d0d14 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 22px 20px;
+  }
+  .rate-card h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--gold-hi);
+  }
+  .rate-sub {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .rate-stars {
+    display: flex;
+    gap: 6px;
+  }
+  .rate-star {
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    font-size: 34px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.1s ease, color 0.12s ease, text-shadow 0.12s ease;
+  }
+  .rate-star:hover { transform: scale(1.12); }
+  .rate-star.on { color: var(--gold); text-shadow: 0 0 14px rgba(230, 198, 124, 0.45); }
+  .rate-star:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; border-radius: 8px; }
+  .rate-picked {
+    margin: 6px 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+  .rate-picked strong { color: var(--gold-hi); }
+  .rate-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rate-comment {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(8, 8, 12, 0.7);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .rate-comment::placeholder { color: rgba(166, 157, 137, 0.75); }
+  .rate-comment:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(230, 198, 124, 0.16);
+  }
+  .rate-btn {
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f3da9b 0%, #c49844 100%);
+    color: #161108;
+    font-weight: 800;
+    font-size: 15px;
+    border: 1px solid #f8e8ba;
+    box-shadow: 0 8px 22px rgba(230, 198, 124, 0.22);
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .rate-btn:hover { filter: brightness(1.06); }
+  .rate-btn:active { transform: scale(0.97); }
+  .rate-btn:disabled { opacity: 0.6; cursor: default; }
+  .rate-msg {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    color: var(--gold-hi);
+    display: none;
+  }
+  .rate-msg.show { display: block; }
+  .rate-msg.err { color: #f2b8a0; }
+  .rate-msg.note { color: var(--muted); }
+  .rate-recent {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rate-recent:empty { display: none; }
+  .rate-recent-title {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .rate-quote {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    color: #d6cebe;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .rate-quote .q-star { color: var(--gold); font-size: 12.5px; white-space: nowrap; }
+  .rate-quote .q-text { word-break: break-word; }
+
   footer {
     margin-top: 24px;
     padding: 24px 0 max(32px, env(safe-area-inset-bottom));
@@ -417,32 +661,29 @@
     </header>
 
     <main>
+      <!-- 장르 필터 · 정렬 바 -->
+      <section class="filter-bar" id="filter-bar" aria-label="장르 필터와 정렬">
+        <div class="genre-chips" id="genre-chips" role="group" aria-label="장르 선택">
+          <button type="button" class="genre-chip active" data-genre="전체" aria-pressed="true">전체</button>
+          <button type="button" class="genre-chip" data-genre="RPG" aria-pressed="false">RPG</button>
+          <button type="button" class="genre-chip" data-genre="보드게임" aria-pressed="false">보드게임</button>
+          <button type="button" class="genre-chip" data-genre="전략" aria-pressed="false">전략</button>
+          <button type="button" class="genre-chip" data-genre="액션" aria-pressed="false">액션</button>
+          <button type="button" class="genre-chip" data-genre="퍼즐" aria-pressed="false">퍼즐</button>
+        </div>
+        <div class="sort-wrap">
+          <label for="sort-select">정렬</label>
+          <select id="sort-select" class="sort-select" aria-label="게임 정렬">
+            <option value="recommend">추천순</option>
+            <option value="rating">별점순</option>
+            <option value="newest">최신순</option>
+          </select>
+        </div>
+      </section>
+
       <section class="hero" id="games">
-        <div class="hero-label">Featured Game</div>
-        <article class="featured-card">
-          <div class="featured-media">
-            <img src="assets/four_knights_cover.jpg" alt="FOUR KNIGHTS, ONE CROWN — 네 기사, 하나의 왕관">
-            <span class="badge">LIVE · 무료 플레이</span>
-          </div>
-          <div class="featured-body">
-            <h1 class="game-title">FOUR KNIGHTS,<br>ONE CROWN</h1>
-            <p class="game-sub">네 기사, 하나의 왕관</p>
-            <p class="game-desc">
-              주사위를 굴려 73칸의 대륙을 누비고, 9개 마을의 의뢰를 마친 뒤 검은 성의 재상 카르벤을 쓰러뜨리세요.
-              로웰·세이라·보르그·미르 4인의 기사가 왕관 하나를 놓고 경쟁하는 16비트 픽셀아트 보드게임 RPG입니다.
-            </p>
-            <div class="chips">
-              <span class="chip">설치·로그인 없음</span>
-              <span class="chip">PC 2단 · 모바일 지원</span>
-              <span class="chip">자동 저장</span>
-              <span class="chip">BGM · 타격 SFX</span>
-            </div>
-            <div class="cta-row">
-              <a class="btn-play" href="four-knights/">지금 플레이하기 →</a>
-              <a class="btn-sub" href="#guide">조작 · 게임 안내</a>
-            </div>
-          </div>
-        </article>
+        <div class="hero-label" id="hero-label">Featured Game</div>
+        <div class="game-list" id="game-list"></div>
       </section>
 
       <!-- 애드센스 반응형 배너 영역 (게임 화면과 완전 분리) -->
@@ -481,6 +722,29 @@
               최신 업데이트: 2026-12-29 · XIONSOFT 스플래시 애니메이션 · 2단 레이아웃 · 더블/부활/회피 반감 적용
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ⭐ FOUR KNIGHTS, ONE CROWN 평가 (Google Sheet + Apps Script 웹앱 실시간 연동) -->
+      <section class="block" id="rate" aria-labelledby="rate-title" style="padding-bottom:0;">
+        <div class="rate-card">
+          <h3 id="rate-title">⭐ FOUR KNIGHTS, ONE CROWN 평가</h3>
+          <p class="rate-sub">플레이해 본 느낌을 별점으로 남겨 주세요. 평균 별점은 이 페이지에 실시간으로 반영됩니다.</p>
+          <div class="rate-stars" id="rate-stars" role="radiogroup" aria-label="별점 선택 (1~5점)">
+            <button type="button" class="rate-star" data-value="1" role="radio" aria-checked="false" aria-label="1점 · 별로예요">★</button>
+            <button type="button" class="rate-star" data-value="2" role="radio" aria-checked="false" aria-label="2점 · 아쉬워요">★</button>
+            <button type="button" class="rate-star" data-value="3" role="radio" aria-checked="false" aria-label="3점 · 괜찮아요">★</button>
+            <button type="button" class="rate-star" data-value="4" role="radio" aria-checked="false" aria-label="4점 · 재밌어요">★</button>
+            <button type="button" class="rate-star" data-value="5" role="radio" aria-checked="false" aria-label="5점 · 최고예요">★</button>
+          </div>
+          <p class="rate-picked" id="rate-picked">별을 눌러 1~5점을 선택해 주세요.</p>
+          <div class="rate-row">
+            <input id="rate-comment" class="rate-comment" type="text" maxlength="300" autocomplete="off"
+                   placeholder="재밌었던 점이나 바라는 점을 한 줄로 남겨 주세요 (선택)" aria-label="한 줄 의견 (선택)">
+            <button id="rate-submit" class="rate-btn" type="button">평가 남기기</button>
+          </div>
+          <p id="rate-msg" class="rate-msg" role="status" aria-live="polite"></p>
+          <div id="rate-recent" class="rate-recent" aria-live="polite"></div>
         </div>
       </section>
 
@@ -565,6 +829,359 @@
       HTMLFormElement.prototype.submit.call(form);
       setTimeout(function () { typeField.value = '구독 신청'; }, 1000);
     });
+  })();
+  </script>
+
+  <script>
+  /* ─────────────────────────────────────────────────────────────
+     게임 목록(GAMES) · 장르 필터 · 정렬 · 실시간 별점 (Apps Script 웹앱)
+     새 게임은 GAMES 배열에 객체 1개만 추가하면 목록·필터·정렬에 자동 반영됩니다.
+     ───────────────────────────────────────────────────────────── */
+  (function () {
+    var RATING_API = 'https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
+    var LS_KEY = 'xionsoft_rating_four-knights';
+    var STAR_LABELS = { 1: '별로예요', 2: '아쉬워요', 3: '괜찮아요', 4: '재밌어요', 5: '최고예요!' };
+
+    var GAMES = [
+      {
+        id: 'four-knights',
+        title: 'FOUR KNIGHTS, ONE CROWN',
+        subtitle: '네 기사, 하나의 왕관',
+        genres: ['RPG', '보드게임', '전략'],
+        recommended: 1,
+        releasedAt: '2026-12-29',
+        live: true,
+        url: './four-knights/',
+        cover: './assets/four_knights_cover.jpg',
+        badge: 'LIVE · 무료 플레이',
+        desc: '주사위를 굴려 73칸의 대륙을 누비고, 9개 마을의 의뢰를 마친 뒤 검은 성의 재상 카르벤을 쓰러뜨리세요. 로웰·세이라·보르그·미르 4인의 기사가 왕관 하나를 놓고 경쟁하는 16비트 픽셀아트 보드게임 RPG입니다.',
+        chips: ['설치·로그인 없음', 'PC 2단 · 모바일 지원', '자동 저장', 'BGM · 타격 SFX']
+      }
+    ];
+
+    var ratings = {};  // game id → { count, avg, recent[] }  (doGet 실시간 응답)
+    var state = { genre: '전체', sort: 'recommend' };
+
+    var listNode = document.getElementById('game-list');
+    var heroLabel = document.getElementById('hero-label');
+    var chipsNode = document.getElementById('genre-chips');
+    var sortNode = document.getElementById('sort-select');
+    var pickedNode = document.getElementById('rate-picked');
+    var starsNode = document.getElementById('rate-stars');
+    var commentNode = document.getElementById('rate-comment');
+    var submitNode = document.getElementById('rate-submit');
+    var msgNode = document.getElementById('rate-msg');
+    var recentNode = document.getElementById('rate-recent');
+
+    function ratingOf(id) {
+      return ratings[id] || { count: 0, avg: 0, recent: [] };
+    }
+
+    /* ── 게임 카드 렌더링 ── */
+    function buildCard(g) {
+      var art = document.createElement('article');
+      art.className = 'featured-card';
+      art.setAttribute('data-game-id', g.id);
+
+      var media = document.createElement('div');
+      media.className = 'featured-media';
+      var img = document.createElement('img');
+      img.src = g.cover;
+      img.alt = g.title + ' — ' + g.subtitle;
+      media.appendChild(img);
+
+      var badges = document.createElement('div');
+      badges.className = 'media-badges';
+      if (g.badge) {
+        var live = document.createElement('span');
+        live.className = 'badge';
+        live.textContent = g.badge;
+        badges.appendChild(live);
+      }
+      var rbadge = document.createElement('span');
+      rbadge.className = 'rating-badge loading';
+      if (g.id === 'four-knights') rbadge.id = 'fk-rating-badge';
+      rbadge.setAttribute('data-rating-for', g.id);
+      rbadge.textContent = '★ 불러오는 중';
+      badges.appendChild(rbadge);
+      media.appendChild(badges);
+      art.appendChild(media);
+
+      var body = document.createElement('div');
+      body.className = 'featured-body';
+
+      var h = document.createElement('h1');
+      h.className = 'game-title';
+      String(g.title).split(/,\s*/).forEach(function (part, i, all) {
+        if (i) h.appendChild(document.createElement('br'));
+        h.appendChild(document.createTextNode(i < all.length - 1 ? part + ',' : part));
+      });
+      body.appendChild(h);
+
+      var sub = document.createElement('p');
+      sub.className = 'game-sub';
+      sub.textContent = g.subtitle || '';
+      body.appendChild(sub);
+
+      var gb = document.createElement('div');
+      gb.className = 'genre-badges';
+      (g.genres || []).forEach(function (name) {
+        var s = document.createElement('span');
+        s.className = 'genre-badge';
+        s.textContent = name;
+        gb.appendChild(s);
+      });
+      body.appendChild(gb);
+
+      if (g.desc) {
+        var d = document.createElement('p');
+        d.className = 'game-desc';
+        d.textContent = g.desc;
+        body.appendChild(d);
+      }
+
+      if (g.chips && g.chips.length) {
+        var chips = document.createElement('div');
+        chips.className = 'chips';
+        g.chips.forEach(function (c) {
+          var s = document.createElement('span');
+          s.className = 'chip';
+          s.textContent = c;
+          chips.appendChild(s);
+        });
+        body.appendChild(chips);
+      }
+
+      var cta = document.createElement('div');
+      cta.className = 'cta-row';
+      var play = document.createElement('a');
+      play.className = 'btn-play';
+      play.href = g.url;
+      play.textContent = '지금 플레이하기 →';
+      cta.appendChild(play);
+      var guide = document.createElement('a');
+      guide.className = 'btn-sub';
+      guide.href = '#guide';
+      guide.textContent = '조작 · 게임 안내';
+      cta.appendChild(guide);
+      body.appendChild(cta);
+
+      art.appendChild(body);
+      return art;
+    }
+
+    function visibleGames() {
+      var list = GAMES.filter(function (g) {
+        return state.genre === '전체' || (g.genres || []).indexOf(state.genre) !== -1;
+      });
+      return list.slice().sort(function (a, b) {
+        if (state.sort === 'rating') {
+          var ra = ratingOf(a.id), rb = ratingOf(b.id);
+          if (rb.avg !== ra.avg) return rb.avg - ra.avg;
+          if (rb.count !== ra.count) return rb.count - ra.count;
+          return (a.recommended || 99) - (b.recommended || 99);
+        }
+        if (state.sort === 'newest') {
+          return String(b.releasedAt || '').localeCompare(String(a.releasedAt || ''));
+        }
+        return ((a.recommended || 99) - (b.recommended || 99)) ||
+               String(b.releasedAt || '').localeCompare(String(a.releasedAt || ''));
+      });
+    }
+
+    function renderGames() {
+      var list = visibleGames();
+      listNode.innerHTML = '';
+      heroLabel.textContent = state.genre === '전체' ? 'Featured Game' : ('장르 · ' + state.genre);
+      if (!list.length) {
+        var empty = document.createElement('div');
+        empty.className = 'game-empty';
+        var strong = document.createElement('strong');
+        strong.textContent = '아직 준비 중인 장르예요';
+        empty.appendChild(strong);
+        empty.appendChild(document.createTextNode('‘' + state.genre + '’ 장르 게임은 곧 공개됩니다. 다른 장르를 골라 보세요.'));
+        listNode.appendChild(empty);
+      } else {
+        list.forEach(function (g) { listNode.appendChild(buildCard(g)); });
+      }
+      applyRatings();
+    }
+
+    /* ── 실시간 별점 배지 · 최근 의견 ── */
+    function applyRatings() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-rating-for]'), function (b) {
+        var r = ratingOf(b.getAttribute('data-rating-for'));
+        b.classList.remove('loading');
+        if (r.count > 0) b.textContent = '★ ' + Number(r.avg).toFixed(1) + ' · ' + r.count + '명 평가';
+        else b.textContent = '★ 첫 평가를 남겨 주세요';
+      });
+      renderRecent(ratingOf('four-knights').recent);
+    }
+
+    function renderRecent(list) {
+      recentNode.innerHTML = '';
+      if (!list || !list.length) return;
+      var title = document.createElement('div');
+      title.className = 'rate-recent-title';
+      title.textContent = '최근 한 줄 의견';
+      recentNode.appendChild(title);
+      list.slice(0, 3).forEach(function (r) {
+        var q = document.createElement('p');
+        q.className = 'rate-quote';
+        var st = document.createElement('span');
+        st.className = 'q-star';
+        st.textContent = '★ ' + (Number(r.rating) || 0);
+        var tx = document.createElement('span');
+        tx.className = 'q-text';
+        tx.textContent = String(r.comment == null ? '' : r.comment);   // textContent → XSS 안전
+        q.appendChild(st);
+        q.appendChild(tx);
+        recentNode.appendChild(q);
+      });
+    }
+
+    function loadRatings() {
+      GAMES.forEach(function (g) {
+        fetch(RATING_API + '?game=' + encodeURIComponent(g.id) + '&t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) {
+              ratings[g.id] = {
+                count: Math.max(0, d.count | 0),
+                avg: Number(d.avg) || 0,
+                recent: Array.isArray(d.recent) ? d.recent : []
+              };
+            }
+            applyRatings();
+          })
+          .catch(function () { applyRatings(); });
+      });
+    }
+
+    /* ── 필터 · 정렬 ── */
+    chipsNode.addEventListener('click', function (e) {
+      var btn = e.target.closest('.genre-chip');
+      if (!btn) return;
+      state.genre = btn.getAttribute('data-genre');
+      Array.prototype.forEach.call(chipsNode.querySelectorAll('.genre-chip'), function (c) {
+        var on = c === btn;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderGames();
+    });
+    sortNode.addEventListener('change', function () {
+      state.sort = sortNode.value;
+      renderGames();
+    });
+
+    /* ── 별점 선택 ── */
+    var chosen = 0;
+    function paintStars(upTo) {
+      var up = typeof upTo === 'number' ? upTo : chosen;
+      Array.prototype.forEach.call(starsNode.querySelectorAll('.rate-star'), function (btn) {
+        var v = Number(btn.getAttribute('data-value'));
+        btn.classList.toggle('on', v <= up);
+        btn.setAttribute('aria-checked', v === chosen ? 'true' : 'false');
+      });
+    }
+    function paintPicked() {
+      if (chosen >= 1) pickedNode.innerHTML = '선택한 별점: <strong>★ ' + chosen + '점</strong> · ' + STAR_LABELS[chosen];
+      else pickedNode.textContent = '별을 눌러 1~5점을 선택해 주세요.';
+    }
+    starsNode.addEventListener('click', function (e) {
+      var btn = e.target.closest('.rate-star');
+      if (!btn) return;
+      chosen = Number(btn.getAttribute('data-value'));
+      paintStars();
+      paintPicked();
+      if (msgNode.classList.contains('err')) { msgNode.textContent = ''; msgNode.className = 'rate-msg'; }
+    });
+    starsNode.addEventListener('mouseover', function (e) {
+      var btn = e.target.closest('.rate-star');
+      if (btn) paintStars(Number(btn.getAttribute('data-value')));
+    });
+    starsNode.addEventListener('mouseleave', function () { paintStars(); });
+
+    function showMsg(text, kind) {
+      msgNode.textContent = text;
+      msgNode.className = 'rate-msg show' + (kind === 'err' ? ' err' : kind === 'note' ? ' note' : '');
+    }
+
+    /* localStorage: 이 브라우저에서 이미 평가한 적이 있는지 */
+    function hasRated() {
+      try { return !!localStorage.getItem(LS_KEY); } catch (e) { return false; }
+    }
+    if (hasRated()) showMsg('이미 평가를 남기셨어요 — 다시 보내면 새 평가가 등록됩니다.', 'note');
+
+    /* ── 평가 전송 (text/plain JSON → Apps Script doPost) ── */
+    function verifyServerCount(previousCount) {
+      // 응답을 읽지 못했을 때: 서버에 실제로 기록됐는지 GET으로 확인 (중복 전송 방지)
+      var tries = 0;
+      return new Promise(function (resolve) {
+        (function poll() {
+          tries++;
+          fetch(RATING_API + '?game=four-knights&t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d && d.ok && d.count > previousCount) {
+                ratings['four-knights'] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
+                applyRatings();
+                resolve(true);
+              } else if (tries < 5) {
+                setTimeout(poll, 700);
+              } else resolve(false);
+            })
+            .catch(function () {
+              if (tries < 5) setTimeout(poll, 700); else resolve(false);
+            });
+        })();
+      });
+    }
+
+    submitNode.addEventListener('click', function () {
+      if (submitNode.disabled) return;
+      if (!(chosen >= 1 && chosen <= 5)) { showMsg('별점을 먼저 선택해 주세요. (1~5점)', 'err'); return; }
+      var comment = (commentNode.value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      var previousCount = ratingOf('four-knights').count || 0;
+      var payload = JSON.stringify({ game: 'four-knights', rating: chosen, comment: comment, source: 'lobby' });
+      submitNode.disabled = true;
+      submitNode.textContent = '보내는 중…';
+
+      fetch(RATING_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok) {
+            ratings['four-knights'] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
+            applyRatings();
+            return true;
+          }
+          return verifyServerCount(previousCount);
+        })
+        .catch(function () { return verifyServerCount(previousCount); })
+        .then(function (ok) {
+          if (ok) {
+            try { localStorage.setItem(LS_KEY, '1'); } catch (e) {}
+            showMsg('✅ 소중한 평가 감사합니다! 별점이 실시간으로 반영되었습니다.');
+            commentNode.value = '';
+            chosen = 0;
+            paintStars();
+            paintPicked();
+          } else {
+            showMsg('전송에 실패했어요. 잠시 후 다시 시도해 주세요.', 'err');
+          }
+          submitNode.disabled = false;
+          submitNode.textContent = '평가 남기기';
+        });
+    });
+
+    /* ── 시작 ── */
+    renderGames();
+    loadRatings();
   })();
   </script>
 </body>
