@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XIONSOFT Games — 웹게임 스튜디오</title>
-<meta name="description" content="XIONSOFT가 만든 웹게임 포털입니다. 설치나 로그인 없이 브라우저에서 바로 플레이할 수 있는 FOUR KNIGHTS, ONE CROWN을 만나보세요.">
+<meta name="description" content="XIONSOFT가 만든 웹게임 포털입니다. 설치나 로그인 없이 브라우저에서 바로 플레이할 수 있는 FOUR KNIGHTS, ONE CROWN과 은하 원정대를 만나보세요.">
 <meta property="og:title" content="XIONSOFT Games">
-<meta property="og:description" content="설치·로그인 없이 바로 즐기는 XIONSOFT 웹게임 로비 — FOUR KNIGHTS, ONE CROWN">
+<meta property="og:description" content="설치·로그인 없이 바로 즐기는 XIONSOFT 웹게임 로비 — FOUR KNIGHTS, ONE CROWN · 은하 원정대">
 <meta property="og:image" content="assets/four_knights_cover.jpg">
 <link rel="icon" href="assets/xionsoft_wordmark_modern.png">
 <!-- Google AdSense (xionsoft.co.kr 게시자 ID: pub-5271921306471867) -->
@@ -456,7 +456,7 @@
   .sort-select option { background: #12121a; color: var(--text); }
 
   /* 게임 카드: 장르 배지 · 실시간 별점 배지 */
-  .game-list { display: flex; flex-direction: column; gap: 18px; }
+  .game-list { display: grid; grid-template-columns: 1fr; gap: 18px; }
   .media-badges {
     position: absolute;
     top: 14px;
@@ -697,12 +697,27 @@
     .family-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
+  .rate-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0 6px;
+  }
+  .rate-pick-row label {
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .rate-game-select { max-width: 100%; }
+
   @media (min-width: 820px) {
+    .game-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .featured-card {
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1fr;
     }
-    .featured-media { aspect-ratio: auto; min-height: 360px; }
-    .featured-body { padding: 32px; }
+    .featured-media { aspect-ratio: 16 / 9; }
+    .featured-body { padding: 22px 24px 26px; }
     .grid-2 { grid-template-columns: 1fr 1fr; }
   }
 </style>
@@ -750,7 +765,7 @@
       <section class="block" id="guide">
         <div class="grid-2">
           <div class="info-card">
-            <h3>🎮 조작 · 특징</h3>
+            <h3>🎮 FOUR KNIGHTS, ONE CROWN 조작 · 특징</h3>
             <ul>
               <li><strong>더블 재굴림</strong>: 같은 눈이 나오면 이동·공격 한 번 더!</li>
               <li><strong>3갈래 장비 트리</strong>: 무기(파괴/치명/질풍)·방어구(철벽/수호/그림자) 선택 강화</li>
@@ -759,25 +774,43 @@
             </ul>
           </div>
 
-          <div class="coming-card" id="updates">
-            <div class="kicker">Next Project · Coming Soon</div>
-            <h3 style="margin:0;color:var(--gold-hi);font-size:18px;">두 번째 XIONSOFT 웹게임 준비 중</h3>
-            <p>
-              새로운 게임이 완성되면 이 포털에 바로 추가됩니다.
-              설치나 회원가입 없이 브라우저에서 언제든 다시 찾아와 플레이하실 수 있어요.
-            </p>
-            <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">
-              최신 업데이트: 2026-12-29 · 밸런스 패치 — 컴퓨터 기사 30% 빠르게 · 퀘스트 몹 처치 최대 3번 · 전투 칸 10% 추가 · 해안가 퀘스트 지도 표시 · 막보스 +10%(부활 +15%) · 결투 뒤 남은 체력으로 막보스전
-            </div>
+          <div class="info-card">
+            <h3>🚀 은하 원정대 조작 · 특징</h3>
+            <ul>
+              <li><strong>16개 지역 원정</strong>: 달에서 시작해 은하 중심·종말의 행성까지 차례로 점령</li>
+              <li><strong>16종 유닛 · 3개 열</strong>: 금화로 유닛을 사서 앞열·중열·뒷열에 배치</li>
+              <li><strong>실시간 스킬 3종</strong>: 폭격 · 수리 · 방어막을 알맞은 순간에 사용</li>
+              <li><strong>보스 필살기</strong>: 보스가 힘을 모을 때 기절시켜 막고, 지역마다 이어지는 이야기와 엔딩</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="coming-card" id="updates" style="margin-top:16px;">
+          <div class="kicker">Next Project · Coming Soon</div>
+          <h3 style="margin:0;color:var(--gold-hi);font-size:18px;">세 번째 XIONSOFT 웹게임 준비 중</h3>
+          <p>
+            두 번째 게임 <strong>은하 원정대</strong>가 공개되었습니다. 다음 게임이 완성되면 이 포털에 바로 추가됩니다.
+            설치나 회원가입 없이 브라우저에서 언제든 다시 찾아와 플레이하실 수 있어요.
+          </p>
+          <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">
+            최신 업데이트: 2026-12-30 · 🚀 은하 원정대 정식 공개 — 16개 지역 · 16종 유닛 · 실시간 우주 자동 전투 · 엔딩<br>
+            2026-12-29 · FOUR KNIGHTS 밸런스 패치 — 컴퓨터 기사 30% 빠르게 · 퀘스트 몹 처치 최대 3번 · 전투 칸 10% 추가 · 해안가 퀘스트 지도 표시 · 막보스 +10%(부활 +15%) · 결투 뒤 남은 체력으로 막보스전
           </div>
         </div>
       </section>
 
-      <!-- ⭐ FOUR KNIGHTS, ONE CROWN 평가 (Google Sheet + Apps Script 웹앱 실시간 연동) -->
+      <!-- ⭐ 게임 평가 (Google Sheet + Apps Script 웹앱 실시간 연동) -->
       <section class="block" id="rate" aria-labelledby="rate-title" style="padding-bottom:0;">
         <div class="rate-card">
-          <h3 id="rate-title">⭐ FOUR KNIGHTS, ONE CROWN 평가</h3>
+          <h3 id="rate-title">⭐ 게임 평가</h3>
           <p class="rate-sub">플레이해 본 느낌을 별점으로 남겨 주세요. 평균 별점은 이 페이지에 실시간으로 반영됩니다.</p>
+          <div class="rate-pick-row">
+            <label for="rate-game">평가할 게임</label>
+            <select id="rate-game" class="sort-select rate-game-select" aria-label="평가할 게임 선택">
+              <option value="four-knights">FOUR KNIGHTS, ONE CROWN</option>
+              <option value="galaxy">은하 원정대</option>
+            </select>
+          </div>
           <div class="rate-stars" id="rate-stars" role="radiogroup" aria-label="별점 선택 (1~5점)">
             <button type="button" class="rate-star" data-value="1" role="radio" aria-checked="false" aria-label="1점 · 별로예요">★</button>
             <button type="button" class="rate-star" data-value="2" role="radio" aria-checked="false" aria-label="2점 · 아쉬워요">★</button>
@@ -849,8 +882,9 @@
       </nav>
       <div class="footer-base">
         <div>© 2026 XIONSOFT Interactive Studio · All rights reserved.</div>
-        <div style="display:flex;gap:14px;">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
           <a href="four-knights/">FOUR KNIGHTS, ONE CROWN</a>
+          <a href="galaxy/">은하 원정대</a>
           <a href="https://www.xionsoft.co.kr" target="_blank" rel="noopener">xionsoft.co.kr</a>
         </div>
       </div>
@@ -1031,7 +1065,8 @@
      ───────────────────────────────────────────────────────────── */
   (function () {
     var RATING_API = 'https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
-    var LS_KEY = 'xionsoft_rating_four-knights';
+    var LS_PREFIX = 'xionsoft_rating_';
+    var rateGame = 'four-knights';
     var STAR_LABELS = { 1: '별로예요', 2: '아쉬워요', 3: '괜찮아요', 4: '재밌어요', 5: '최고예요!' };
     var ANON_IP = '익명';
 
@@ -1135,6 +1170,20 @@
         badge: 'LIVE · 무료 플레이',
         desc: '주사위를 굴려 73칸의 대륙을 누비고, 9개 마을의 의뢰를 마친 뒤 검은 성의 재상 카르벤을 쓰러뜨리세요. 로웰·세이라·보르그·미르 4인의 기사가 왕관 하나를 놓고 경쟁하는 16비트 픽셀아트 보드게임 RPG입니다.',
         chips: ['설치·로그인 없음', 'PC 2단 · 모바일 지원', '자동 저장', 'BGM · 타격 SFX']
+      },
+      {
+        id: 'galaxy',
+        title: '은하 원정대',
+        subtitle: 'GALAXY EXPEDITION',
+        genres: ['전략', '액션'],
+        recommended: 2,
+        releasedAt: '2026-12-30',
+        live: true,
+        url: './galaxy/',
+        cover: './galaxy/assets/keyart.jpg',
+        badge: 'NEW · 무료 플레이',
+        desc: '달부터 종말의 행성까지 16개 지역을 차례로 누비며, 금화로 16종 유닛을 사서 앞·중·뒷열에 배치하는 실시간 우주 자동 전투 게임입니다. 폭격·수리·방어막 스킬과 보스의 필살기, 지역마다 이어지는 이야기와 엔딩이 기다립니다.',
+        chips: ['설치·로그인 없음', 'PC · 모바일 지원', '자동 저장', '16개 지역 · 16종 유닛']
       }
     ];
 
@@ -1145,6 +1194,8 @@
     var heroLabel = document.getElementById('hero-label');
     var chipsNode = document.getElementById('genre-chips');
     var sortNode = document.getElementById('sort-select');
+    var rateGameNode = document.getElementById('rate-game');
+    var rateTitleNode = document.getElementById('rate-title');
     var pickedNode = document.getElementById('rate-picked');
     var starsNode = document.getElementById('rate-stars');
     var commentNode = document.getElementById('rate-comment');
@@ -1294,7 +1345,7 @@
         if (r.count > 0) b.textContent = '★ ' + Number(r.avg).toFixed(1) + ' · ' + r.count + '명 평가';
         else b.textContent = '★ 첫 평가를 남겨 주세요';
       });
-      renderRecent(ratingOf('four-knights').recent);
+      renderRecent(ratingOf(rateGame).recent);
     }
 
     function renderRecent(list) {
@@ -1395,22 +1446,40 @@
 
     /* localStorage: 이 브라우저에서 이미 평가한 적이 있는지 */
     function hasRated() {
-      try { return !!localStorage.getItem(LS_KEY); } catch (e) { return false; }
+      try { return !!localStorage.getItem(LS_PREFIX + rateGame); } catch (e) { return false; }
     }
-    if (hasRated()) showMsg('이미 평가를 남기셨어요 — 다시 보내면 새 평가가 등록됩니다.', 'note');
+    function gameTitle(id) {
+      for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i].title;
+      return id;
+    }
+    function syncRateGame() {
+      if (rateTitleNode) rateTitleNode.textContent = '⭐ ' + gameTitle(rateGame) + ' 평가';
+      chosen = 0;
+      paintStars();
+      paintPicked();
+      msgNode.textContent = '';
+      msgNode.className = 'rate-msg';
+      commentNode.value = '';
+      renderRecent(ratingOf(rateGame).recent);
+      if (hasRated()) showMsg('이미 평가를 남기셨어요 — 다시 보내면 새 평가가 등록됩니다.', 'note');
+    }
+    rateGameNode.addEventListener('change', function () {
+      rateGame = rateGameNode.value;
+      syncRateGame();
+    });
 
     /* ── 평가 전송 (text/plain JSON → Apps Script doPost) ── */
-    function verifyServerCount(previousCount) {
+    function verifyServerCount(game, previousCount) {
       // 응답을 읽지 못했을 때: 서버에 실제로 기록됐는지 GET으로 확인 (중복 전송 방지)
       var tries = 0;
       return new Promise(function (resolve) {
         (function poll() {
           tries++;
-          fetch(RATING_API + '?game=four-knights&t=' + Date.now(), { cache: 'no-store' })
+          fetch(RATING_API + '?game=' + encodeURIComponent(game) + '&t=' + Date.now(), { cache: 'no-store' })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.ok && d.count > previousCount) {
-                ratings['four-knights'] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
+                ratings[game] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
                 applyRatings();
                 resolve(true);
               } else if (tries < 5) {
@@ -1432,13 +1501,14 @@
         showMsg('욕설·비속어가 포함된 의견은 남길 수 없어요. 표현을 다듬어 다시 작성해 주세요.', 'err');
         return;
       }
-      var previousCount = ratingOf('four-knights').count || 0;
+      var game = rateGame;
+      var previousCount = ratingOf(game).count || 0;
       submitNode.disabled = true;
       submitNode.textContent = '보내는 중…';
 
       fetchMaskedIp()
         .then(function (maskedIp) {
-          var payload = JSON.stringify({ game: 'four-knights', rating: chosen, comment: comment, source: 'lobby', masked_ip: maskedIp });
+          var payload = JSON.stringify({ game: game, rating: chosen, comment: comment, source: 'lobby', masked_ip: maskedIp });
           return fetch(RATING_API, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1448,7 +1518,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.ok) {
-            ratings['four-knights'] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
+            ratings[game] = { count: d.count | 0, avg: Number(d.avg) || 0, recent: Array.isArray(d.recent) ? d.recent : [] };
             applyRatings();
             return true;
           }
@@ -1456,12 +1526,12 @@
             showMsg(d.message || '의견을 다시 확인해 주세요.', 'err');
             return 'rejected';
           }
-          return verifyServerCount(previousCount);
+          return verifyServerCount(game, previousCount);
         })
-        .catch(function () { return verifyServerCount(previousCount); })
+        .catch(function () { return verifyServerCount(game, previousCount); })
         .then(function (result) {
           if (result === true) {
-            try { localStorage.setItem(LS_KEY, '1'); } catch (e) {}
+            try { localStorage.setItem(LS_PREFIX + game, '1'); } catch (e) {}
             showMsg('✅ 소중한 평가 감사합니다! 별점이 실시간으로 반영되었습니다.');
             commentNode.value = '';
             chosen = 0;
@@ -1479,6 +1549,7 @@
     fetchMaskedIp();   // 제출 전에 미리 마스킹 IP를 받아 둠(실패 시 '익명')
     renderGames();
     loadRatings();
+    syncRateGame();
   })();
   </script>
 </body>
