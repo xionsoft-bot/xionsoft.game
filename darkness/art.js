@@ -483,8 +483,10 @@ function drawSpriteActor(a,img){
  // 원본 스프라이트의 고유 방향: 영웅·붉은 기수(bearer)·쇠사슬 간수(warden)=오른쪽(+1), 나머지 모든 적(항구 5종 포함)=왼쪽(-1).
  // 게임 로직의 a.face(+1=오른쪽, -1=왼쪽)를 스프라이트에 맞게 뒤집어 적용한다.
  const nat=(a.k==='hero'||a.k==='bearer'||a.k==='warden')?1:-1;
- c.scale(a.face*nat*a.s*(a.sq||1),a.s/(a.sq||1));
- const rot=(p.lean-baseLean)*(act?.28:.85)+(p.rot||0)*(act?.5:1);
+ const sqx=1+((a.sq||1)-1)*.45;
+ c.scale(a.face*nat*a.s*sqx,a.s/sqx);
+ const leanRot=Math.max(-.10,Math.min(.10,(p.lean-baseLean)*(act?.10:.18)));
+ const rot=a.dead?(p.rot||0):leanRot+(p.rot||0)*.7;
  c.translate(0,(p.ly||0)*.9+br*.8);
  if(rot){c.translate(0,-H*.08);c.rotate(rot);c.translate(0,H*.08)}
  if(SIL){c.drawImage(tintImg(img,SIL),-imgW/2,pad-imgH,imgW,imgH)}
