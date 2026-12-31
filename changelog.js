@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.0.4',
+      version: '1.0.5',
       date: '2026-12-31',
       entries: [
+        {
+          version: '1.0.5',
+          date: '2026-12-31',
+          title: '첫 던전 전투 1마리씩 등장',
+          items: [
+            '잊힌 납골당 일반 전투 4방 모두 적 1마리씩만 등장하도록 조정 (뼈 병사 → 속삭이는 자 → 굶주린 구울 → 굶주린 구울)',
+          ],
+        },
         {
           version: '1.0.4',
           date: '2026-12-31',
