@@ -117,7 +117,7 @@ function tw(o,to,ms,e='o'){for(const q of TW_)if(q.o===o)for(const k in to)delet
 const pose=(a,n,ms,e)=>tw(a.p,POSE[n],ms,e);
 function actor(k,x,face,s){return{k,x,dx:0,y:0,face,s,p:{...POSE[k==='hero'?'idle':SKIN[k].idle||'eidle']},seed:Math.random()*9,sq:1,wind:0,al:1,gl:0}}
 const idleOf=a=>a.k==='hero'?(run&&run.guard>0?'guard':'idle'):SKIN[a.k].idle||'eidle';
-function heroSpr(k){if(hero)hero.spr=k||null}
+function heroSpr(k){if(hero)hero.spr=(k&&knightTier()>=4)?k:null}
 function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);CW=r.width;CH=r.height;const w=CW*DPR|0,h=CH*DPR|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;mapCv=null}if(mode==='map'&&typeof pinsPos==='function')pinsPos()}
 new ResizeObserver(()=>{resize();draw()}).observe($('stage'));
 // ===== 화면 =====
