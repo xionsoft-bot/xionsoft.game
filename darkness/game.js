@@ -28,7 +28,7 @@ const HB=4,BOOM=22;
 // 물약(영혼으로 구매). g=영혼 가격
 const PT={h:{n:'체력 물약',d:'체력 +30',g:30,c:'#c92a22'},s:{n:'진정제',d:'스트레스 −10',g:30,c:'#8d7fb8'},r:{n:'분노의 물약',d:'이번 전투 피해 +30%',g:40,c:'#e08a2c'}};
 // ===== 영혼 성장(마을 3탭: 공격·방어·스킬) =====
-const REST=30,START_SOULS=80;
+const REST=30,START_SOULS=180;
 const UPK=['atk','crit','pierce','hp','def','mind','sk0','sk1','sk2','sk3'];
 const UMAX={atk:10,crit:6,pierce:6,hp:10,def:8,mind:6,sk0:5,sk1:5,sk2:5,sk3:5};
 const UPD={
@@ -40,7 +40,7 @@ const UPD={
  mind:{n:'정신력',max:6,cost:[35,60,90,125,165,210],line:l=>`스트레스 한도 ${RULE.stressMax+l*4} → ${RULE.stressMax+(l+1)*4} · 스트레스 피해 −${l*8}% → −${(l+1)*8}%`},
  sk0:{n:'살점 가르기 · 출혈 강화',max:5,cost:[35,55,80,110,145],line:l=>`출혈 ${Math.round((RULE.bleed+l*2)*.85)}×${RULE.bleedTurns+(l>>1)}턴 → ${Math.round((RULE.bleed+(l+1)*2)*.85)}×${RULE.bleedTurns+((l+1)>>1)}턴`},
  sk1:{n:'처형 · 마무리 강화',max:5,cost:[40,65,95,130,170],line:l=>`처형 피해 ${RULE.exec[0]+l}~${RULE.exec[1]+l} → ${RULE.exec[0]+l+1}~${RULE.exec[1]+l+1} · 출혈 배율 ${(Math.round((RULE.execMul+l*.2)*8.5)/10).toFixed(1)} → ${(Math.round((RULE.execMul+(l+1)*.2)*8.5)/10).toFixed(1)} · 처형 회복 ${5+l}% → ${6+l}%`},
- sk2:{n:'반격 태세 · 반격 강화',max:5,cost:[40,65,95,130,170],line:l=>`반격 확률 ${40+l*8}% → ${48+l*8}% · 피해 +${Math.round(l*1.4)} → +${Math.round((l+1)*1.4)} · 막기 ${RULE.counterCount+(l>>1)}회 ${Math.round((.5-l*.02)*100)}% → ${Math.round((.5-(l+1)*.02)*100)}%${((l+1)>>1)>(l>>1)?' · 막기 +1회':''}`},
+ sk2:{n:'반격 태세 · 반격 강화',max:5,cost:[40,65,95,130,170],line:l=>`반격 확률 ${70+l*6}% → ${76+l*6}% · 피해 +${Math.round(l*1.4)} → +${Math.round((l+1)*1.4)} · 막기 ${RULE.counterCount+(l>>1)}회 ${Math.round((.5-l*.02)*100)}% → ${Math.round((.5-(l+1)*.02)*100)}%${((l+1)>>1)>(l>>1)?' · 막기 +1회':''}`},
  sk3:{n:'전장의 함성 · 투지 강화',max:5,cost:[35,55,80,110,145],line:l=>`스트레스 회복 ${Math.round((RULE.relief+l*3)*.85)} → ${Math.round((RULE.relief+(l+1)*3)*.85)} · 다음 공격 +${Math.round((10+l*10)*.85)}% → +${Math.round((20+l*10)*.85)}%`}
 };
 const TABS=[{n:'무기',keys:['atk','crit','pierce']},{n:'방어구',keys:['hp','def','mind']},{n:'스킬',keys:['sk0','sk1','sk2','sk3']}];
@@ -90,7 +90,7 @@ const U=()=>SV.up;
 const ATK=()=>U().atk*3,CRIT=()=>RULE.crit+U().crit*.05,CRITM=()=>1.5+U().crit*.05;
 const MH=()=>RULE.hp+U().hp*12,DR=()=>U().def*.05,SM=()=>RULE.stressMax+U().mind*4,SRED=()=>U().mind*.08;
 const BLEED=()=>Math.max(1,Math.round((RULE.bleed+U().sk0*2)*.85)),BLEEDT=()=>RULE.bleedTurns+(U().sk0>>1),EXECM=()=>Math.round((RULE.execMul+U().sk1*.2)*8.5)/10,EXH=()=>5+U().sk1;
-const CTRB=()=>Math.round(U().sk2*1.4),CTRC=()=>.4+U().sk2*.08,GUARDT=()=>Math.max(.2,.5-U().sk2*.02),GUARDN=()=>RULE.counterCount+(U().sk2>>1);
+const CTRB=()=>Math.round(U().sk2*1.4),CTRC=()=>.7+U().sk2*.06,GUARDT=()=>Math.max(.2,.5-U().sk2*.02),GUARDN=()=>RULE.counterCount+(U().sk2>>1);
 const RELIEF=()=>Math.max(1,Math.round((RULE.relief+U().sk3*3)*.85)),ZEAL=()=>1+Math.round((10+U().sk3*10)*.85)/100;
 const WT=()=>U().atk>=6?2:U().atk>=3?1:0;
 function syncGear(){GEAR.w=WT();GEAR.s=U().def>=5?2:U().def>=2?1:0;GEAR.a=U().hp>=5?2:U().hp>=2?1:0;setGear(GEAR);if(typeof sfx!=='undefined'&&sfx.setWeaponLv)sfx.setWeaponLv(U().atk)}
