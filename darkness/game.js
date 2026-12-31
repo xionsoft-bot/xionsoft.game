@@ -44,20 +44,20 @@ const REST=30,START_SOULS=180;
 const UPK=['atk','crit','pierce','hp','def','mind','sk0','sk1','sk2','sk3','alchHp','alchSt','alchRg','alchBag'];
 const UMAX={atk:10,crit:7,pierce:7,hp:10,def:8,mind:7,sk0:7,sk1:7,sk2:7,sk3:7,alchHp:8,alchSt:8,alchRg:6,alchBag:6};
 const UPD={
- atk:{n:'공격력',max:10,cost:[30,45,65,90,120,155,195,245,300,365],line:l=>`모든 피해 +${l*3} → +${(l+1)*3}`},
- crit:{n:'치명타',max:7,cost:[40,65,95,130,170,220,280],line:l=>`확률 ${Math.round((RULE.crit+l*.05)*100)}% → ${Math.round((RULE.crit+(l+1)*.05)*100)}% · 배율 ${(1.5+l*.05).toFixed(2)} → ${(1.55+l*.05).toFixed(2)}`},
- pierce:{n:'관통력',max:7,cost:[35,55,80,110,145,190,245],line:l=>`거대한 적(최대 체력 60+)에게 +${l*6}% → +${(l+1)*6}%`},
- hp:{n:'최대 체력',max:10,cost:[30,45,65,90,120,155,195,245,300,365],line:l=>`최대 체력 ${RULE.hp+l*12} → ${RULE.hp+(l+1)*12}`},
- def:{n:'방어력',max:8,cost:[40,65,95,130,170,215,265,320],line:l=>`받는 피해 −${l*5}% → −${(l+1)*5}%`},
- mind:{n:'정신력',max:7,cost:[35,60,90,125,165,210,265],line:l=>`스트레스 한도 ${RULE.stressMax+l*4} → ${RULE.stressMax+(l+1)*4} · 스트레스 피해 −${l*8}% → −${(l+1)*8}%`},
- sk0:{n:'살점 가르기 · 출혈 강화',max:7,cost:[35,55,80,110,145,190,245],line:l=>`출혈 ${Math.round((RULE.bleed+l*2)*.85*1.5)}×${RULE.bleedTurns+(l>>1)}턴 → ${Math.round((RULE.bleed+(l+1)*2)*.85*1.5)}×${RULE.bleedTurns+((l+1)>>1)}턴`},
- sk1:{n:'처형 · 마무리 강화',max:7,cost:[40,65,95,130,170,220,280],line:l=>`처형 피해 ${RULE.exec[0]+l}~${RULE.exec[1]+l} → ${RULE.exec[0]+l+1}~${RULE.exec[1]+l+1} · 출혈 배율 ${Math.min(2.2,Math.round((1.4+l*.12)*10)/10).toFixed(1)} → ${Math.min(2.2,Math.round((1.4+(l+1)*.12)*10)/10).toFixed(1)} · 처형 회복 ${5+l}% → ${6+l}%`},
- sk2:{n:'반격 태세 · 반격 강화',max:7,cost:[40,65,95,130,170,220,280],line:l=>`반격 확률 ${Math.min(100,70+l*6)}% → ${Math.min(100,76+l*6)}% · 피해 +${Math.round(l*1.4)} → +${Math.round((l+1)*1.4)} · 막기 ${RULE.counterCount+(l>>1)}회 ${Math.round((.5-l*.02)*100)}% → ${Math.round((.5-(l+1)*.02)*100)}%${((l+1)>>1)>(l>>1)?' · 막기 +1회':''}`},
- sk3:{n:'전장의 함성 · 위기 탈출',max:7,cost:[35,55,80,110,145,190,245],line:l=>`체력·스트레스 ${Math.min(30,12+l*3)}% → ${Math.min(30,12+(l+1)*3)}% 회복 · 1턴 받는 피해 −30%`},
- alchHp:{n:'체력 물약 정제',max:8,cost:[35,55,80,110,145,190,240,300],line:l=>`체력 물약 회복 +${30+l*15} → +${30+(l+1)*15}`},
- alchSt:{n:'진정제 정제',max:8,cost:[35,55,80,110,145,190,240,300],line:l=>`스트레스 회복 −${10+l*3} → −${10+(l+1)*3}`},
- alchRg:{n:'분노의 물약 정제',max:6,cost:[40,65,95,130,170,220],line:l=>`이번 전투 피해 +${30+l*10}% → +${30+(l+1)*10}%`},
- alchBag:{n:'물약 주머니 확장',max:6,cost:[35,60,90,125,165,210],line:l=>`종류별 소지 한도 ${bagCap(l)} → ${bagCap(l+1)}개`}
+ atk:{n:'공격력',max:10,cost:[26,38,55,77,102,132,166,208,255,310],line:l=>`모든 피해 +${l*3} → +${(l+1)*3}`},
+ crit:{n:'치명타',max:7,cost:[34,55,81,111,145,187,238],line:l=>`확률 ${Math.round((RULE.crit+l*.05)*100)}% → ${Math.round((RULE.crit+(l+1)*.05)*100)}% · 배율 ${(1.5+l*.05).toFixed(2)} → ${(1.55+l*.05).toFixed(2)}`},
+ pierce:{n:'관통력',max:7,cost:[30,47,68,94,123,162,208],line:l=>`거대한 적(최대 체력 60+)에게 +${l*6}% → +${(l+1)*6}%`},
+ hp:{n:'최대 체력',max:10,cost:[26,38,55,77,102,132,166,208,255,310],line:l=>`최대 체력 ${RULE.hp+l*12} → ${RULE.hp+(l+1)*12}`},
+ def:{n:'방어력',max:8,cost:[34,55,81,111,145,183,225,272],line:l=>`받는 피해 −${l*5}% → −${(l+1)*5}%`},
+ mind:{n:'정신력',max:7,cost:[30,51,77,106,140,179,225],line:l=>`스트레스 한도 ${RULE.stressMax+l*4} → ${RULE.stressMax+(l+1)*4} · 스트레스 피해 −${l*8}% → −${(l+1)*8}%`},
+ sk0:{n:'살점 가르기 · 출혈 강화',max:7,cost:[30,47,68,94,123,162,208],line:l=>`출혈 ${Math.round((RULE.bleed+l*2)*.85*1.5)}×${RULE.bleedTurns+(l>>1)}턴 → ${Math.round((RULE.bleed+(l+1)*2)*.85*1.5)}×${RULE.bleedTurns+((l+1)>>1)}턴`},
+ sk1:{n:'처형 · 마무리 강화',max:7,cost:[34,55,81,111,145,187,238],line:l=>`처형 피해 ${RULE.exec[0]+l}~${RULE.exec[1]+l} → ${RULE.exec[0]+l+1}~${RULE.exec[1]+l+1} · 출혈 배율 ${Math.min(2.2,Math.round((1.4+l*.12)*10)/10).toFixed(1)} → ${Math.min(2.2,Math.round((1.4+(l+1)*.12)*10)/10).toFixed(1)} · 처형 회복 ${5+l}% → ${6+l}%`},
+ sk2:{n:'반격 태세 · 반격 강화',max:7,cost:[34,55,81,111,145,187,238],line:l=>`반격 확률 ${Math.min(100,70+l*6)}% → ${Math.min(100,76+l*6)}% · 피해 +${Math.round(l*1.4)} → +${Math.round((l+1)*1.4)} · 막기 ${RULE.counterCount+(l>>1)}회 ${Math.round((.5-l*.02)*100)}% → ${Math.round((.5-(l+1)*.02)*100)}%${((l+1)>>1)>(l>>1)?' · 막기 +1회':''}`},
+ sk3:{n:'전장의 함성 · 위기 탈출',max:7,cost:[30,47,68,94,123,162,208],line:l=>`체력·스트레스 ${Math.min(30,12+l*3)}% → ${Math.min(30,12+(l+1)*3)}% 회복 · 1턴 받는 피해 −30%`},
+ alchHp:{n:'체력 물약 정제',max:8,cost:[30,47,68,94,123,162,204,255],line:l=>`체력 물약 회복 +${30+l*15} → +${30+(l+1)*15}`},
+ alchSt:{n:'진정제 정제',max:8,cost:[30,47,68,94,123,162,204,255],line:l=>`스트레스 회복 −${10+l*3} → −${10+(l+1)*3}`},
+ alchRg:{n:'분노의 물약 정제',max:6,cost:[34,55,81,111,145,187],line:l=>`이번 전투 피해 +${30+l*10}% → +${30+(l+1)*10}%`},
+ alchBag:{n:'물약 주머니 확장',max:6,cost:[30,51,77,106,140,179],line:l=>`종류별 소지 한도 ${bagCap(l)} → ${bagCap(l+1)}개`}
 };
 const TABS=[{n:'무기',keys:['atk','crit','pierce']},{n:'방어구',keys:['hp','def','mind']},{n:'스킬',keys:['sk0','sk1','sk2','sk3']},{n:'연금',keys:['alchHp','alchSt','alchRg','alchBag']}];
 // ===== 마을 상점 증축 (Lv.1~Lv.4): 건물 등급이 단련 상한과 연금술소 정제·물약 소지 한도를 연다 =====
