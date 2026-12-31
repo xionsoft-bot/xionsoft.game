@@ -26,11 +26,15 @@ const FOE={skel:{n:'뼈 병사',g:9,hp:21,atk:[6,8],s:1},cult:{n:'속삭이는 �
  archbishop:{n:'대주교 · 성녀의 재',g:520,hp:720,atk:[28,34],hv:[52,64],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30}};
 const HB=4,BOOM=22;
 // 물약(영혼으로 구매). g=영혼 가격
-const PT={h:{n:'체력 물약',d:'체력 +30',g:30,c:'#c92a22'},s:{n:'진정제',d:'스트레스 −10',g:30,c:'#8d7fb8'},r:{n:'분노의 물약',d:'이번 전투 피해 +30%',g:40,c:'#e08a2c'}};
+// 연금술소 정제 수치(실시간 반영): SV.up.alchHp/alchSt/alchRg
+const potHp=()=>30+(((SV&&SV.up&&SV.up.alchHp)|0))*15;
+const potSt=()=>10+(((SV&&SV.up&&SV.up.alchSt)|0))*3;
+const potRgPct=()=>30+(((SV&&SV.up&&SV.up.alchRg)|0))*10;
+const PT={h:{n:'체력 물약',d:()=>`체력 +${potHp()}`,g:30,c:'#c92a22'},s:{n:'진정제',d:()=>`스트레스 −${potSt()}`,g:30,c:'#8d7fb8'},r:{n:'분노의 물약',d:()=>`이번 전투 피해 +${potRgPct()}%`,g:40,c:'#e08a2c'}};
 // ===== 영혼 성장(마을 3탭: 공격·방어·스킬) =====
 const REST=30,START_SOULS=180;
-const UPK=['atk','crit','pierce','hp','def','mind','sk0','sk1','sk2','sk3'];
-const UMAX={atk:10,crit:6,pierce:6,hp:10,def:8,mind:6,sk0:5,sk1:5,sk2:5,sk3:5};
+const UPK=['atk','crit','pierce','hp','def','mind','sk0','sk1','sk2','sk3','alchHp','alchSt','alchRg','alchBag'];
+const UMAX={atk:10,crit:6,pierce:6,hp:10,def:8,mind:6,sk0:5,sk1:5,sk2:5,sk3:5,alchHp:8,alchSt:8,alchRg:6,alchBag:6};
 const UPD={
  atk:{n:'공격력',max:10,cost:[30,45,65,90,120,155,195,245,300,365],line:l=>`모든 피해 +${l*3} → +${(l+1)*3}`},
  crit:{n:'치명타',max:6,cost:[40,65,95,130,170,220],line:l=>`확률 ${Math.round((RULE.crit+l*.05)*100)}% → ${Math.round((RULE.crit+(l+1)*.05)*100)}% · 배율 ${(1.5+l*.05).toFixed(2)} → ${(1.55+l*.05).toFixed(2)}`},
@@ -41,23 +45,31 @@ const UPD={
  sk0:{n:'살점 가르기 · 출혈 강화',max:5,cost:[35,55,80,110,145],line:l=>`출혈 ${Math.round((RULE.bleed+l*2)*.85)}×${RULE.bleedTurns+(l>>1)}턴 → ${Math.round((RULE.bleed+(l+1)*2)*.85)}×${RULE.bleedTurns+((l+1)>>1)}턴`},
  sk1:{n:'처형 · 마무리 강화',max:5,cost:[40,65,95,130,170],line:l=>`처형 피해 ${RULE.exec[0]+l}~${RULE.exec[1]+l} → ${RULE.exec[0]+l+1}~${RULE.exec[1]+l+1} · 출혈 배율 ${(Math.round((RULE.execMul+l*.2)*8.5)/10).toFixed(1)} → ${(Math.round((RULE.execMul+(l+1)*.2)*8.5)/10).toFixed(1)} · 처형 회복 ${5+l}% → ${6+l}%`},
  sk2:{n:'반격 태세 · 반격 강화',max:5,cost:[40,65,95,130,170],line:l=>`반격 확률 ${70+l*6}% → ${76+l*6}% · 피해 +${Math.round(l*1.4)} → +${Math.round((l+1)*1.4)} · 막기 ${RULE.counterCount+(l>>1)}회 ${Math.round((.5-l*.02)*100)}% → ${Math.round((.5-(l+1)*.02)*100)}%${((l+1)>>1)>(l>>1)?' · 막기 +1회':''}`},
- sk3:{n:'전장의 함성 · 투지 강화',max:5,cost:[35,55,80,110,145],line:l=>`스트레스 회복 ${Math.round((RULE.relief+l*3)*.85)} → ${Math.round((RULE.relief+(l+1)*3)*.85)} · 다음 공격 +${Math.round((10+l*10)*.85)}% → +${Math.round((20+l*10)*.85)}%`}
+ sk3:{n:'전장의 함성 · 투지 강화',max:5,cost:[35,55,80,110,145],line:l=>`스트레스 회복 ${Math.round((RULE.relief+l*3)*.85)} → ${Math.round((RULE.relief+(l+1)*3)*.85)} · 다음 공격 +${Math.round((10+l*10)*.85)}% → +${Math.round((20+l*10)*.85)}%`},
+ alchHp:{n:'체력 물약 정제',max:8,cost:[35,55,80,110,145,190,240,300],line:l=>`체력 물약 회복 +${30+l*15} → +${30+(l+1)*15}`},
+ alchSt:{n:'진정제 정제',max:8,cost:[35,55,80,110,145,190,240,300],line:l=>`스트레스 회복 −${10+l*3} → −${10+(l+1)*3}`},
+ alchRg:{n:'분노의 물약 정제',max:6,cost:[40,65,95,130,170,220],line:l=>`이번 전투 피해 +${30+l*10}% → +${30+(l+1)*10}%`},
+ alchBag:{n:'물약 주머니 확장',max:6,cost:[35,60,90,125,165,210],line:l=>`종류별 소지 한도 ${bagCap(l)} → ${bagCap(l+1)}개`}
 };
-const TABS=[{n:'무기',keys:['atk','crit','pierce']},{n:'방어구',keys:['hp','def','mind']},{n:'스킬',keys:['sk0','sk1','sk2','sk3']}];
-// ===== 마을 상점 증축 (Lv.1~Lv.4): 건물 등급이 단련 상한과 물약 소지 한도를 연다 =====
+const TABS=[{n:'무기',keys:['atk','crit','pierce']},{n:'방어구',keys:['hp','def','mind']},{n:'스킬',keys:['sk0','sk1','sk2','sk3']},{n:'연금',keys:['alchHp','alchSt','alchRg','alchBag']}];
+// ===== 마을 상점 증축 (Lv.1~Lv.4): 건물 등급이 단련 상한과 연금술소 정제·물약 소지 한도를 연다 =====
 const SHOP_TIERS=[
  {key:'atk',n:'무기 상점',short:'무기 상점',tiers:['초라한 천막','무쇠 공방','강철 본관','심연의 대장간']},
  {key:'def',n:'방어구 상점',short:'방어구 상점',tiers:['낡은 막사','단단한 수호소','철벽 요새','심연의 성채']},
- {key:'skl',n:'스킬 훈련소',short:'스킬 훈련소',tiers:['작은 천막 서고','새겨진 전술당','비전 전술원','심연의 지성소']}
+ {key:'skl',n:'스킬 훈련소',short:'스킬 훈련소',tiers:['작은 천막 서고','새겨진 전술당','비전 전술원','심연의 지성소']},
+ {key:'alc',n:'연금술소',short:'연금술소',tiers:['허름한 약방','정제 실험실','왕실 연금소','영원의 공방']}
 ];
 const SHOP_COST=[104,230,437];
-const GCAP={atk:{atk:[3,5,8,10],crit:[2,5,6,6],pierce:[2,5,6,6]},def:{hp:[3,5,8,10],def:[3,5,8,8],mind:[3,5,6,6]},skl:{sk0:[2,3,4,5],sk1:[2,3,4,5],sk2:[2,3,4,5],sk3:[2,3,4,5]}};
-const POTCAP=[3,4,5,6];
-const tabKeyOf=k=>k.startsWith('sk')?'skl':(k==='hp'||k==='def'||k==='mind')?'def':'atk';
+const GCAP={atk:{atk:[3,5,8,10],crit:[2,5,6,6],pierce:[2,5,6,6]},def:{hp:[3,5,8,10],def:[3,5,8,8],mind:[3,5,6,6]},skl:{sk0:[2,3,4,5],sk1:[2,3,4,5],sk2:[2,3,4,5],sk3:[2,3,4,5]},alc:{alchHp:[4,6,7,8],alchSt:[4,6,7,8],alchRg:[3,4,5,6],alchBag:[3,4,5,6]}};
+const tabKeyOf=k=>k.startsWith('alch')?'alc':k.startsWith('sk')?'skl':(k==='hp'||k==='def'||k==='mind')?'def':'atk';
 const needTierFor=(tab,up)=>{let n=1;for(const k in GCAP[tab]){const l=up[k]|0;let t=1;while(t<4&&GCAP[tab][k][t-1]<l)t++;n=Math.max(n,t)}return n};
 const needTier1=(k,lv)=>{const arr=GCAP[tabKeyOf(k)][k];for(let i=0;i<4;i++)if(arr[i]>=lv)return i+1;return 4};
 const capOf=k=>GCAP[tabKeyOf(k)][k][Math.max(0,Math.min(3,((SV&&SV.shops&&SV.shops[tabKeyOf(k)])||1)-1))];
-const pmax=()=>POTCAP[Math.max(0,Math.min(3,((SV&&SV.shops&&SV.shops.skl)||1)-1))];
+// 물약 종류별 최대 소지 한도: 기본 3 + alchBag 레벨(0~6) + 연금술소 증축 보너스(왕실 연금소 Lv.3부터 +1), 최대 10개
+const alcTier=()=>Math.max(1,Math.min(4,(((SV&&SV.shops&&SV.shops.alc)|0))||1));
+const alcTierBonus=()=>alcTier()>=3?1:0;
+const bagCap=l=>Math.min(10,3+Math.max(0,Math.min(6,l|0))+alcTierBonus());
+const pmax=()=>bagCap(((SV&&SV.up&&SV.up.alchBag)|0));
 // ===== 기본 =====
 const $=i=>document.getElementById(i),cv=$('cv'),X=cv.getContext('2d');let SPEED=1,CW=0,CH=0,DPR=1,mode='title',busy=false;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -74,9 +86,11 @@ function normSave(o,fresh){const s={stress:0,clears:0,desp:false,run:null,playSe
  if(!had){s.souls=START_SOULS;s.hp=RULE.hp;s.pot={h:1,s:1,r:0}}
  if(!s.pot)s.pot={h:1,s:1,r:0};for(const k of ['h','s','r'])s.pot[k]=Math.max(0,s.pot[k]|0);
  if(!s.shops||typeof s.shops!=='object')s.shops={};
- for(const t of ['atk','def','skl'])s.shops[t]=Math.max(1,Math.min(4,(s.shops[t]|0)||1));
- for(const t of ['atk','def','skl'])s.shops[t]=Math.max(s.shops[t],needTierFor(t,s.up));
- while(s.shops.skl<4&&Math.max(s.pot.h||0,s.pot.s||0,s.pot.r||0)>POTCAP[s.shops.skl-1])s.shops.skl++;
+ for(const t of ['atk','def','skl','alc'])s.shops[t]=Math.max(1,Math.min(4,(s.shops[t]|0)||1));
+ for(const t of ['atk','def','skl','alc'])s.shops[t]=Math.max(s.shops[t],needTierFor(t,s.up));
+ const _overPots=Math.max(s.pot.h||0,s.pot.s||0,s.pot.r||0);
+ while(s.shops.alc<4&&_overPots>Math.min(10,3+(s.up.alchBag|0)+(s.shops.alc>=3?1:0)))s.shops.alc++;
+ while((s.up.alchBag|0)<6&&_overPots>Math.min(10,3+(s.up.alchBag|0)+(s.shops.alc>=3?1:0)))s.up.alchBag++;
  if(typeof s.souls!=='number'||!(s.souls>=0))s.souls=0;if(typeof s.playSec!=='number'||!(s.playSec>=0))s.playSec=0;
  if(typeof s.stress!=='number')s.stress=0;
  const mh=RULE.hp+s.up.hp*12;if(s.hp===undefined||s.hp>mh)s.hp=mh;s.v=2;return s}
@@ -104,7 +118,7 @@ const pose=(a,n,ms,e)=>tw(a.p,POSE[n],ms,e);
 function actor(k,x,face,s){return{k,x,dx:0,y:0,face,s,p:{...POSE[k==='hero'?'idle':SKIN[k].idle||'eidle']},seed:Math.random()*9,sq:1,wind:0,al:1,gl:0}}
 const idleOf=a=>a.k==='hero'?(run&&run.guard>0?'guard':'idle'):SKIN[a.k].idle||'eidle';
 function heroSpr(k){if(hero)hero.spr=k||null}
-function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);CW=r.width;CH=r.height;const w=CW*DPR|0,h=CH*DPR|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;mapCv=null}}
+function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);CW=r.width;CH=r.height;const w=CW*DPR|0,h=CH*DPR|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;mapCv=null}if(mode==='map'&&typeof pinsPos==='function')pinsPos()}
 new ResizeObserver(()=>{resize();draw()}).observe($('stage'));
 // ===== 화면 =====
 let last=0,shx=0,shy=0;
@@ -516,13 +530,17 @@ async function foeTurn(){for(const f of alive()){if(run.hp<=0)return;if(f.dead)c
   else{run.hp=Math.max(0,run.hp-q.v);const bl=Math.random()<(FOE[f.k].bl||0);if(bl)run.bleed=3;strike(f,hero,q.v,{big:hv,tag:bl?'출혈':''});bars();log(`${nm}의 공격. ${q.v} 피해${bl?', 피가 멎지 않는다':''}.`);if(FOE[f.k].drain){const h=Math.min(q.v,f.max-f.hp);if(h>0){f.hp+=h;txt(f.x,mid(f)-52,'+'+h,'#ff8a6a',26);log(`${nm}이(가) 피를 빨아 ${h} 회복했다.`)}}await wait(hv?620:430)}
   if(run.hp<=0){foc=0;focus=[];await wait(100);return}await back(f,hero)}}
 function spawn(k,x){const d=FOE[k],f=actor(k,x,-1,d.s);f.hp=f.max=Math.round(d.hp*LV());f.bleed=0;f.ar=d.ar||0;f.broken=0;foes.push(f);return f}
-async function fight(){mood=room.t==='boss'?'boss':'battle';busy=true;const n=room.e.length,xs=n===1?[room.t==='boss'?292:275]:n===2?[222,308]:[200,262,328];room.e.forEach((k,i)=>{const f=spawn(k,xs[i]);f.dx=240;tw(f,{dx:0},650+i*120,'o')});target=foes[0];run.guard=0;run.cd=0;run.rage=1;run.zeal=1;run.weak=0;run.drank=false;ui();sfx.bell();banner(room.t==='fight'?'전투':FOE[room.e[0]].n,room.t!=='fight');log(run.turns?DG[dunId].line[run.at]:'적을 눌러 표적을 고르고, 스킬을 쓰세요.');if(room.t==='boss'){await wait(500);(dunId===3?sfx.howl():sfx.shriek());shake=12}await wait(900);await newRound()}
-async function winFight(){await wait(700);if(hero)hero.spr=null;foes=[];target=null;run.guard=0;run.bleed=0;run.rage=1;run.sharp=false;pose(hero,'idle',300);run.zeal=1;run.done.push(run.at);const gd=Math.max(4,Math.round((room&&room.e?room.e:[]).reduce((a,k)=>a+FOE[k].g,0)*.25));SV.souls+=gd;sfx.soul();soulFx(hero.x+104,-96,24);txt(hero.x+100,-132,`영혼 +${gd}`,'#ffd98a',24,1400);bars();save();
+async function fight(){const repB=room.t==='boss'&&isRepeatDun(),en=roomEnemies();mood=room.t==='boss'&&!repB?'boss':'battle';busy=true;const n=en.length,xs=n===1?[room.t==='boss'&&!repB?292:275]:n===2?[222,308]:[200,262,328];en.forEach((k,i)=>{const f=spawn(k,xs[i]);f.dx=240;tw(f,{dx:0},650+i*120,'o')});target=foes[0];run.guard=0;run.cd=0;run.rage=1;run.zeal=1;run.weak=0;run.drank=false;ui();sfx.bell();banner(repB?'잔당 소탕':room.t==='fight'?'전투':FOE[room.e[0]].n,repB?false:room.t!=='fight');log(repB?'잔당이 아직 남아 있다. 몰려드는 적을 쓰러뜨리세요.':run.turns?DG[dunId].line[run.at]:'적을 눌러 표적을 고르고, 스킬을 쓰세요.');if(room.t==='boss'&&!repB){await wait(500);(dunId===3?sfx.howl():sfx.shriek());shake=12}await wait(900);await newRound()}
+async function winFight(){await wait(700);if(hero)hero.spr=null;foes=[];target=null;run.guard=0;run.bleed=0;run.rage=1;run.sharp=false;pose(hero,'idle',300);run.zeal=1;run.done.push(run.at);const ge=roomEnemies()||[];const gd=Math.max(4,Math.round(ge.reduce((a,k)=>a+FOE[k].g,0)*.25));SV.souls+=gd;sfx.soul();soulFx(hero.x+104,-96,24);txt(hero.x+100,-132,`영혼 +${gd}`,'#ffd98a',24,1400);bars();save();
  if(room&&room.t==='boss')return clearRun();sfx.heal();run.hp=Math.min(MH(),run.hp+RULE.winHeal);txt(hero.x,-150,'+'+RULE.winHeal,'#ff8a6a',26);const msg=`적을 모두 쓰러뜨렸다. 정리 보상 영혼 +${gd}, 체력 +${RULE.winHeal}.`;mood='dungeon';busy=false;SV.run=run;save();showMap();log(msg)}
 async function lose(){if(hero)hero.spr=null;pose(hero,'down',600,'i');sfx.lose();tw(cam,{x:hero.x,z:1.5},800);SV.stress=Math.min(SV.stress,20);SV.desp=false;SV.run=null;SV.hp=Math.round(MH()*.3);save();banner('쓰러졌다',true);await wait(1700);mode='dun';endPanel('전사가 쓰러졌다',`${run.turns}턴을 버텼습니다. 그래도 팔은 방패를 놓지 않았습니다. 마을 사람들이 끌어냈고, 모은 영혼은 그대로입니다.`)}
-async function clearRun(){mood='';sfx.win();pose(hero,'roar',300);tw(cam,{x:hero.x+40,z:1.4},600);const b=SV.stress;SV.clears++;SV.cl[dunId]=(SV.cl[dunId]||0)+1;SV.run=null;SV.hp=run.hp;const bonus=DG[dunId].bonus||100;SV.souls+=bonus;sfx.soul();txt(hero.x+96,-128,`정복 보상 영혼 +${bonus}`,'#ffd98a',26,1800);soulFx(hero.x+96,-80,30);bars();save();banner('던전 정복');await addStress(-RULE.clearHeal);await wait(1500);const ek='sawEnd'+(dunId||'');if(!SV[ek]){await new Promise(r=>tell('end'+(dunId||''),r));SV[ek]=true;save();mode='dun';$('top').hidden=false;mood=''}endPanel(DG[dunId].win,`${run.turns}턴 만에 ${DG[dunId].wt} 스트레스 ${b.toFixed(1)} → ${SV.stress.toFixed(1)} · 정복 보상 영혼 +${bonus}`)}
+async function clearRun(){mood='';sfx.win();pose(hero,'roar',300);tw(cam,{x:hero.x+40,z:1.4},600);const b=SV.stress;const isRepeat=isRepeatDun();SV.clears++;SV.cl[dunId]=(SV.cl[dunId]||0)+1;SV.run=null;SV.hp=run.hp;const bonus=isRepeat?Math.round((DG[dunId].bonus||100)/3):(DG[dunId].bonus||100);SV.souls+=bonus;sfx.soul();txt(hero.x+96,-128,`${isRepeat?'잔당 보상':'정복 보상'} 영혼 +${bonus}`,'#ffd98a',26,1800);soulFx(hero.x+96,-80,30);bars();save();banner(isRepeat?'잔당 소탕':'던전 정복');await addStress(-RULE.clearHeal);await wait(1500);const ek='sawEnd'+(dunId||'');if(!SV[ek]&&!isRepeat){await new Promise(r=>tell('end'+(dunId||''),r));SV[ek]=true;save();mode='dun';$('top').hidden=false;mood=''}endPanel(isRepeat?'잔당을 소탕했다':DG[dunId].win,isRepeat?`${run.turns}턴 만에 잔당을 소탕했다. 스트레스 ${b.toFixed(1)} → ${SV.stress.toFixed(1)} · 재클리어 보상 영혼 +${bonus} (1/3)`:`${run.turns}턴 만에 ${DG[dunId].wt} 스트레스 ${b.toFixed(1)} → ${SV.stress.toFixed(1)} · 정복 보상 영혼 +${bonus}`)}
 function endPanel(h,p){ui();$('skills').hidden=true;$('info').hidden=false;log('');$('info').innerHTML=`<h2>${h}</h2><p>${p}</p><div class="endrow"><button class="go" id="home">마을로 돌아가기</button><a class="lnk" id="tolobby" href="../" aria-label="XIONSOFT 게임 로비로 돌아가기">← XIONSOFT 로비</a></div>`;$('home').onclick=toTown}
 // ===== 던전 이동 =====
+// 정복한 던전(SV.cl[dunId]>0)을 다시 돌 때 보스 방에는 보스 대신 잔당(일반 몹)이 나온다.
+const REPEAT_BOSS={0:['ghoul','skel'],1:['hollow','hound'],2:['miner','sapper'],3:['drowned','angler'],4:['ashguard','zealot']};
+const isRepeatDun=()=>(SV.cl[dunId]||0)>0;
+const roomEnemies=()=>room&&room.t==='boss'&&isRepeatDun()?(REPEAT_BOSS[dunId]||room.e):room.e;
 const IC={
  gate:'<path d="M-9.5 8.5 H9.5 M-7.4 8.5 V-1.5 Q-7.4 -9.4 0 -9.4 Q7.4 -9.4 7.4 -1.5 V8.5 M-3.5 8.5 V-1 Q-3.5 -5.2 0 -5.2 Q3.5 -5.2 3.5 -1 V8.5"/>',
  fight:'<path d="M-7.4 8 L6.2 -8.2 M7.4 8 L-6.2 -8.2 M-8.8 2 L-2.4 8.4 M8.8 2 L2.4 8.4 M-4.2 9.4 H-8.8 M4.2 9.4 H8.8" stroke-width="2.2"/>',
@@ -554,8 +572,8 @@ function showMap(){ui();const m=$('dmap');m.hidden=false;const ok=adj(run.at),px
 let roomX=0;
 async function walk(i){if(busy)return;busy=true;audioInit();sfx.click();log(run.done.includes(i)?'어둠 속을 걷는다…':DG[dunId].line[i]);$('dmap').style.opacity=.45;const o={b:bgx},b0=bgx,N=6;tw(hero,{wind:16},300);let done=false;const mv={v:0};const p=tw(mv,{v:1},1700,'io').then(()=>done=true);(async()=>{while(!done){bgx=b0+mv.v*430;roomX=-mv.v*430;hero.y=-Math.abs(Math.sin(mv.v*Math.PI*N))*5.5;await wait(10)}})();
  for(let s=0;s<N;s++){const q=s%2;tw(hero.p,{...POSE.idle,f1:q?.62:-.5,f2:q?.12:-.85,b1:q?-.45:.6,b2:q?-.8:.1,sa1:q?-.55:.0,lean:.2},260,'io');await wait(275);sfx.stepf()}await p;await wait(20);bgx=b0+430;roomX=0;hero.y=0;tw(hero,{wind:0},300);pose(hero,'idle',220);$('dmap').style.opacity=1;run.at=i;room=ROOM[i];splats=splats.filter(q=>q.x>bgx-200);SV.run=run;await addStress(RULE.perTurn,false);save();enter()}
-async function enter(){$('place').textContent=room.n;$('sub').textContent=`${DUN[dunId].n} ${run.done.length}/${ROOM.length}칸`;const dn=run.done.includes(run.at);foes=[];
- const bk='sawBoss'+(dunId||'');if(!dn&&room.t==='boss'&&!SV[bk])return tell('boss'+(dunId||''),()=>{SV[bk]=true;save();mode='dun';$('top').hidden=false;fight()});if(!dn&&room.e)return fight();mood='dungeon';busy=false;
+async function enter(){const repB=room.t==='boss'&&isRepeatDun();$('place').textContent=repB?'잔당 소탕':room.n;$('sub').textContent=`${DUN[dunId].n} ${run.done.length}/${ROOM.length}칸`;const dn=run.done.includes(run.at);foes=[];
+ const bk='sawBoss'+(dunId||'');if(!dn&&room.t==='boss'&&!repB&&!SV[bk])return tell('boss'+(dunId||''),()=>{SV[bk]=true;save();mode='dun';$('top').hidden=false;fight()});if(!dn&&(room.e||repB))return fight();mood='dungeon';busy=false;
  if(dn){log('이미 지나온 방이다.');return showMap()}
  const CH={chest:['낡은 상자가 놓여 있다. 열어 볼까?',[['상자를 연다','70% 유물(피해 +20%)과 영혼 40, 30% 함정',async()=>{if(Math.random()<.7){run.buff=1.2;SV.souls+=40;sfx.heal();sfx.soul();soulFx(hero.x,-70,24);txt(hero.x,-150,'영혼 +40','#ffd98a',24);log('녹슨 부적과 영혼 40을 찾았다. 이번 던전 피해 +20%.')}else{const n=Math.min(10,run.hp-1);run.hp-=n;sfx.clang();sfx.hit(1);shake=14;blood(hero.x,-70,-1,20,'#8d1210');txt(hero.x,-140,n,'#ff4a3a',36);pose(hero,'hit',60);await wait(400);pose(hero,'idle',250);log(`함정이었다! ${n} 피해.`)}}],['그냥 지나간다','아무 일도 일어나지 않는다',async()=>log('상자를 두고 돌아섰다.')]]],
  camp:['쉼터다. 두 가지를 할 수 있다.',[['상처를 돌본다','체력 +30',async()=>{const n=Math.min(30,MH()-run.hp);run.hp+=n;sfx.heal();txt(hero.x,-150,'+'+n,'#ff8a6a',30);log('상처를 지졌다.')}],['불을 바라본다','스트레스 −12',async()=>{sfx.heal();await addStress(-12);log('마음이 조금 가라앉았다.')}],['칼을 간다','다음 전투 치명타 확률 +10%',async()=>{run.sharp=true;sfx.clang(.5);sparks(hero.x+30,-60,24);txt(hero.x,-150,'치명타 +10%','#ffe6a0',24);log('칼날이 불빛을 머금었다.')}]]],
@@ -568,13 +586,13 @@ async function enter(){$('place').textContent=room.n;$('sub').textContent=`${DUN
  w.onclick=async e=>{const b=e.target.closest('.ch');if(!b||busy||b.disabled)return;busy=true;audioInit();const o=CH[1][+b.dataset.i];pose(hero,'kneel',250);await wait(380);await o[2]();bars();pose(hero,'idle',300);if(--acts>0){b.disabled=true;await wait(300);busy=false;return}run.done.push(run.at);SV.run=run;save();await wait(500);busy=false;const t=$('log').textContent;showMap();log(t)}}
 // ===== 물약 =====
 const potSvg=k=>`<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M9 1.5 H15 V8.5 L21 17.5 Q23.5 25.5 12 28.5 Q0.5 25.5 3 17.5 L9 8.5 Z" fill="#0a0506" stroke="#0a0506" stroke-width="3.6" stroke-linejoin="round"/><path d="M9.6 3 H14.4 V9 L20 17.8 Q21.8 24 12 27 Q2.2 24 4 17.8 L9.6 9 Z" fill="#3a3338" stroke="#cbbd9b" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.1 19.2 H18.9 Q19.8 25.2 12 26.2 Q4.2 25.2 5.1 19.2Z" fill="${PT[k].c}"/><path d="M5.1 19.2 H18.9" stroke="#0a0506" stroke-width="1.2"/><path d="M8.2 3.8 H11" stroke="#e2d6bd" stroke-width="1.2" opacity=".7" stroke-linecap="round"/><path d="M7 12.6 L5.8 17.4 M9.8 10.6 L8.8 15" stroke="#e2d6bd" stroke-width="1" opacity=".5" stroke-linecap="round"/></svg>`;
-function pots(){const f=foes.length>0,v=$('pots');v.hidden=!(mode==='dun'&&run&&run.hp>0&&(f||!$('dmap').hidden||!$('choice').hidden));if(v.hidden)return;v.innerHTML=Object.keys(PT).map(k=>`<button class="pt" data-k="${k}" aria-label="${PT[k].n} ${SV.pot[k]}개, ${PT[k].d}" ${busy||!SV.pot[k]||(f&&run.drank)||(k==='r'&&(!f||run.rage>1))?'disabled':''}>${potSvg(k)}<span>${k==='h'?'체력':k==='s'?'진정':'분노'}</span><b>${SV.pot[k]}</b></button>`).join('')}
+function pots(){const f=foes.length>0,v=$('pots');v.hidden=!(mode==='dun'&&run&&run.hp>0&&(f||!$('dmap').hidden||!$('choice').hidden));if(v.hidden)return;v.innerHTML=Object.keys(PT).map(k=>`<button class="pt" data-k="${k}" aria-label="${PT[k].n} ${SV.pot[k]}개, ${PT[k].d()}" ${busy||!SV.pot[k]||(f&&run.drank)||(k==='r'&&(!f||run.rage>1))?'disabled':''}>${potSvg(k)}<span>${k==='h'?'체력':k==='s'?'진정':'분노'}</span><b>${SV.pot[k]}</b></button>`).join('')}
 $('pots').onclick=async e=>{const b=e.target.closest('.pt');if(!b||b.disabled||busy)return;const k=b.dataset.k;if(k==='h'&&run.hp>=MH())return log('체력이 이미 가득하다.');if(k==='s'&&SV.stress<=0)return log('마음은 이미 고요하다.');busy=true;audioInit();SV.pot[k]--;run.drank=true;const keep=[$('dmap').hidden,$('choice').hidden];pots();sfx.drink();for(let i=0;i<18;i++)parts.push({x:hero.x+R(-26,26),y:R(-30,0),vx:0,vy:R(-150,-50),g:0,l:R(.5,1),r:R(1,2.3),c:PT[k].c,f:999,sh:'mote',rot:R(0,6.3),sr:R(-3,3)});
- if(k==='h'){run.bleed=0;const n=Math.min(30,MH()-run.hp);run.hp+=n;txt(hero.x,-150,'+'+n,'#ff8a6a',30);log(`체력을 ${n} 회복했다.`)}if(k==='s'){await addStress(-10);log('떨리던 손이 멎었다.')}if(k==='r'){run.rage=1.3;txt(hero.x,-150,'피해 +30%','#ff9a3c',24);log('피가 끓는다. 이번 전투 피해 +30%.')}
+ if(k==='h'){run.bleed=0;const n=Math.min(potHp(),MH()-run.hp);run.hp+=n;txt(hero.x,-150,'+'+n,'#ff8a6a',30);log(`체력을 ${n} 회복했다.`)}if(k==='s'){await addStress(-potSt());log('떨리던 손이 멎었다.')}if(k==='r'){run.rage=1+potRgPct()/100;txt(hero.x,-150,`피해 +${potRgPct()}%`,'#ff9a3c',24);log(`피가 끓는다. 이번 전투 피해 +${potRgPct()}%.`)}
  bars();save();await wait(450);busy=false;if(foes.length)ui();else pots()};
 // ===== 마을 =====
 let shop=0,wk=0;
-const HI=['“칼보다 먼저 단단해져야 하는 건 팔뚝이지. 영혼을 쌓아 두게.”','“방패는 안쪽까지 지킨다오. 몸도, 마음도.”','“그 피가 알려 주는 문장이 있소. 영혼으로 새겨 보게나.”'];
+const HI=['“칼보다 먼저 단단해져야 하는 건 팔뚝이지. 영혼을 쌓아 두게.”','“방패는 안쪽까지 지킨다오. 몸도, 마음도.”','“그 피가 알려 주는 문장이 있소. 영혼으로 새겨 보게나.”','“물약은 재료와 불의 배합이오. 영혼을 더 내놓으면 더 진한 약을 달여 주지.”'];
 const fmtPlay=sec=>{sec=Math.max(0,Math.floor(sec||0));if(sec<60)return '<1분';const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return `${h}시간 ${String(m).padStart(2,'0')}분`};
 const fmtDate=t=>{const d=new Date(t||Date.now()),p=n=>String(n).padStart(2,'0');return `${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 let townView='hub';
@@ -588,15 +606,16 @@ function upItem(k){const u=UPD[k],l=SV.up[k],mx=l>=u.max,c=mx?0:u.cost[l],lk=!mx
 function shopCard(){const t=SHOP_TIERS[shop],lv=SV.shops[t.key]||1,nx=lv<4?t.tiers[lv]:'',cost=lv<4?SHOP_COST[lv-1]:0;
  return `<div id="shopc" style="padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b style="font-size:13px">${t.n} Lv.${lv}</b><div style="font-size:11px;color:#b8a58e">${t.tiers[lv-1]}</div></div>${lv<4?`<button class="ch it shc-b" data-shop="1" aria-label="${t.n} Lv.${lv+1} 증축 ${cost} 영혼" style="margin:0;padding:7px 10px;flex:0 0 auto;width:auto" ${SV.souls<cost?'disabled':''}><em>증축 Lv.${lv+1} · ${cost}</em></button>`:`<span style="font-size:11px;color:#d9b86c">최고 등급</span>`}</div>`}
 function townUI(){ui();const n=$('info');n.hidden=false;
- const sh=SV.shops||{atk:1,def:1,skl:1};
+ const sh=SV.shops||{atk:1,def:1,skl:1,alc:1};
  if(townView==='hub'){
   const need=SV.hp<MH()||SV.stress>0,restOff=!need||SV.souls<REST;
   const restBtn=need?`<button class="ch it" data-r="1" aria-label="모닥불 휴식 ${REST} 영혼" style="margin-bottom:6px" ${restOff?'disabled':''}><div><b>모닥불 휴식</b><span>체력 전부 회복 · 스트레스 −15</span></div><em>${REST} 영혼</em></button>`:'';
-  const pots=Object.keys(PT).map(k=>`<button class="pt" data-p="${k}" aria-label="${PT[k].n} 보충 ${PT[k].g} 영혼" ${SV.pot[k]>=pmax()||SV.souls<PT[k].g?'disabled':''}>${potSvg(k)}<span>${k==='h'?'체력':k==='s'?'진정':'분노'}</span><b>${SV.pot[k]}/${pmax()}</b><i>${PT[k].g}</i></button>`).join('');
-  n.innerHTML=`<div class="ulist" style="margin-top:2px">
-   <button class="ch it" data-open="0" style="gap:10px;justify-content:flex-start"><img src="assets/sign_weapon.png" alt="" style="width:54px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>무기 상점 <small>Lv.${sh.atk}</small></b><span>${wNameOf(wIdx())} (Lv.${U().atk}/10)</span></div><em style="flex:0 0 auto">입장 ›</em></button>
-   <button class="ch it" data-open="1" style="gap:10px;justify-content:flex-start"><img src="assets/sign_armor.png" alt="" style="width:54px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>방어구 상점 <small>Lv.${sh.def}</small></b><span>${aNameOf(aIdx())} (Lv.${aLv()}/10)</span></div><em style="flex:0 0 auto">입장 ›</em></button>
-   <button class="ch it" data-open="2" style="gap:10px;justify-content:flex-start"><img src="assets/sign_skill.png" alt="" style="width:54px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>스킬 훈련소 <small>Lv.${sh.skl}</small></b><span>스킬 강화 · 물약 한도 ${pmax()}개</span></div><em style="flex:0 0 auto">입장 ›</em></button>
+  const pots=Object.keys(PT).map(k=>`<button class="pt" data-p="${k}" aria-label="${PT[k].n} 보충 ${PT[k].g} 영혼, ${PT[k].d()}" ${SV.pot[k]>=pmax()||SV.souls<PT[k].g?'disabled':''}>${potSvg(k)}<span>${k==='h'?'체력':k==='s'?'진정':'분노'}</span><b>${SV.pot[k]}/${pmax()}</b><i>${PT[k].g}</i></button>`).join('');
+  n.innerHTML=`<div class="ulist hub" style="margin-top:2px">
+   <button class="ch it" data-open="0" style="gap:9px;justify-content:flex-start"><img src="assets/sign_weapon.png" alt="" style="width:46px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>무기 상점 <small>Lv.${sh.atk}</small></b><span>${wNameOf(wIdx())} (Lv.${U().atk}/10)</span></div><em style="flex:0 0 auto">입장 ›</em></button>
+   <button class="ch it" data-open="1" style="gap:9px;justify-content:flex-start"><img src="assets/sign_armor.png" alt="" style="width:46px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>방어구 상점 <small>Lv.${sh.def}</small></b><span>${aNameOf(aIdx())} (Lv.${aLv()}/10)</span></div><em style="flex:0 0 auto">입장 ›</em></button>
+   <button class="ch it" data-open="2" style="gap:9px;justify-content:flex-start"><img src="assets/sign_skill.png" alt="" style="width:46px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>스킬 훈련소 <small>Lv.${sh.skl}</small></b><span>스킬 강화 · 출혈·처형·반격·함성</span></div><em style="flex:0 0 auto">입장 ›</em></button>
+   <button class="ch it" data-open="3" style="gap:9px;justify-content:flex-start"><img src="${SIGN_ALC_SRC}" alt="" style="width:46px;height:auto;flex:0 0 auto;border-radius:3px"><div style="flex:1;min-width:0"><b>연금술소 <small>Lv.${sh.alc}</small></b><span>물약 정제 · 체력 +${potHp()} · 한도 ${pmax()}개</span></div><em style="flex:0 0 auto">입장 ›</em></button>
   </div>
   <div id="tfoot" style="margin-top:6px">${restBtn}<div id="tpots">${pots}</div></div>
   <button class="go" id="out" style="width:100%;margin-top:8px;padding:12px">던전 떠나기 ›</button>`;
@@ -611,7 +630,7 @@ function townUI(){ui();const n=$('info');n.hidden=false;
  <div class="ulist">${items}</div>`;
  $('out').onclick=()=>{audioInit();sfx.bell();toMap()}
  updateTownSub()}
-function buyFx(k){sfx.soul();sfx.clang(.65);sparks(hero.x+18,-62,24);shake=calm?1:5;const tab=k.startsWith('sk')?2:(k==='hp'||k==='def'||k==='mind')?1:0;heroSpr(tab===0?'knight_atk':tab===1?'knight_guard':'knight_exec');pose(hero,tab===0?'roar':tab===1?'guard':'exS',160);setTimeout(()=>{if(mode==='town'&&hero){heroSpr(null);pose(hero,'idle',300)}},760)}
+function buyFx(k){sfx.soul();sfx.clang(.65);sparks(hero.x+18,-62,24);shake=calm?1:5;const tab=k.startsWith('alch')?1:k.startsWith('sk')?2:(k==='hp'||k==='def'||k==='mind')?1:0;heroSpr(tab===0?'knight_atk':tab===1?'knight_guard':'knight_exec');pose(hero,tab===0?'roar':tab===1?'guard':'exS',160);setTimeout(()=>{if(mode==='town'&&hero){heroSpr(null);pose(hero,'idle',300)}},760)}
 $('info').addEventListener('click',async e=>{if(mode!=='town')return;const bk=e.target.closest('[data-back]'),op=e.target.closest('[data-open]'),t=e.target.closest('[data-t]'),b=e.target.closest('[data-u]'),r=e.target.closest('[data-r]'),p=e.target.closest('[data-p]'),shb=e.target.closest('[data-shop]');audioInit();
  if(bk){townView='hub';sfx.click();return townUI()}
  if(op){return setShop(+op.dataset.open,true)}
@@ -628,7 +647,8 @@ $('info').addEventListener('click',async e=>{if(mode!=='town')return;const bk=e.
 let sel=0;const LORE0=['교단이 이름을 지운 자들을 묻은 곳. 왕관을 쓴 망자가 아직 잠들지 못했다.','나무가 살을 먹는다는 숲.','파낼수록 붉은 물이 솟는 갱도.','종소리가 물 밑에서 들리는 항구.','모든 길이 끝나는 곳.'];
 const LORE=LORE0.map((t,i)=>LORE2[i]||t),locked=i=>!DG[i]||(!SV.cl[i]&&DG[i].need!==null&&!SV.cl[DG[i].need]);
 function toMap(){mode='map';mapCv=null;run=null;hero=null;room=null;foes=[];parts=[];splats=[];texts=[];fx=[];foc=0;focus=[];busy=false;mood='map';cam={x:185,y:0,z:1};$('title').hidden=true;$('panel').hidden=false;$('top').hidden=false;$('pins').hidden=false;$('place').textContent='';$('sub').textContent='';log('');pins()}
-function pins(){if(!locked(sel))setDun(sel);mapCv=null;$('pins').innerHTML=DUN.map((d,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}" style="left:${d.x*100}%;top:${d.y*100}%">${d.n}</button>`).join('')+'<button data-i="t" aria-label="마을로 가기" style="left:50%;top:88%"></button>';ui();const n=$('info');n.hidden=false;n.innerHTML=`<h2>${DUN[sel].n}</h2><p>${LORE[sel]}${locked(sel)?'':` ${ROOM.length}칸.${SV.cl[sel]?` 정복 ${SV.cl[sel]}번, 적이 ${Math.round((LV()-1)*100)}% 강해졌다.`:''}`}</p>${locked(sel)?`<button class="go" disabled style="opacity:.45">${DG[sel]?DUN[DG[sel].need].n+' 정복 후 열림':'아직 봉인됨'}</button>`:'<button class="go" id="ent">들어가기</button>'}`;if(!locked(sel))$('ent').onclick=()=>enterDun()}
+function pins(){if(!locked(sel))setDun(sel);mapCv=null;$('pins').innerHTML=DUN.map((d,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}">${d.n}</button>`).join('')+'<button data-i="t" aria-label="재의 마을로 가기"></button>';ui();const n=$('info');n.hidden=false;n.innerHTML=`<h2>${DUN[sel].n}</h2><p>${LORE[sel]}${locked(sel)?'':` ${ROOM.length}칸.${SV.cl[sel]?` 정복 ${SV.cl[sel]}번, 적이 ${Math.round((LV()-1)*100)}% 강해졌다.`:''}`}</p>${locked(sel)?`<button class="go" disabled style="opacity:.45">${DG[sel]?DUN[DG[sel].need].n+' 정복 후 열림':'아직 봉인됨'}</button>`:'<button class="go" id="ent">들어가기</button>'}`;if(!locked(sel))$('ent').onclick=()=>enterDun();pinsPos()}
+function pinsPos(){const el=$('pins');if(!el||el.hidden)return;const ML=wmLayout(CW,CH),r=wmPinR(ML);el.querySelectorAll('button').forEach(b=>{const i=b.dataset.i;if(i==='t'){const q=wmPt(VIL_X,VIL_Y,ML);b.style.left=q[0]+'px';b.style.top=q[1]+'px';b.style.transform='translate(-50%,-50%)';b.style.width=b.style.height=(r*2+18)+'px'}else{const d=DUN[+i],q=wmPt(d.x,d.y,ML);b.style.left=q[0]+'px';b.style.top=(q[1]+r+3)+'px'}})}
 $('pins').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i==='t')return toTown();if(b){sel=+b.dataset.i;audioInit();sfx.click();pins()}};
 function enterDun(r){setDun(r?r.dun||0:sel);if(!r&&dunId&&!SV['sawIn'+dunId])return tell('in'+dunId,()=>{SV['sawIn'+dunId]=true;save();enterDun()});audioInit();sfx.bell();mode='dun';$('title').hidden=true;$('panel').hidden=false;$('top').hidden=false;$('pins').hidden=true;run=r||{dun:dunId,bleed:0,hp:SV.hp,at:0,done:[],seen:[],buff:1,turns:0};run.guard=0;run.cd=0;hero=actor('hero',72,1,1);cam={x:185,y:0,z:1};foes=[];bgx=0;roomX=0;room=ROOM[run.at];SV.run=run;save();enter();if(!r){log('문이 등 뒤에서 닫혔다.');banner(DUN[dunId].n)}}
 cv.onpointerdown=e=>{if(mode==='story')return nextTale();if(mode==='town'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-CW/2)/cur()+cam.x;setShop(SHOPX.map((q,i)=>[Math.abs(q-x),i]).sort((a,b)=>a[0]-b[0])[0][1],true);return}if(mode!=='dun'||busy||!foes.length)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-CW/2)/cur()+cam.x;const f=alive().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(f&&Math.abs(f.x-x)<60){target=f;sfx.click();log(`${FOE[f.k].n} · ${{atk:'공격 준비',hv:'강한 일격 준비!',st:'정신 공격 준비',fuse:'심지에 불을 붙이려 한다',bomb:'곧 터진다! 먼저 죽이면 옆의 적이 휩쓸린다',chg:'힘을 모으려 한다'}[f.it?.k]||''}`);ui()}};
@@ -640,7 +660,7 @@ function resetRuntime(){waits=[];TW_=[];foes=[];texts=[];fx=[];parts=[];splats=[
 function slotCard(s){const d=slotData(s),act=s===activeSlot,emp=!d;let sl='';
  if(d){const sv=d.sv,up=sv.up,dc=Object.values(sv.cl||{}).filter(v=>v>0).length;
   const wa=Math.min(9,Math.max(0,up.atk|0)),aa=Math.min(9,Math.max(0,Math.round(((Math.min(10,up.def|0)/8)+(Math.min(10,up.hp|0)/10))*5)));
-  sl=`<div class="sl"><span>플레이 <b>${fmtPlay(sv.playSec)}</b></span><span>영혼 <b>${sv.souls}</b></span><span>단련 <b>공 ${up.atk+up.crit+up.pierce} · 방 ${up.hp+up.def+up.mind} · 스 ${up.sk0+up.sk1+up.sk2+up.sk3}</b></span><span style='grid-column:1/-1'>정복 <b>${dc}곳</b> · 무기 <b>${wNameOf(wa)}</b></span><span style='grid-column:1/-1'>방어구 <b>${aNameOf(aa)}</b></span><span>마지막 저장 <b>${fmtDate(d.raw.savedAt)}</b></span><span style='grid-column:1/-1'>건물 <b>대장간 Lv.${sv.shops.atk} · 수호단 Lv.${sv.shops.def} · 전술소 Lv.${sv.shops.skl}</b></span></div>`}
+  sl=`<div class="sl"><span>플레이 <b>${fmtPlay(sv.playSec)}</b></span><span>영혼 <b>${sv.souls}</b></span><span>단련 <b>공 ${up.atk+up.crit+up.pierce} · 방 ${up.hp+up.def+up.mind} · 스 ${up.sk0+up.sk1+up.sk2+up.sk3}</b></span><span style='grid-column:1/-1'>정복 <b>${dc}곳</b> · 무기 <b>${wNameOf(wa)}</b></span><span style='grid-column:1/-1'>방어구 <b>${aNameOf(aa)}</b></span><span>마지막 저장 <b>${fmtDate(d.raw.savedAt)}</b></span><span style='grid-column:1/-1'>건물 <b>대장간 Lv.${sv.shops.atk} · 수호단 Lv.${sv.shops.def} · 전술소 Lv.${sv.shops.skl} · 연금술소 Lv.${sv.shops.alc}</b></span></div>`}
  else sl=`<div class="sl"><span>비어 있음</span></div>`;
  const cf=smConfirm&&smConfirm.slot===s?smConfirm.act:null,cbtn=(a,label,cls)=>`<button class="${cls||''}" data-a="${a}" data-s="${s}">${label}</button>`;let sb='';
  if(cf){sb=`<span style="align-self:center;font-size:13px;color:#f0a69c">${cf==='del'?'정말 삭제할까요? 되돌릴 수 없습니다.':cf==='new'?'정말 새로 시작할까요? 이 슬롯을 덮어씁니다.':'이 슬롯을 덮어쓸까요?'}</span>`+cbtn(cf,cf==='del'?'삭제':cf==='new'?'새로 시작':'덮어쓰기','dan')+cbtn('cancel','취소');}

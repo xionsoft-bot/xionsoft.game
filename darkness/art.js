@@ -176,7 +176,7 @@ function props(k,x,done){if(['cart','cage','vein'].includes(k))return mineProps(
  if(k==='altar'){F('M-34,4 L-26,-10 L-26,-40 L26,-40 L26,-10 L34,4Z','#5d5054',3);Sd('M-34,4 L-26,-10 L-26,-40 L-6,-40 L-6,4Z');F('M-34,-40 H34 V-50 H-34Z','#75666a',3);F('M-9,-50 L-13,-104 L0,-122 L13,-104 L9,-50Z','#847477',3);Sd('M-9,-50 L-13,-104 L0,-122 L0,-50Z');F('M0,-100 l6,9 l-6,9 l-6,-9Z',done?'#2a1d20':'#c42a22',2);if(!done){flame(-24,-52,.35);flame(24,-52,.35)}}
  c.restore()}
 // ---------- 월드맵 (양피지)
-const DUN=[{x:.28,y:.74,n:'잊힌 납골당',k:'crypt'},{x:.72,y:.36,n:'썩은 숲',k:'wood'},{x:.72,y:.62,n:'붉은 광산',k:'mine'},{x:.28,y:.49,n:'가라앉은 항구',k:'port'},{x:.45,y:.21,n:'검은 성',k:'castle'}];
+const DUN=[{x:.352,y:.775,n:'잊힌 납골당',k:'crypt'},{x:.345,y:.305,n:'썩은 숲',k:'wood'},{x:.245,y:.615,n:'붉은 광산',k:'mine'},{x:.155,y:.355,n:'가라앉은 항구',k:'port'},{x:.465,y:.525,n:'검은 성',k:'castle'}];
 // 던전 진행 순서 ①→⑤: 납골당(0) → 광산(2) → 항구(3) → 썩은 숲(1) → 검은 성(4)
 const DSTEP=[1,4,2,3,5];
 function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,'#d6c49c');g.addColorStop(.65,'#b99f72');g.addColorStop(1,'#43281c');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -193,7 +193,7 @@ function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRa
  const M=[];for(let i=0;i<60;i++){const x=r()*W,y=Y(.05+r()*.36);if(!near(x,y,54)&&x<W*.86&&Math.abs(x-X(.46))>22)M.push([x,y])}M.sort((a,b)=>a[1]-b[1]).forEach(m=>mt(...m,s*(.55+r()*.4)));
  for(let i=0;i<110;i++){const x=X(.52+r()*.48),y=Y(.6+r()*.38);if(!near(x,y,46)&&x>X(.58))tr(x,y,s*(.6+r()*.5))}for(let i=0;i<22;i++){const x=X(r()*.42),y=Y(.72+r()*.26);if(!near(x,y,46))tr(x,y,s*(.5+r()*.5))}
  // 길
- c.setLineDash([9*s,7*s]);c.lineWidth=3*s;const road=(a,b,b2,d,e,f)=>{c.beginPath();c.moveTo(X(a),Y(b));c.quadraticCurveTo(X(b2),Y(d),X(e),Y(f));c.stroke()};c.strokeStyle='#8f1410';road(.5,.88,.44,.87,.28,.72);road(.28,.72,.52,.75,.72,.59);road(.72,.59,.48,.60,.28,.45);road(.28,.45,.52,.46,.72,.31);road(.72,.31,.66,.20,.5,.14);c.setLineDash([]);
+ // (v1.2.0) 점선 길 제거 — 지도 그림 자체의 돌길을 사용
  const ico={crypt(){F('M-26,14 L-26,-10 L0,-30 L26,-10 L26,14Z','#7d6a57',3);Sd('M-26,14 L-26,-10 L0,-30 L-6,-10 L-6,14Z');F('M-10,14 L-10,-2 Q0,-13 10,-2 L10,14Z','#0a0506',2);c.save();c.translate(0,-12);c.scale(.5,.5);skullF();c.restore();F('M-34,16 l0,-13 l5,-4 l5,4 l0,13Z','#8d7a66',2);F('M25,16 l0,-11 l5,-4 l5,4 l0,11Z','#8d7a66',2)},
  wood(){for(const[x,k]of[[-18,1],[16,.95],[0,1.35]]){c.save();c.translate(x,12);c.scale(k,k);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26 M-6,-14 L-14,-13 M6,-20 L14,-19',INK,5);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26','#5f4a38',2);c.restore()}},
  mine(){F('M-32,14 L-16,-20 L-4,-12 L10,-32 L34,14Z','#7a4034',3);Sd('M10,-32 L34,14 L16,14Z');F('M-13,14 L-11,-6 L11,-6 L13,14Z','#0a0506',2);L('M-13,14 L-11,-7 L12,-7 L14,14','#5a3a24',4)},
@@ -202,68 +202,72 @@ function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRa
  DUN.forEach((d,i)=>{c.save();c.translate(X(d.x),Y(d.y)-10);c.scale(s,s);c.globalAlpha=lock(i)?.8:1;ico[d.k]();c.globalAlpha=1;if(lock(i)){c.translate(22,8);F('M-8,-6 H8 V8 H-8Z','#9a7a3a',2.4);L('M-4,-6 V-10 Q0,-15 4,-10 V-6',INK,3)}else if(won(i))F('M16,-34 L36,-30 L30,-23 L36,-16 L17,-18Z','#b3211c',2.4);c.restore()});
  c.save();c.translate(X(.5),Y(.88));c.scale(s,s);for(const[x,y]of[[-16,2],[14,4],[-1,-6]]){c.save();c.translate(x,y);F('M-9,8 V-3 L0,-12 L9,-3 V8Z','#9a8260',2.2);Sd('M0,-12 L9,-3 V8 H1Z');F('M-2,8 V1 H3 V8Z','#c4571f',1);c.restore()}c.font='800 15px Hahmlet,serif';c.textAlign='center';c.fillStyle='#2a1614';c.lineWidth=4;c.strokeStyle='#d0bc92';c.strokeText('마을',0,28);c.fillText('마을',0,28);c.restore();c.restore()}
 
-// ---------- 월드맵 (판화 지도판 + 아이콘 에셋) ----------
-const ICON_H={crypt:58,wood:58,mine:52,port:56,castle:62,village:50};
-const VIL_X=.5,VIL_Y=.88;
-function wmPos(i,W,H){return[DUN[i].x*W,DUN[i].y*H]}
+// ---------- 월드맵 (12구역 고딕 양피지 판화 지도 + 봉인 인장 핀) ----------
+const VIL_X=.128,VIL_Y=.815;
+// 화면 비율에 맞춘 지도판 배치: 세로 화면은 좌측 6구역(마을+던전5)만 크게, 가로 화면은 12구역 전체 지도를 보여 준다.
+function wmLayout(W,H){
+ const img=IMG['map'],nw=(img&&img.naturalWidth)||1280,nh=(img&&img.naturalHeight)||720;
+ const portrait=W/H<1.3;
+ const cr=portrait?{x0:.006,y0:.02,x1:.585,y1:.995}:{x0:0,y0:0,x1:1,y1:1};
+ const topPad=40,botPad=6,availW=W,availH=Math.max(80,H-topPad-botPad);
+ const cw=(cr.x1-cr.x0)*nw,ch=(cr.y1-cr.y0)*nh;
+ const s=Math.min(availW/cw,availH/ch),dw=cw*s,dh=ch*s;
+ const visX=(W-dw)/2,visY=topPad+(availH-dh)*(portrait?.42:.5);
+ return {s,ox:visX-cr.x0*nw*s,oy:visY-cr.y0*nh*s,nw,nh,visX,visY,dw,dh,portrait};
+}
+const wmPt=(x,y,ML)=>[ML.ox+x*ML.nw*ML.s,ML.oy+y*ML.nh*ML.s];
+const wmPinR=ML=>Math.max(12,ML.dw*.035);
+// 핀: 놋쇠 테두리 봉인 인장(번호·자물쇠·모닥불) — 지도 그림의 건물을 가리지 않고 그 위에 얹는다.
+function wmSeal(cx,cy,r,o){
+ c.save();
+ if(o.on&&!o.lk){const g=c.createRadialGradient(cx,cy,r*.4,cx,cy,r*2.3);g.addColorStop(0,'rgba(214,72,50,.5)');g.addColorStop(1,'rgba(214,72,50,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*2.3,0,7);c.fill()}
+ c.beginPath();c.arc(cx,cy+r*.2,r,0,7);c.fillStyle='rgba(5,3,4,.62)';c.fill();
+ c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle=o.lk?'#2a2224':o.vil?'#33261a':'#3b1b16';c.fill();
+ c.lineWidth=Math.max(2.4,r*.24);c.strokeStyle='#0a0506';c.stroke();
+ c.beginPath();c.arc(cx,cy,r*.72,0,7);c.lineWidth=Math.max(1.2,r*.11);c.strokeStyle=o.lk?'#7a6857':'#d9a23c';c.stroke();
+ if(o.vil){
+  c.beginPath();c.moveTo(cx,cy-r*.44);c.quadraticCurveTo(cx+r*.46,cy-r*.02,cx+r*.22,cy+r*.4);c.quadraticCurveTo(cx,cy+r*.52,cx-r*.26,cy+r*.36);c.quadraticCurveTo(cx-r*.46,cy-r*.02,cx,cy-r*.44);c.closePath();c.fillStyle='#e8842c';c.fill();c.lineWidth=Math.max(1.2,r*.1);c.strokeStyle='#0a0506';c.stroke();
+  c.beginPath();c.moveTo(cx,cy-r*.08);c.quadraticCurveTo(cx+r*.2,cy+r*.12,cx,cy+r*.34);c.quadraticCurveTo(cx-r*.2,cy+r*.12,cx,cy-r*.08);c.closePath();c.fillStyle='#ffe08a';c.fill();
+ }else if(o.lk){
+  const k=r*.72;c.translate(cx,cy);c.scale(k,k);
+  c.lineWidth=.3;c.strokeStyle='#b7a488';c.beginPath();c.arc(0,-.04,.4,Math.PI,0);c.stroke();
+  c.fillStyle='#6a5c4e';c.strokeStyle='#0a0506';c.lineWidth=.16;c.beginPath();c.rect(-.58,-.04,1.16,1.0);c.fill();c.stroke();
+  c.fillStyle='#0a0506';c.beginPath();c.arc(0,.34,.17,0,7);c.fill();c.fillRect(-.08,.36,.16,.42);
+ }else{
+  c.font=`800 ${Math.round(r*1.22)}px Hahmlet,serif`;c.textAlign='center';c.textBaseline='middle';
+  c.lineWidth=Math.max(2,r*.26);c.lineJoin='round';c.strokeStyle='#0a0506';c.strokeText(String(o.num),cx,cy+r*.05);
+  c.fillStyle=o.on?'#ffe2a6':'#ecd9b0';c.fillText(String(o.num),cx,cy+r*.05);
+ }
+ if(o.won&&!o.lk){const fk=Math.min(1.5,r/14);c.translate(cx+r*.72,cy-r*.95);c.scale(fk,fk);L('M0,-2 V24',INK,3.6);F('M0,0 L17,3 L12,7 L17,12 L0,11Z','#b3211c',2.2)}
+ c.restore();
+}
 function worldMap(W,H,lock,won){
  const img=IMG['map'];
  if(!imgOk(img))return worldMapOld(W,H,lock,won);
- const u=Math.min(1.55,Math.max(.78,Math.min(W/390,H/480)));
- const X=x=>x*W,Y=y=>y*H;
+ const ML=wmLayout(W,H);
  c.save();
- // 지도판(커버)
- const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight),iw=img.naturalWidth*sc,ih=img.naturalHeight*sc;
- c.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);
- // 위·아래 스크림 + 가장자리 암막
- let g=c.createLinearGradient(0,0,0,H*.15);g.addColorStop(0,'rgba(7,4,6,.8)');g.addColorStop(1,'rgba(7,4,6,0)');c.fillStyle=g;c.fillRect(0,0,W,H*.15);
- g=c.createLinearGradient(0,H*.85,0,H);g.addColorStop(0,'rgba(7,4,6,0)');g.addColorStop(1,'rgba(7,4,6,.72)');c.fillStyle=g;c.fillRect(0,H*.85,W,H*.15);
- g=c.createRadialGradient(W/2,H*.46,Math.min(W,H)*.3,W/2,H*.5,Math.max(W,H)*.72);g.addColorStop(0,'rgba(6,4,6,0)');g.addColorStop(1,'rgba(6,4,6,.5)');c.fillStyle=g;c.fillRect(0,0,W,H);
- // 길: 판화 점선(먹 밑선 + 뼈빛/핏빛 점)
- const V=[X(VIL_X),Y(VIL_Y)],N=[0,1,2,3,4].map(i=>wmPos(i,W,H));
- // 순차 S자 길: 마을 → ① 납골당(0) → ② 광산(2) → ③ 항구(3) → ④ 썩은 숲(1) → ⑤ 검은 성(4)
- const segs=[[V,[X(.44),Y(.87)],N[0]],[N[0],[X(.52),Y(.75)],N[2]],[N[2],[X(.48),Y(.60)],N[3]],[N[3],[X(.52),Y(.46)],N[1]],[N[1],[X(.66),Y(.20)],N[4]]];
- const hotAt={0:[0],2:[1],3:[2],1:[3],4:[4]};
- const hot=sel>=0&&!lock(sel)?(hotAt[sel]||[]):[];
- segs.forEach((q,i)=>{const on=hot.includes(i);
-  c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
-  c.lineWidth=5.2*u;c.strokeStyle='rgba(8,5,6,.7)';c.beginPath();c.moveTo(q[0][0],q[0][1]);c.quadraticCurveTo(q[1][0],q[1][1],q[2][0],q[2][1]);c.stroke();
-  c.lineWidth=2.5*u;c.setLineDash([.2,7.2*u]);c.strokeStyle=on?'#d0362c':'#a08d72';c.beginPath();c.moveTo(q[0][0],q[0][1]);c.quadraticCurveTo(q[1][0],q[1][1],q[2][0],q[2][1]);c.stroke();
-  c.setLineDash([])});
- // 마을
- const vx=X(VIL_X),vy=Y(VIL_Y),vh=ICON_H.village*u,vim=IMG['icon_village'];
- c.fillStyle='rgba(5,3,4,.6)';c.beginPath();c.ellipse(vx,vy+6*u,vh*.52,5.5*u,0,0,7);c.fill();
- if(imgOk(vim)){const w=vh*vim.naturalWidth/vim.naturalHeight;c.drawImage(vim,vx-w/2,vy+7*u-vh,w,vh)}
- // 던전 노드
- DUN.forEach((d,i)=>{
-  const cx=X(d.x),cy=Y(d.y),hd=ICON_H[d.k]*u,im=IMG['icon_'+d.k],lk=lock(i),on=i===sel;
-  const base=cy+7*u, topY=base-hd;
-  c.fillStyle='rgba(5,3,4,.6)';c.beginPath();c.ellipse(cx,base-1,hd*.42,5*u,0,0,7);c.fill();
-  if(on&&!lk){const pg=c.createRadialGradient(cx,base-hd*.75,2,cx,base-hd*.75,hd*.82);pg.addColorStop(0,'rgba(210,70,50,.30)');pg.addColorStop(1,'rgba(210,70,50,0)');c.fillStyle=pg;c.fillRect(cx-hd,topY,hd*2,hd*2)}
-  if(imgOk(im)){const w=hd*im.naturalWidth/im.naturalHeight;c.save();if(lk){c.globalAlpha=.62;c.filter='grayscale(.95) brightness(.46) contrast(.95)'}c.drawImage(im,cx-w/2,topY,w,hd);c.restore()
-  }else{c.save();c.translate(cx,cy-10*u);c.scale(u,u);const old=[];c.restore()}
-  if(lk){const lx=cx+hd*.38,ly=base-hd*.2;c.save();c.translate(lx,ly);c.scale(u,u);
-   L('M-5,-2 V-7 Q0,-13 5,-7 V-2',INK,3.6);F('M-8,-2 H8 V10 H-8Z','#4a3d36',2.6);F('M-4,-2 H4 V2 H-4Z','#6a5a48',1.4);F('M-1.6,3 H1.6 V7 H-1.6Z','#0a0506',0);c.restore()}
-  else if(won(i)){const px=cx+hd*.34,py=base-hd*.78;c.save();c.translate(px,py);c.scale(u,u);
-   L('M0,-2 V26',INK,3.6);F('M0,0 L17,3 L12,7 L17,12 L0,11Z','#b3211c',2.2);c.restore()}
- });
- // 마을 이름
- c.font=`800 ${Math.round(14*u)}px Hahmlet,serif`;c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
- c.lineWidth=4.5;c.strokeStyle='#0a0506';const vyTxt=vy+7*u+28*u;c.strokeText('재의 마을',vx,vyTxt);c.fillStyle='#e9dcc0';c.fillText('재의 마을',vx,vyTxt);
+ c.fillStyle='#0a0708';c.fillRect(0,0,W,H);
+ c.drawImage(img,ML.ox,ML.oy,ML.nw*ML.s,ML.nh*ML.s);
+ c.strokeStyle='rgba(140,104,62,.5)';c.lineWidth=1.5;c.strokeRect(ML.visX+.75,ML.visY+.75,ML.dw-3,ML.dh-3);
+ const sg=Math.max(46,ML.visY+30);let g=c.createLinearGradient(0,0,0,sg);g.addColorStop(0,'rgba(7,4,6,.9)');g.addColorStop(1,'rgba(7,4,6,0)');c.fillStyle=g;c.fillRect(0,0,W,sg);
+ const r=wmPinR(ML);
+ const vp=wmPt(VIL_X,VIL_Y,ML);wmSeal(vp[0],vp[1],r,{vil:true});
+ DUN.forEach((d,i)=>{const p=wmPt(d.x,d.y,ML);wmSeal(p[0],p[1],r,{num:DSTEP[i],lk:lock(i),won:won(i),on:i===sel})});
+ c.font='800 15px Hahmlet,serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ c.lineWidth=4.5;c.strokeStyle='rgba(10,5,6,.92)';c.strokeText('재의 마을',vp[0],vp[1]+r+19);c.fillStyle='#d9cbae';c.fillText('재의 마을',vp[0],vp[1]+r+19);
  c.restore();
 }
 // 선택 노드 문장(맥동) — mapCv 위에 매 프레임
 function worldMapPulse(W,H){
  if(!imgOk(IMG['map'])||sel<0||locked(sel))return;
- const u=Math.min(1.55,Math.max(.78,Math.min(W/390,H/480)));
- const d=DUN[sel];const cx=d.x*W,cy=d.y*H,hd=ICON_H[d.k]*u;
- const pr=hd*.52+Math.sin(GT*.005)*2.2;
- c.save();c.translate(cx,cy+2*u);c.scale(1,.46);
- c.lineWidth=6.4;c.strokeStyle='rgba(8,4,5,.85)';c.beginPath();c.arc(0,0,pr,0,7);c.stroke();
- c.lineWidth=2.8;c.strokeStyle='#d0362c';c.beginPath();c.arc(0,0,pr,0,7);c.stroke();
- for(let k=0;k<12;k++){const a=k/12*PI*2+GT*.0007,r0=pr,r1=pr+(k%2?7:4)*u;
-  c.beginPath();c.moveTo(Math.cos(a-.085)*r0,Math.sin(a-.085)*r0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a+.085)*r0,Math.sin(a+.085)*r0);c.closePath();
-  c.fillStyle=k%2?'#d0362c':'#e2d6bd';c.fill();c.lineWidth=2;c.strokeStyle='#0a0506';c.lineJoin='miter';c.stroke()}
+ const ML=wmLayout(W,H),d=DUN[sel],p=wmPt(d.x,d.y,ML),cx=p[0],cy=p[1],r=wmPinR(ML);
+ const pr=r+6+Math.sin(GT*.005)*2.0;
+ c.save();
+ c.lineWidth=5.6;c.strokeStyle='rgba(8,4,5,.85)';c.beginPath();c.arc(cx,cy,pr,0,7);c.stroke();
+ c.lineWidth=2.6;c.strokeStyle='#e2573f';c.beginPath();c.arc(cx,cy,pr,0,7);c.stroke();
+ for(let k=0;k<12;k++){const a=k/12*PI*2+GT*.0007,r0=pr,r1=pr+(k%2?6:3.5)*Math.max(.85,r/14);
+  c.beginPath();c.moveTo(cx+Math.cos(a-.1)*r0,cy+Math.sin(a-.1)*r0);c.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a+.1)*r0,cy+Math.sin(a+.1)*r0);c.closePath();
+  c.fillStyle=k%2?'#d0362c':'#e2d6bd';c.fill();c.lineWidth=1.8;c.strokeStyle='#0a0506';c.lineJoin='miter';c.stroke()}
  c.restore();
 }
 // ---------- 스토리 배경(에셋) ----------
@@ -300,7 +304,7 @@ function drawPropImg(k,x,done){
  return true}
 function setGear(g){GEAR=g;[steel,steelD,steelL]=[['#6b665f','#46413d','#857f76'],['#6a7686','#434c5b','#8b98a8'],['#3f4350','#282b36','#5d6373']][g.a]}
 // ---------- 마을
-const SHOPX=[52,209,332];let townCv=null;
+const SHOPX=[44,138,232,326];let townCv=null;
 function makeTown(){const X0=-500,WW=1370,t=document.createElement('canvas');t.width=WW*2;t.height=1200;const o=c;c=t.getContext('2d');c.scale(2,2);c.translate(-X0,440);const r=rng(991);
  const g=c.createLinearGradient(0,-440,0,-10);g.addColorStop(0,'#160d16');g.addColorStop(.6,'#3a1c26');g.addColorStop(1,'#7a3427');c.fillStyle=g;c.fillRect(X0,-440,WW,440);
  c.fillStyle='#e6d3ad';c.beginPath();c.arc(248,-268,25,0,7);c.fill();c.fillStyle='rgba(120,80,60,.35)';for(const[x,y,q]of[[240,-274,6],[257,-262,4],[250,-281,3]]){c.beginPath();c.arc(x,y,q,0,7);c.fill()}
@@ -345,11 +349,13 @@ for(const k in BG_SRC){const i=new Image();i.src=ASSET_DIR+BG_SRC[k];IMG['bg_'+k
 const STORY_SRC={front:'bg_story_front.jpg',cup:'bg_story_cup.jpg',miracle:'bg_story_miracle.jpg',trial:'bg_story_trial.jpg',road:'bg_story_road.jpg',mine:'bg_story_mine.jpg',sea:'bg_story_sea.jpg',truth:'bg_end_crypt.jpg',fallen:'bg_end_mine.jpg',captain:'bg_end_port.jpg',woodEnd:'bg_end_wood.jpg',castleEnd:'bg_end_castle.jpg'};
 const PROP_SRC={chest:'prop_chest.png',chest_open:'prop_chest_open.png',camp:'prop_camp.png',altar:'prop_altar.png',cart:'prop_cart.png',cage:'prop_cage.png',vein:'prop_vein.png'};
 const ICON_SRC={crypt:'icon_crypt.png',mine:'icon_mine.png',port:'icon_port.png',wood:'icon_wood.png',castle:'icon_castle.png',village:'icon_village.png'};
+const SIGN_ALC_SRC='data:image/webp;base64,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';
 const SIGN_SRC={weapon:'sign_weapon.png',armor:'sign_armor.png',skill:'sign_skill.png'};
 for(const k in STORY_SRC){const i=new Image();i.src=ASSET_DIR+STORY_SRC[k];IMG['story_'+k]=i}
 for(const k in PROP_SRC){const i=new Image();i.src=ASSET_DIR+PROP_SRC[k];IMG['prop_'+k]=i}
 for(const k in ICON_SRC){const i=new Image();i.src=ASSET_DIR+ICON_SRC[k];IMG['icon_'+k]=i}
 for(const k in SIGN_SRC){const i=new Image();i.src=ASSET_DIR+SIGN_SRC[k];IMG['sign_'+k]=i}
+{const i=new Image();i.src=SIGN_ALC_SRC;IMG['sign_alchemy']=i}
 {const i=new Image();i.src=ASSET_DIR+'bg_worldmap.jpg';IMG['map']=i}
 const imgOk=i=>!!(i&&i.complete&&i.naturalWidth>0);
 const bgOk=k=>imgOk(IMG['bg_'+k]);
@@ -429,13 +435,13 @@ function drawDungeonBg(v){const which=v>=8?'castle':v>=6?'wood':v>=4?'port':v>=2
  return true}
 // 마을 배경: 건물 간판 텍스트는 매 프레임 캔버스로 그려 폰트 로드 후에도 선명하게 유지
 function drawTownBg(){const r=drawBgFit('town',{anchorV:.81,anchorY:12,pad:20});pushBack('town',r);
- const sKeys=['weapon','armor','skill'],names=['무기 상점','방어구 상점','스킬 훈련소'];
+ const sKeys=['weapon','armor','skill','alchemy'],names=['무기 상점','방어구 상점','스킬 훈련소','연금술소'];
  c.textBaseline='middle';c.textAlign='center';
- for(let i=0;i<3;i++){const x=SHOPX[i],y=-112,on=i===selShop,img=IMG['sign_'+sKeys[i]];
-  const pw=104,ph=imgOk(img)?Math.round(pw*img.naturalHeight/img.naturalWidth):38;
+ for(let i=0;i<4;i++){const x=SHOPX[i],y=-112,on=i===selShop,img=IMG['sign_'+sKeys[i]];
+  const pw=88,ph=imgOk(img)?Math.round(pw*img.naturalHeight/img.naturalWidth):34;
   // 쇠사슬
-  L(`M${x-36},${y-11} v13 M${x+36},${y-11} v13`,'#0c090a',3.4);
-  L(`M${x-36},${y-11} v13 M${x+36},${y-11} v13`,'#5e5954',1.4);
+  L(`M${x-30},${y-11} v13 M${x+30},${y-11} v13`,'#0c090a',3.4);
+  L(`M${x-30},${y-11} v13 M${x+30},${y-11} v13`,'#5e5954',1.4);
   if(imgOk(img)){
    c.save();
    if(on){c.shadowColor='rgba(242,202,110,.72)';c.shadowBlur=12}
@@ -444,7 +450,7 @@ function drawTownBg(){const r=drawBgFit('town',{anchorV:.81,anchorY:12,pad:20});
    c.restore();
   }else{
    F(`M${x-pw/2},${y} h${pw} v${ph} h-${pw}Z`,on?'#6b4526':'#4e3320',2.8);
-   c.font='800 11.5px Hahmlet,serif';c.fillStyle=on?'#fff2cf':'#e4d2ac';c.fillText(names[i],x,y+ph/2);
+   c.font='800 10px Hahmlet,serif';c.fillStyle=on?'#fff2cf':'#e4d2ac';c.fillText(names[i],x,y+ph/2);
   }
   if(on)F(`M${x-5},${y+ph+2} l5,7 l5,-7Z`,'#e2d6bd',2);
  }
