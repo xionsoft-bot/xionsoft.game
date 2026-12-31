@@ -64,8 +64,8 @@ const qTable=(p,ks)=>'<ul class="ql">'+ks.map(k=>qRow(p,k)).join('')+'</ul>';
 // 다음에 막힐 관문과 남은 퀘스트
 const nextGate=p=>NODES.filter(n=>n.boss&&!p.beat.includes(n.boss)).sort((a,b)=>LEFT[b.i]-LEFT[a.i])[0];
 const nameOf=b=>b==='final'?'왕좌':BOSS[b].n+' 관문';
-function qBoard(){const p=S.p[0],g=nextGate(p),all=Object.keys(QUEST),left=missing(p,'final'),must=missing(p,g.boss),rest=left.filter(k=>!must.includes(k)),ok=all.filter(k=>!left.includes(k));
-  return ask('남은 퀘스트 '+left.length+'개',(must.length?`<h3>${nameOf(g.boss)} 전에 꼭</h3>${qTable(p,must)}`:`<p class="tip">${left.length?nameOf(g.boss)+'에 바로 도전할 수 있어요.':'모두 끝냈어요. 관문만 넘으면 왕좌에 갈 수 있어요!'}</p>`)+(rest.length?`<h3>그다음 <small>마을에 닿거나 지나가면 받아요</small></h3>${qTable(p,rest)}`:'')+(ok.length?`<h3>완료 ${ok.length}/${all.length}</h3><p class="tip">${ok.map(k=>TOWNS[k].n).join(', ')}</p>`:''),[{t:'닫기',go:1,x:1}])}
+function qBoard(){const p=S.p[0],g=nextGate(p),gb=g?g.boss:'final',all=Object.keys(QUEST),left=missing(p,'final'),must=missing(p,gb),rest=left.filter(k=>!must.includes(k)),ok=all.filter(k=>!left.includes(k));
+  return ask('남은 퀘스트 '+left.length+'개',(must.length?`<h3>${nameOf(gb)} 전에 꼭</h3>${qTable(p,must)}`:`<p class="tip">${left.length?nameOf(gb)+'에 바로 도전할 수 있어요.':'모두 끝냈어요. 관문만 넘으면 왕좌에 갈 수 있어요!'}</p>`)+(rest.length?`<h3>그다음 <small>마을에 닿거나 지나가면 받아요</small></h3>${qTable(p,rest)}`:'')+(ok.length?`<h3>완료 ${ok.length}/${all.length}</h3><p class="tip">${ok.map(k=>TOWNS[k].n).join(', ')}</p>`:''),[{t:'닫기',go:1,x:1}])}
 const rank=p=>1+S.p.filter(o=>LEFT[o.at]<LEFT[p.at]).length;
 const SERIF='"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif';
 // 그림판에 쓰는 글자를 미리 불러온다
@@ -84,7 +84,7 @@ function hud(){if(FAST)return;$('chips').innerHTML=S.p.map((p,i)=>`<button class
   {const a=Object.keys(p.qs);$('side').innerHTML=a.length?'<h3>진행 중인 퀘스트</h3>'+qTable(p,a):''}
   $('race').innerHTML='<i class="rail"></i>'+NODES.filter(n=>n.t==='town'||n.boss).map(n=>`<i class="${n.boss?'gt':'tw'}" style="left:${PROG(n.i)*100}%"></i>`).join('')+S.p.map((p,i)=>{const k=S.p.filter((o,j)=>j>i&&LEFT[o.at]===LEFT[p.at]).length;return`<img src="${FACE[p.k]}" alt="${K(p).n} ${rank(p)}위" class="${p.me?'me':''}" style="left:${PROG(p.at)*100}%;margin-top:${-k*4}px;margin-left:${k*9}px;z-index:${p.me?9:5-k};border-color:${TEAM[p.k]}">`}).join('');
   if(p.w!==geared.w||p.r!==geared.r)setTimeout(()=>geared={w:p.w,r:p.r},700);
-  {const g=nextGate(p),d=dist(p,p.at)[g.i],n=missing(p,g.boss).length,b=$('gate');b.hidden=!(n&&d<=9);b.innerHTML=d?`${nameOf(g.boss)}까지 ${d}칸 · <b>퀘스트 ${n}개 남음</b>`:`${nameOf(g.boss)} · <b>퀘스트 ${n}개 남음</b>`;const a=missing(p,'final').length;$('bq').innerHTML='퀘스트'+(a?`<b>${a}</b>`:'')}
+  {const g=nextGate(p),b=$('gate');if(g){const d=dist(p,p.at)[g.i],n=missing(p,g.boss).length;b.hidden=!(n&&d<=9);b.innerHTML=d?`${nameOf(g.boss)}까지 ${d}칸 · <b>퀘스트 ${n}개 남음</b>`:`${nameOf(g.boss)} · <b>퀘스트 ${n}개 남음</b>`}else{b.hidden=true;b.innerHTML=''}const a=missing(p,'final').length;$('bq').innerHTML='퀘스트'+(a?`<b>${a}</b>`:'')}
   $('where').textContent=S.round+'일째 · '+REG[NODES[S.p[cur()].at].r].n}
 function acts(h){$('act').innerHTML='';for(const b of h){const e=document.createElement(b.p?'p':'button');if(b.p)e.textContent=b.t;else{e.className=b.c||'';if(b.q){e.className+=' mq';e.setAttribute('aria-label',b.t+' · 퀘스트: '+b.q.names.join(', ')+(b.q.done?' 완료':''));e.innerHTML='<span class="mv-q'+(b.q.done?' done':'')+'"><i aria-hidden="true">★</i>'+(b.q.done?'퀘스트 완료':'퀘스트')+'</span><span class="mv-t">'+esc(b.t)+'</span>'}else e.textContent=b.t;e.disabled=!!b.off;e.onclick=b.f}$('act').append(e)}}
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||!$('modal').hidden)return;const p=S.p[b.dataset.i],s=st(p);ask(K(p).n+(p.me?'':' (컴퓨터)'),`<table class="info"><tr><td>특성<td><b>${K(p).role}</b><tr><td>레벨<td>${p.lv} · 다음까지 ${need(p.lv)-p.x}<tr><td>체력<td>${p.hp}/${s.hp}<tr><td>무기<td>${gear('w',p.w,p.k)}${WEAPON[p.w]} · 피해 +${s.a} ${tagW(p)}<tr><td>갑옷<td>${gear('a',p.r)}${ARMOR[p.r]} · 방어 ${s.d} ${tagA(p)}<tr><td>특수 능력<td>${perks(s).map(q=>{const b=K(p).b[q[2]]||0;return'<b>'+q[0]+' '+q[1]+'%</b>'+(b&&q[1]>b?' <small>기본 '+b+' + 장비 '+(q[1]-b)+'</small>':b?' <small>기본</small>':'')}).join('<br>')}<tr><td>금화, 물약<td>${p.g}, ${p.pot}개<tr><td>퀘스트<td>완료 ${p.done.length}/${Object.keys(QUEST).length}${p.me?'':Object.keys(p.qs).length?' · '+qText(p):''}<tr><td>넘은 관문<td>${p.beat.map(b=>BOSS[b].n).join(', ')||'없음'}<tr><td>쓰러진 횟수<td>${p.died}</table>`,[...(p.me?[{t:'남은 퀘스트 '+missing(p,'final').length,v:'q'}]:[]),{t:'닫기',go:1,x:1}],pic(BIG[p.k][0],NODES[p.at].r)).then(v=>v==='q'&&qBoard())};
@@ -122,7 +122,7 @@ $('bmap').onclick=()=>{overview=!overview;$('bmap').textContent=overview?'가까
 $('bq').onclick=$('gate').onclick=()=>{if($('modal').hidden&&S)qBoard()};
 $('me').onclick=e=>{if(e.target.closest('.qs')&&$('modal').hidden&&S)qBoard()};
 $('bspd').onclick=()=>{speed=speed===1?2.2:1;$('bspd').textContent=speed===1?'빠르게':'보통'};
-const snd=v=>{sound=v;if(bus)bus.gain.setTargetAtTime(v?1:0,AC.currentTime,.05);for(const i of['bsnd','bsnd2','isnd'])$(i).textContent=v?'소리':'음소거';try{localStorage.setItem('runemaster-re-sound',v?'1':'0')}catch(e){}};$('bsnd').onclick=$('bsnd2').onclick=()=>snd(!sound);
+const snd=v=>{sound=v;if(bus)bus.gain.setTargetAtTime(v?1:0,AC.currentTime,.05);for(const i of['bsnd','bsnd2','isnd']){const b=$(i);if(b)b.textContent=v?'소리':'음소거'}try{localStorage.setItem('runemaster-re-sound',v?'1':'0')}catch(e){}};$('bsnd').onclick=$('bsnd2').onclick=()=>snd(!sound);
 try{if(localStorage.getItem('runemaster-re-sound')==='0')snd(false)}catch(e){}
 // 브라우저는 첫 터치 전에는 소리를 막으므로, 첫 터치 때 첫 화면 음악을 켠다
 for(const e of['pointerup','keydown'])document.addEventListener(e,()=>{if(!AC)music()});
@@ -130,7 +130,7 @@ const help=()=>ask('놀이 방법','<p>주사위 2개를 굴려 합만큼 앞이
 // 전체화면. 막힌 창이나 지원하지 않는 기기(아이폰 등)에서는 안내만 띄운다
 const NOFS="이 브라우저/창에서는 전체화면을 지원하지 않아요. 브라우저 메뉴나 '홈 화면에 추가'로 크게 볼 수 있어요.";
 let tipT=0;const tip=t=>{const e=$('tip');e.textContent=t;e.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>e.hidden=true,5200)};
-const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,fsSync=()=>{const on=!!fsOn();$('bfs').textContent=on?'나가기':'전체';for(const i of['bfs2','ifs'])$(i).textContent=on?'나가기':'전체화면';for(const i of['bfs','bfs2','ifs'])$(i).setAttribute('aria-pressed',on);if(on)$('tip').hidden=true};
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,fsSync=()=>{const on=!!fsOn();$('bfs').textContent=on?'나가기':'전체';for(const i of['bfs2','ifs']){const b=$(i);if(b)b.textContent=on?'나가기':'전체화면'}for(const i of['bfs','bfs2','ifs']){const b=$(i);if(b)b.setAttribute('aria-pressed',on)}if(on)$('tip').hidden=true};
 const fsToggle=async()=>{const D=document,E=D.documentElement;try{if(fsOn())return void await(D.exitFullscreen||D.webkitExitFullscreen).call(D);const go=E.requestFullscreen||E.webkitRequestFullscreen;if(!go||!(D.fullscreenEnabled||D.webkitFullscreenEnabled))return tip(NOFS);await go.call(E);setTimeout(()=>fsOn()||tip(NOFS),900)}catch(e){tip(NOFS)}};
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsSync);$('bfs').onclick=$('bfs2').onclick=$('ifs').onclick=fsToggle;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&!$('bx').hidden)$('bx').click()});
@@ -307,7 +307,7 @@ function goal(p){alt=[];const s=st(p),bold={용감:.55,신중:.8,욕심:.68}[K(p
 function decide(p,opt){const g=goal(p),D=dist(p,g??KEY.A);let b,bs=-1e9;for(const[i]of opt){const n=NODES[i];let s=alt.includes(i)?0:-D[n.to??i]*4;if(n.t==='elite'){const o=odds(p,newElite(n));s+=o.w>.85&&o.l<.5?7:-25}if(i===g||alt.includes(i))s+=20;if(n.t==='battle')s+=p.hp>st(p).hp*.5?4:-8;if((n.t==='chest'||n.t==='treasure')&&!(S.open[i]>S.round))s+=5;if(n.t==='spring'&&p.hp<st(p).hp*.7)s+=8;if(shut(p,i)&&i!==g)s-=60;s+=Math.random();if(s>bs){bs=s;b=i}}return b}
 // ── 차례
 // 관문이 14칸 안이면 한 번, 7칸 안으로 다가설 때마다 다시 알려 준다
-async function heads(p){const g=nextGate(p),d=dist(p,p.at)[g.i],ms=missing(p,g.boss),H=S.hint=S.hint||{};if(d>7)H.near=0;if(!ms.length||d>14||d===0)return;const near=d<=7;if(near?H.near:H[g.boss])return;H[g.boss]=1;if(near)H.near=1;
+async function heads(p){const g=nextGate(p);if(!g)return;const d=dist(p,p.at)[g.i],ms=missing(p,g.boss),H=S.hint=S.hint||{};if(d>7)H.near=0;if(!ms.length||d>14||d===0)return;const near=d<=7;if(near?H.near:H[g.boss])return;H[g.boss]=1;if(near)H.near=1;
   await ask(near?nameOf(g.boss)+' 바로 앞이에요':'관문이 가까워요',`<p>${d}칸 앞이 <b>${nameOf(g.boss)}</b>인데, 아직 끝내지 않은 퀘스트가 <b class="red">${ms.length}개</b> 있어요. ${near?'이대로 가면 들어갈 수 없어요.':''}</p>${qTable(p,ms)}<p class="tip">지도에서 <b class="mk">!</b> 표시가 뜬 마을의 퀘스트예요. 조건만 채우면 마을에 돌아가지 않아도 바로 완료돼요.</p>`,[{t:'알겠어요',go:1}])}
 // 한 차례: 더블이면 도착한 칸의 일을 치른 뒤 한 번 더(최대 두 번). 쓰러지거나 결투로 밀려나면 남은 굴림은 사라진다
 async function turn(i){const p=S.p[i];let owe=1,n=0,again=0;while(owe-->0&&!S.over){const died=p.died;p.drag=0;const dbl=await step(i,again,n<MORE);if(p.died>died||p.drag){if(p.me&&!FAST&&dbl&&n<MORE)say('쓰러져서 추가 굴림은 사라졌어요');break}again=0;if(dbl&&n<MORE){n++;owe++;again=1}if(p.extra)owe++}delete p.drag;p.extra=0}
@@ -320,10 +320,57 @@ async function step(i,again,more){const p=S.p[i];p.extra=0;hud();if(!FAST){drag=
   if(p.me&&!FAST){options=opt;const a=NODES[p.at],xs=[a,...[...opt.keys()].map(k=>NODES[k])],x0=Math.min(...xs.map(q=>q.x))*TS-30,x1=Math.max(...xs.map(q=>q.x))*TS+30,y0=Math.min(...xs.map(q=>q.y))*TS-46,y1=Math.max(...xs.map(q=>q.y))*TS+30;const view=()=>{if(drag)return;const L=isWide()?0:34,z=Math.max(isWide()?1:vw/TW/TS,Math.min(BZ(),vw/(x1-x0+L*2),(vh-40)/(y1-y0)));want={x:(x0+x1)/2+L,y:(y0+y1)/2-20/z,z}};setTimeout(view,60);
     to=await new Promise(r=>{choose=k=>{choose=null;r(k)};acts([{p:dc[0]+' + '+dc[1]+' = '+n+'칸! 어디로 갈지 골라요.'},...[...opt.keys()].map(k=>{const q=NODES[k];return{c:'d',q:mvQuest(p,k),t:(LEFT[k]<=LEFT[p.at]?'↑ ':'↓ ')+(opt.get(k).some(i=>NODES[i].br)?'샛길 ':LEFT[k]<=LEFT[p.at]?'앞으로 ':'뒤로 ')+opt.get(k).length+'칸 · '+(q.t==='town'?TOWNS[q.k].n:q.boss?(p.beat.includes(q.boss)?'지나온 관문':BOSS[q.boss].n+(missing(p,q.boss).length?' · 퀘스트 '+missing(p,q.boss).length+'개 남음':' 승산 '+Math.round(odds(p,newBoss(q.boss)).w*100)+'%')):(q.t==='chest'||q.t==='treasure')&&S.open[k]>S.round?'빈 상자':TN[q.t]),f:()=>choose&&choose(k)}})])});options=null;drag=0;acts([{p:'이동 중…'}])}
   else to=decide(p,opt);
-  await walk(i,opt.get(to));await land(i);await quests(i);hud();if(!FAST&&!p.me)await wait(380*AI_SPD);return dc[0]===dc[1]}
+  await walk(i,opt.get(to));await land(i);if(S.over)return dc[0]===dc[1];await quests(i);hud();if(!FAST&&!p.me)await wait(380*AI_SPD);return dc[0]===dc[1]}
 let gen=0;
-async function play(){const g=++gen;while(!S.over){await turn(cur());if(g!==gen)return;S.turn=(S.turn+1)%4;if(!S.turn)S.round++;if(S.round>400)break;save()}if(!FAST)await ending()}
-async function ending(){try{localStorage.removeItem(SAVE)}catch(e){}const w=S.p[S.over-1];song('win');const pending=ask(w.me?'룬의 기사 탄생!':'한발 늦었다…',`<p>${w.me?'재상이 쓰러지고 오르딘 왕이 풀려났습니다. 왕은 '+K(w).n+'에게 룬의 기사 칭호를 내렸어요.':ga(K(w).n)+' 먼저 왕을 구해 룬의 기사가 되었습니다.'}</p><table><tr><th>기사<th>레벨<th>처치<th>관문${[...S.p].sort((a,b)=>(b===w)-(a===w)||b.beat.length-a.beat.length||b.lv-a.lv).map(p=>`<tr><td>${K(p).n}${p.me?' (나)':''}<td>${p.lv}<td>${p.kills}<td>${p.beat.length}`).join('')}</table><p>${S.round}일 만에 끝났어요.</p><div id="end-rate"></div>`,[{t:'처음으로',go:1,x:0}],pic(BIG[w.k][0],w.me?'meadow':'dark'));mountEndRate();await pending;S=null;$('app').hidden=true;title()}
+async function play(){const g=++gen;try{while(!S.over){await turn(cur());if(g!==gen)return;S.turn=(S.turn+1)%4;if(!S.turn)S.round++;if(S.round>400)break;save()}}catch(e){console.error(e);if(!(S&&S.over))throw e}if(g===gen&&!FAST)await ending()}
+// ── 엔딩: 대관식 · 최종 결산 ────────────────────────────────────────────
+// 기사별 대관식 한 줄 (로웰·세이라·보르그·미르)
+const END_EPI={
+ 0:'균형 잡힌 검과 굳센 마음으로 재상을 쓰러뜨리고, 오르딘의 왕관을 되찾았다.',
+ 1:'숨을 죽이고 기다린 단 한 번의 치명타가 재상의 어둠을 갈랐다.',
+ 2:'산처럼 버티고 우레처럼 되받아친 반격이 왕좌를 지켜 냈다.',
+ 3:'바람처럼 스치고 연달아 꽂히는 창끝이 재상의 야망을 꿰뚫었다.'};
+// 우승 기사의 초상: 검은 성 대연회장에 금빛 빛줄기와 함께 선 모습 (16비트 픽셀 그대로)
+function endPortrait(w){const c=$('endpic'),W=360,H=184,x=c.getContext('2d');c.width=W*Q;c.height=H*Q;x.setTransform(Q,0,0,Q,0,0);x.imageSmoothingEnabled=false;
+  scene(x,'dark',-54);
+  let g=x.createRadialGradient(180,118,8,180,118,196);g.addColorStop(0,'rgba(255,224,146,.5)');g.addColorStop(.42,'rgba(255,172,62,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.globalCompositeOperation='lighter';
+  for(let i=0;i<15;i++){const a=-Math.PI/2+(i-7)*.155;x.beginPath();x.moveTo(180,106);x.lineTo(180+Math.cos(a-.02)*470,106+Math.sin(a-.02)*470);x.lineTo(180+Math.cos(a+.02)*470,106+Math.sin(a+.02)*470);x.closePath();x.fillStyle=i%2?'rgba(255,206,110,.07)':'rgba(255,228,154,.13)';x.fill()}
+  x.restore();
+  g=x.createLinearGradient(0,H-78,0,H);g.addColorStop(0,'rgba(8,4,5,0)');g.addColorStop(1,'rgba(8,4,5,.88)');x.fillStyle=g;x.fillRect(0,H-78,W,78);
+  const s=BIG[w.k][0],z=1.16;x.fillStyle='#000b';x.beginPath();x.ellipse(180,H-11,58,9,0,0,7);x.fill();
+  x.globalAlpha=.55;put(x,rim(s,'#ffd27a'),180,H-10,z);x.globalAlpha=1;put(x,s,180,H-10,z);
+  c.setAttribute('aria-label',K(w).n+'의 초상');}
+// 엔딩 화면을 채우고, 플레이어가 「새 모험 시작」이나 「XIONSOFT 로비」를 고를 때까지 기다린다
+function showEnding(w){
+  const order=[...S.p].sort((a,b)=>(b===w)-(a===w)||b.beat.length-a.beat.length||b.lv-a.lv||b.kills-a.kills);
+  $('endtitle').textContent='👑 왕관의 주인 · '+K(w).n;
+  $('endtag').textContent=w.me?'룬의 기사 · 나의 승리':'컴퓨터 기사의 승리';
+  $('endtag').classList.toggle('foe',!w.me);
+  $('endepi').textContent=END_EPI[w.k]||'';
+  const nt=$('endnote');
+  if(w.me){nt.hidden=true;nt.textContent=''}
+  else{nt.hidden=false;nt.textContent='한 발 늦었다… '+ga(K(w).n)+' 먼저 왕을 구해 룬의 기사가 되었다. 다음 모험에서는 먼저 왕좌에 닿아 보자!'}
+  endPortrait(w);
+  $('endtb').innerHTML=order.map((p,i)=>{const s=st(p);return`<tr class="${p===w?'win':''}"><td><span class="rk r${i+1}">${i+1}</span></td><td><span class="nm"><img src="${FACE[p.k]}" alt=""><b>${K(p).n}</b>${p.me?'<i class="mechip">나</i>':''}</span></td><td class="num">${p.lv}</td><td><span class="gt">${gear('w',p.w,p.k)}<b>${p.w}</b><span class="gn">${WEAPON[p.w]}</span></span></td><td><span class="gt">${gear('a',p.r)}<b>${p.r}</b><span class="gn">${ARMOR[p.r]}</span></span></td><td class="num">${p.hp}/${s.hp}</td><td class="num">${(+p.g).toLocaleString('ko-KR')}</td></tr>`}).join('');
+  // 달린 턴 수: 마을 차례가 네 번 돌 때마다 하루(S.round)가 늘어난다
+  const turns=Math.max(0,(S.round-1)*4+S.turn),kills=S.p.reduce((a,p)=>a+p.kills,0),beats=S.p.reduce((a,p)=>a+p.beat.length,0),fell=S.p.reduce((a,p)=>a+p.died,0);
+  $('endstats').innerHTML=`<li><i aria-hidden="true">📅</i>여정 <b>${S.round}일</b> · 총 <b>${turns}턴</b></li><li><i aria-hidden="true">⚔️</i>전투 승리 <b>${kills}회</b></li><li><i aria-hidden="true">👑</i>쓰러뜨린 관문 <b>${beats}곳</b></li><li><i aria-hidden="true">💀</i>쓰러진 횟수 <b>${fell}회</b></li>`;
+  const el=$('ending');el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.scrollTop=0;
+  return new Promise(res=>{$('endagain').onclick=()=>res('again');$('endhome').onclick=()=>res('home')});}
+function hideEnding(){const el=$('ending');el.hidden=true;el.classList.remove('on');$('endagain').onclick=null;$('endhome').onclick=null}
+// 「⭐ 별점 남기기」: 기존 별점 위젯(#end-rate · source:'ending')을 모달로 띄운다
+function openEndRating(){const p=ask('⭐ 별점 남기기','<div id="end-rate"></div>',[{t:'닫기',go:1,x:1}]);mountEndRate();return p}
+$('endratebtn').onclick=openEndRating;
+async function ending(){
+  try{localStorage.removeItem(SAVE)}catch(e){}
+  const w=S&&S.p?S.p[S.over-1]:null;
+  if(!w){S=null;$('app').hidden=true;title();return}
+  song('win');$('app').hidden=true;
+  const choice=await showEnding(w);hideEnding();
+  if(choice==='again'){S=null;enter(fresh(sel,diff));await help();await lineup();play();return}
+  location.href='../';
+}
 // ── 엔딩 화면 별점 평가 (로비와 같은 Apps Script 웹앱 · source:'ending')
 const RATING_API='https://script.google.com/macros/s/AKfycbxVvrCckPQASTJ-NVpy0K4yxTOk7m33nAknMD9Fo3pMPjgaJnk9ystYXt2OwBa27pVM/exec';
 function mountEndRate(){const host=$('end-rate');if(!host)return;const LS='xionsoft_rating_four-knights-ending';let chosen=0,sending=false,baseCount=-1;

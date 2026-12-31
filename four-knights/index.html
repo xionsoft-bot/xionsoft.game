@@ -343,6 +343,153 @@ h1 span{display:block;color:var(--gold);background:linear-gradient(180deg,#fffbe
 <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"><div id="bxw"><button id="bx" type="button" aria-label="닫기">✕</button></div><h2 id="mt"></h2><div id="mx"></div><div id="mb"></div></div></div>
 
 <style>
+/* ── 엔딩: 대관식 · 최종 결산 ── */
+#ending{position:fixed;inset:0;z-index:15;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;
+  padding:calc(8px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 90% at 50% 0%,#5a2420 0%,#2a100f 42%,#0d0607 100%);color:#f6e6c0}
+#ending::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 42% at 50% 26%,#ffb84a1f,transparent 70%),repeating-linear-gradient(93deg,#ffffff05 0 1px,transparent 1px 6px)}
+#endcard{position:relative;width:min(100%,1040px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;opacity:0;
+  padding:12px 10px 10px;border-radius:16px;border:2px solid #caa04a;
+  background:linear-gradient(168deg,#2d1714f2,#180c0df4 58%,#1e0e0df6);
+  box-shadow:0 0 0 1px #3a2410,0 0 0 4px #6d4c22,0 0 0 5px #1c0e09,0 0 0 8px #2a1a0e,0 24px 60px #000d,inset 0 0 70px #0009,inset 0 0 0 1px #ffe9a030}
+#ending.on #endcard{opacity:1;animation:endCard .45s ease-out both}
+@keyframes endCard{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#endhero{position:relative;text-align:center;padding:2px 2px 4px;overflow:hidden;border-radius:12px}
+.end-rays{position:absolute;left:50%;top:-34%;width:160%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none;opacity:.55;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,#ffd77a26 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(closest-side,#000 18%,transparent 70%);mask:radial-gradient(closest-side,#000 18%,transparent 70%);
+  animation:endRays 28s linear infinite}
+@keyframes endRays{to{transform:translateX(-50%) rotate(360deg)}}
+.end-sparks{position:absolute;inset:0;pointer-events:none}
+.end-sparks i{position:absolute;width:8px;height:8px;background:#ffe9a0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:endTw 2.8s ease-in-out infinite}
+.end-sparks i:nth-child(1){left:11%;top:16%;animation-delay:.2s}
+.end-sparks i:nth-child(2){left:86%;top:10%;animation-delay:.9s}
+.end-sparks i:nth-child(3){left:20%;top:62%;animation-delay:1.5s}
+.end-sparks i:nth-child(4){left:81%;top:56%;animation-delay:.5s}
+.end-sparks i:nth-child(5){left:7%;top:42%;animation-delay:1.9s}
+.end-sparks i:nth-child(6){left:92%;top:38%;animation-delay:1.2s}
+@keyframes endTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1.15)}}
+.end-crown{position:relative;width:56px;margin:0 auto;filter:drop-shadow(0 3px 0 #2a1206) drop-shadow(0 0 14px #ffb84a75);animation:endCrown .9s cubic-bezier(.2,.9,.25,1.15) both}
+.end-crown svg{display:block;width:100%;height:auto}
+@keyframes endCrown{from{opacity:0;transform:translateY(-26px) scale(.7) rotate(-8deg)}to{opacity:1;transform:none}}
+.end-kicker{margin:4px 0 0;font:700 10.5px/1.4 var(--sans);letter-spacing:.28em;text-indent:.28em;color:#d9b665}
+#endtitle{margin:2px 0 0;font:900 clamp(21px,5.6vw,38px)/1.24 Cinzel,"Noto Serif KR",serif;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fffbe4 6%,#ffe08a 34%,#e0a63a 58%,#8d5514 68%,#f3cd6c 84%,#fff3c4);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3b1c06) drop-shadow(0 0 18px #ffb84a45)}
+#endtags{display:flex;justify-content:center;margin:5px 0 0}
+#endtag{display:inline-block;padding:2px 12px 3px;border-radius:99px;font:700 11.5px/1.5 var(--sans);letter-spacing:.06em;color:#3a1c05;
+  background:linear-gradient(#ffe9a8,#e2ae4a);box-shadow:inset 0 0 0 1px #fff3c0,0 2px 6px #0008}
+#endtag.foe{background:linear-gradient(#e6d6c0,#b7a284);color:#3a2414}
+.end-frame{position:relative;width:min(100%,390px);margin:8px auto 0;border-radius:10px;overflow:hidden;
+  box-shadow:0 0 0 2px #caa04a,0 0 0 4px #1d0f08,0 0 0 5px #6d4c22,0 0 0 6px #1c0e09,0 10px 24px #000b}
+#endpic{width:100%;height:auto;aspect-ratio:360/184}
+.end-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent 34%,#fff6d066 50%,transparent 66%);transform:translateX(-130%)}
+#ending.on .end-frame::after{animation:endShine 2.2s .55s ease-out both}
+@keyframes endShine{to{transform:translateX(130%)}}
+.end-epi{margin:6px auto 0;max-width:30em;font:700 clamp(13.5px,3.4vw,16.5px)/1.55 var(--serif);color:#ffe9bd;text-shadow:0 1px 3px #000}
+.end-note{margin:6px auto 0;max-width:32em;padding:5px 10px;border-radius:8px;font:600 12px/1.45 var(--sans);color:#f0dcc0;background:#00000045;box-shadow:inset 0 0 0 1px #caa04a55}
+#endchron{border-radius:12px;padding:10px 8px 9px;background:#0c06079a;box-shadow:inset 0 0 0 1px #caa04a4d}
+#endchron h3{display:flex;align-items:baseline;gap:8px;margin:0 0 7px;font:900 clamp(15px,3.8vw,19px)/1.2 var(--serif);color:#ffe1a0}
+#endchron h3 small{font:700 10px/1 var(--sans);letter-spacing:.22em;color:#b08a44}
+.end-twrap{overflow-x:auto;border-radius:8px;box-shadow:inset 0 0 0 1px #caa04a40;background:#00000038}
+#endtbl{width:100%;border-collapse:collapse;font-size:11.5px}
+#endtbl th{padding:6px 3px;text-align:left;white-space:nowrap;font:700 10px/1.3 var(--sans);letter-spacing:.03em;color:#d9b665;border-bottom:1px solid #caa04a55}
+#endtbl td{padding:5px 3px;border-bottom:1px solid #caa04a22;vertical-align:middle;white-space:nowrap;color:#f3e2bd}
+#endtbl tr:last-child td{border-bottom:0}
+#endtbl tr.win td{background:linear-gradient(90deg,#caa04a2e,#caa04a0a);color:#fff1c9}
+#endtbl tr.win td:nth-child(2) b{color:#ffe9a8}
+#endtbl .num{text-align:right;font-variant-numeric:tabular-nums}
+#endtbl th.num{text-align:right}
+.rk{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font:900 10.5px/1 var(--sans);font-style:normal;color:#e2bd66;background:#2b1a12;box-shadow:inset 0 0 0 1px #caa04a80}
+.rk.r1{color:#3a1c05;background:linear-gradient(#fff0b4,#e0a92e);box-shadow:0 0 0 1px #fff3c0,0 0 10px #ffcf5a99}
+.nm{display:inline-flex;align-items:center;gap:4px}
+.nm img{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px #caa04a}
+.nm b{font-weight:700}
+.mechip{font:700 9.5px/1 var(--sans);font-style:normal;padding:2px 4px 2.5px;border-radius:4px;background:#b3271c;color:#fff6df}
+.gt{display:inline-flex;align-items:center;gap:2px}
+.gt .gear{width:17px;height:17px;margin:0 0 0 -1px}
+.gt b{font-weight:700;color:#ffe1a0;font-size:11px}
+.gn{display:none}
+#endstats{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;list-style:none}
+#endstats li{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font:600 11.5px/1.4 var(--sans);color:#e9d5ab;background:#1e0f0c;box-shadow:inset 0 0 0 1px #caa04a55}
+#endstats li i{font-style:normal;font-size:12px}
+#endstats b{color:#ffdf94}
+#endacts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#endacts button{min-height:48px;font-size:15.5px;padding:6px 8px}
+#endratebtn{--f1:#f6de9f;--f2:#dcae52;--f3:#c08f3f;--rim:#ffe9a8;--line:#5b3a1c;--side:#6b4720;--hi:#fff8e0;color:#341b0e;text-shadow:0 1px 0 #fff9}
+#ending.on #endchron{animation:endUp .5s .16s ease-out both}
+#ending.on #endacts{animation:endUp .5s .26s ease-out both}
+@keyframes endUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* 별점 모달 안에서는 모달 제목이 안내 문구 역할을 하므로 위젯 자체 제목은 숨긴다 */
+#box #end-rate .er-title{display:none}
+@media (min-width:840px) and (min-aspect-ratio:1/1){
+ #ending{padding:18px}
+ #endcard{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px 26px;padding:14px 22px 16px;align-items:center}
+ #endhero{grid-column:1}
+ #endchron{grid-column:2}
+ #endacts{grid-column:1/-1;grid-template-columns:1.15fr 1fr 1fr}
+ .end-crown{width:70px}
+ .end-frame{width:min(100%,340px)}
+ #endtbl{font-size:13.5px}
+ #endtbl th{font-size:11.5px;padding:7px 5px}
+ #endtbl td{padding:7px 5px}
+ .gt .gear{width:22px;height:22px;margin:0 2px 0 0}
+ .gt b{font-size:13px}
+ .gn{display:inline;margin-left:3px;font:500 12.5px/1.2 var(--sans);color:#d8c096}
+ .rk{width:24px;height:24px;font-size:12.5px}
+ .nm img{width:24px;height:24px}
+ #endstats li{font-size:12.5px}
+ #endacts button{min-height:52px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){#ending *{animation:none!important}}
+</style>
+<div id="ending" hidden>
+ <div id="endcard">
+  <section id="endhero" aria-labelledby="endtitle">
+   <div class="end-rays" aria-hidden="true"></div>
+   <div class="end-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="end-crown" aria-hidden="true">
+    <svg viewBox="0 0 128 92" focusable="false">
+     <defs>
+      <linearGradient id="endCrownG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".36" stop-color="#f8d469"/><stop offset=".6" stop-color="#c98a2a"/><stop offset=".78" stop-color="#f3cc66"/><stop offset="1" stop-color="#93601a"/></linearGradient>
+      <radialGradient id="endCrownL" cx=".5" cy=".46" r=".52"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+     </defs>
+     <ellipse cx="64" cy="48" rx="62" ry="42" fill="url(#endCrownL)"/>
+     <path d="M17 68 L9 24 L37 47 L64 9 L91 47 L119 24 L111 68 Z" fill="url(#endCrownG)" stroke="#40230a" stroke-width="3.2" stroke-linejoin="round"/>
+     <path d="M17 68 H111 V81 H17 Z" fill="url(#endCrownG)" stroke="#40230a" stroke-width="3.2" stroke-linejoin="round"/>
+     <circle cx="64" cy="10" r="6.2" fill="#ff4a3a" stroke="#40230a" stroke-width="2.6"/>
+     <circle cx="9" cy="24" r="5" fill="#8fd8ff" stroke="#40230a" stroke-width="2.4"/>
+     <circle cx="119" cy="24" r="5" fill="#8fd8ff" stroke="#40230a" stroke-width="2.4"/>
+     <circle cx="44" cy="74.5" r="4" fill="#8fd8ff" stroke="#40230a" stroke-width="2"/>
+     <circle cx="84" cy="74.5" r="4" fill="#ff4a3a" stroke="#40230a" stroke-width="2"/>
+     <path d="M26 38 L36 45" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+    </svg>
+   </div>
+   <p class="end-kicker">대관식 · CORONATION</p>
+   <h2 id="endtitle"></h2>
+   <div id="endtags"><span id="endtag"></span></div>
+   <div class="end-frame"><canvas id="endpic" width="1080" height="552" role="img" aria-label="우승 기사의 초상"></canvas></div>
+   <p id="endepi" class="end-epi"></p>
+   <p id="endnote" class="end-note" hidden></p>
+  </section>
+  <section id="endchron" aria-labelledby="endchronh">
+   <h3 id="endchronh">최종 결산 <small>FINAL CHRONICLE</small></h3>
+   <div class="end-twrap">
+    <table id="endtbl">
+     <thead><tr><th>순위</th><th>기사</th><th class="num">Lv</th><th>무기</th><th>갑옷</th><th class="num">체력</th><th class="num">금화</th></tr></thead>
+     <tbody id="endtb"></tbody>
+    </table>
+   </div>
+   <ul id="endstats"></ul>
+  </section>
+  <div id="endacts">
+   <button id="endratebtn" type="button">⭐ 별점 남기기</button>
+   <button id="endagain" class="go" type="button">↺ 새 모험 시작</button>
+   <button id="endhome" type="button">← XIONSOFT 로비</button>
+  </div>
+ </div>
+</div>
+<style>
 /* 2단 배치: PC와 태블릿 가로. 휴대폰 세로에는 하나도 적용되지 않는다 */
 @media (min-width:700px) and (min-aspect-ratio:1/1){
 #app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(320px,37%,680px)}
