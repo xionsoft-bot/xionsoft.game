@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.0.1',
+      version: '1.0.2',
       date: '2026-12-31',
       entries: [
+        {
+          version: '1.0.2',
+          date: '2026-12-31',
+          title: '첫 던전 난이도 하향',
+          items: [
+            '잊힌 납골당 적 5종 체력·공격력·강타 −30% 하향 (도발 스트레스 유지)',
+          ],
+        },
         {
           version: '1.0.1',
           date: '2026-12-31',

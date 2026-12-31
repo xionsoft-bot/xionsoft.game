@@ -3,7 +3,7 @@ const RULE={hp:80,stressMax:40,perTurn:.5,clearHeal:20,despairCut:.5,
  cut:[7,10],bleed:4,bleedTurns:3,exec:[8,12],execMul:2,counter:[6,8],counterCount:1,winHeal:6,relief:8,reliefCd:3,crit:.12};
 // 던전을 정복할 때마다 적이 강해지는 정도 (한 번당, 최대 횟수)
 const GROW=.12,GROWMAX=6;const LV=()=>1+GROW*Math.min(SV.cl[dunId]||0,GROWMAX);
-const FOE={skel:{n:'뼈 병사',g:9,hp:30,atk:[8,12],s:1},cult:{n:'속삭이는 자',g:10,hp:26,atk:[6,8],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:46,atk:[11,16],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:108,atk:[14,20],hv:[30,36],s:1.12},king:{n:'납골당의 왕',g:130,hp:185,atk:[14,19],hv:[32,40],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
+const FOE={skel:{n:'뼈 병사',g:9,hp:21,atk:[6,8],s:1},cult:{n:'속삭이는 자',g:10,hp:18,atk:[4,6],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:32,atk:[8,11],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:76,atk:[10,14],hv:[21,25],s:1.12},king:{n:'납골당의 왕',g:130,hp:130,atk:[10,13],hv:[22,28],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
  // 붉은 광산. bl=맞으면 출혈할 확률, drain=흡혈, bomb=자폭 피해
  miner:{n:'붉은 광부',g:13,hp:40,atk:[11,15],bl:.4,s:1},slime:{n:'핏물 덩어리',g:14,hp:46,atk:[10,14],drain:1,s:1,hx:20},sapper:{n:'화약꾼',g:15,hp:30,atk:[7,10],bomb:[26,32],s:1},warden:{n:'교단 감독관',g:90,hp:149,atk:[20,25],hv:[35,42],st:[14,20],s:1.12,lg:78,fg:104,w:70,hx:24},bearer:{n:'붉은 기수',g:200,hp:270,atk:[20,26],hv:[42,50],st:[12,18],bl:.5,s:1.16,sum:'slime',sumT:'떨어진 피가 꿈틀거리며 일어선다.',lg:84,fg:104,w:92,hx:26},
  // 가라앉은 항구. ar=갑각 피해 감소(처형으로 파괴), ai=행동 패턴
