@@ -268,7 +268,24 @@ function worldMapPulse(W,H){
 }
 // ---------- 스토리 배경(에셋) ----------
 function storyBg(k){const img=IMG['story_'+k];if(!imgOk(img))return false;
- const v=visRect();const iw=img.naturalWidth,ih=img.naturalHeight;const sc=Math.max(v.w/iw,v.h/ih);const w=iw*sc,h=ih*sc;const x0=185-w/2,y0=v.top;
+ const v=visRect();const iw=img.naturalWidth,ih=img.naturalHeight,ia=iw/ih,va=v.w/v.h;
+ // 와이드 일러스트(엔딩·오프닝 판화): 커버 크롭으로 인물이 잘리지 않도록, 화면 비율과 어긋나면 전체 그림을 플레이트처럼 보여 주고 남는 영역은 같은 그림을 어둡게 깐 배경으로 채운다.
+ if(ia>1.25&&(va<ia*.88||va>ia/.88)){
+  const cs=Math.max(v.w/iw,v.h/ih),bw=iw*cs,bh=ih*cs;
+  c.drawImage(img,185-bw/2,v.top+(v.h-bh)*.5,bw,bh);
+  c.fillStyle='rgba(8,4,6,.9)';c.fillRect(v.l,v.top,v.w,v.h);
+  const sc=Math.min(v.w/iw,v.h/ih),w=iw*sc,h=ih*sc,x0=185-w/2,y0=v.top+(v.h-h)*.5,fd=Math.min(h*.24,48);
+  c.drawImage(img,x0,y0,w,h);
+  // 그림 위아래 가장자리는 어둠으로 부드럽게 스며들고, 남는 여백도 같은 어둠으로 이어지게
+  const grad=(ya,yb,ca,cb)=>{const g=c.createLinearGradient(0,ya,0,yb);g.addColorStop(0,ca);g.addColorStop(1,cb);return g};
+  c.fillStyle=grad(y0,y0+fd,'rgba(8,4,6,.92)','rgba(8,4,6,0)');c.fillRect(x0,y0,w,fd);
+  c.fillStyle=grad(y0+h-fd,y0+h,'rgba(8,4,6,0)','rgba(8,4,6,.92)');c.fillRect(x0,y0+h-fd,w,fd);
+  if(y0>v.top+1){c.fillStyle=grad(y0,v.top,'rgba(8,4,6,.95)','rgba(8,4,6,.82)');c.fillRect(v.l,v.top,v.w,y0-v.top)}
+  if(y0+h<v.bot-1){c.fillStyle=grad(y0+h,v.bot,'rgba(8,4,6,.95)','rgba(8,4,6,.82)');c.fillRect(v.l,y0+h,v.w,v.bot-y0-h)}
+  c.fillStyle=grad(x0,x0+fd,'rgba(8,4,6,.8)','rgba(8,4,6,0)');if(x0>v.l+1)c.fillRect(x0,y0,fd,h);
+  c.fillStyle=grad(x0+w-fd,x0+w,'rgba(8,4,6,0)','rgba(8,4,6,.8)');if(x0+w<v.r-1)c.fillRect(x0+w-fd,y0,fd,h);
+  return true}
+ const sc=Math.max(v.w/iw,v.h/ih);const w=iw*sc,h=ih*sc;const x0=185-w/2,y0=v.top;
  c.drawImage(img,x0,y0,w,h);
  let g=c.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(8,4,6,.45)');g.addColorStop(.2,'rgba(8,4,6,.06)');g.addColorStop(.68,'rgba(6,3,5,0)');g.addColorStop(1,'rgba(6,3,5,.6)');c.fillStyle=g;c.fillRect(x0,y0,w,h);
  return true}
@@ -325,7 +342,7 @@ const AMB_CASTLE={castle:{c:'#4a3a56',a:.17},boss:{c:'#5a2632',a:.20}};
 const IMG={},TINT=new Map();
 for(const k in SPR_SRC){const i=new Image();i.src=ASSET_DIR+SPR_SRC[k];IMG[k]=i}
 for(const k in BG_SRC){const i=new Image();i.src=ASSET_DIR+BG_SRC[k];IMG['bg_'+k]=i}
-const STORY_SRC={front:'bg_story_front.jpg',cup:'bg_story_cup.jpg',miracle:'bg_story_miracle.jpg',trial:'bg_story_trial.jpg',road:'bg_story_road.jpg',mine:'bg_story_mine.jpg',sea:'bg_story_sea.jpg'};
+const STORY_SRC={front:'bg_story_front.jpg',cup:'bg_story_cup.jpg',miracle:'bg_story_miracle.jpg',trial:'bg_story_trial.jpg',road:'bg_story_road.jpg',mine:'bg_story_mine.jpg',sea:'bg_story_sea.jpg',truth:'bg_end_crypt.jpg',fallen:'bg_end_mine.jpg',captain:'bg_end_port.jpg',woodEnd:'bg_end_wood.jpg',castleEnd:'bg_end_castle.jpg'};
 const PROP_SRC={chest:'prop_chest.png',chest_open:'prop_chest_open.png',camp:'prop_camp.png',altar:'prop_altar.png',cart:'prop_cart.png',cage:'prop_cage.png',vein:'prop_vein.png'};
 const ICON_SRC={crypt:'icon_crypt.png',mine:'icon_mine.png',port:'icon_port.png',wood:'icon_wood.png',castle:'icon_castle.png',village:'icon_village.png'};
 const SIGN_SRC={weapon:'sign_weapon.png',armor:'sign_armor.png',skill:'sign_skill.png'};
