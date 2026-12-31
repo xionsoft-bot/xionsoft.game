@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.0.5',
+      version: '1.0.6',
       date: '2026-12-31',
       entries: [
+        {
+          version: '1.0.6',
+          date: '2026-12-31',
+          title: '던전 되돌아가기 · 재이동 버그 수정',
+          items: [
+            '안개(Fog of War) 적용 후 이미 방문한 방이 클릭되지 않아 갈림길·앞뒤로 이동할 수 없던 버그 수정 (인접한 방문 방·미탐험 방 모두 자유 이동 가능)',
+          ],
+        },
         {
           version: '1.0.5',
           date: '2026-12-31',
