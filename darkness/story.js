@@ -7,7 +7,7 @@ pro:[['front','성전 일곱째 해, 최전선.','지원군은 오지 않았고,
 ['road','구원은 없다. 그도 알고 있다.','그런데도 방패를 든 팔은 아직 누군가를 지키려 떨린다. 그래서 그는, 다시 어둠속으로 걸어간다.']],
 boss:[['king','“대장… 이제야 왔군.”','왕관을 쓴 해골이 천천히 고개를 든다. 성전의 그날, 가장 먼저 그의 방패 뒤에 섰던 첫 번째 동료였다.'],
 ['king','“그날 우리를 살린 피가, 아직 뼈 안에서 뛴다.”','“제발… 나를 재워 다오. 더는 버틸 수 없다.”']],
-end:[['truth','왕관이 굴러떨어졌다.','성전의 그날, 일곱 명을 살렸던 동료 중 첫 번째가 마침내 눈을 감았다. 품에는 긁어낸 교단의 명단이 남아 있었다.'],
+end:[['truth','왕관이 굴러떨어졌다.','성전의 그날 함께 아침을 본 일곱 중, 첫 번째가 마침내 눈을 감았다. 품에는 긁어낸 교단의 명단이 남아 있었다.'],
 ['truth','기적에는 값이 있었다.','그가 살린 일곱 명의 몸 안에서 피가 자란다. 교단은 그들을 하나씩 거두어 가두고 있었다.'],
 ['road','명단에 남은 동료는 여섯 명(6명).','납골당은 고요해졌다. 하지만 다음 줄의 붉은 광산 쪽 하늘이, 이미 핏빛으로 물들고 있다.']]};
 const LINE=['문 안쪽에서 누군가 오래 기도한 흔적이 있다.','교단의 병사들이었다. 이제는 뼈만 명령을 기억한다.','상자의 봉인에 교단의 인장이 찍혀 있다.','“이단자.” 벽이 그렇게 속삭인다.','굶주림은 기도보다 오래 남는다.','누군가 지키던 불이다. 아직 따뜻하다.','그날 마신 피와 같은 냄새가 난다.','아무도 묻어 주지 않은 자들이 줄지어 걷는다.','묘지기는 들여보내는 법만 안다.','왕좌 위에서 무언가가 이쪽을 본다.','마지막 불씨. 방패를 든 팔이 떨린다.'];
@@ -21,9 +21,11 @@ function setCast(k){cast={front:()=>[],cup:()=>[],
  truth:()=>[],
  mine:()=>[...[236,266,298].map((x,i)=>act_('miner',x,1,.46+i*.02,'gidle',{y:2-i*2,al:.95})),act_('hero',92,1,.86,'idle',{y:26})],bear:()=>[act_('bearer',268,-1,1.18,'spI',{y:0}),act_('hero',86,1,1,'guard',{y:14})],fallen:()=>[],sea:()=>[act_('hero',88,1,.86,'idle',{y:26,wind:26})],admiral:()=>[act_('admiral',268,-1,1.05,'eidle',{y:0}),act_('hero',86,1,1,'guard',{y:14})],captain:()=>[],
 woodIn:()=>[act_('hero',88,1,.86,'idle',{y:26,wind:26})],treant:()=>[act_('treant',268,-1,1.06,'eidle',{y:0}),act_('hero',86,1,1,'guard',{y:14})],woodEnd:()=>[],
-castleIn:()=>[act_('hero',90,1,.86,'idle',{y:26,wind:20})],archbishop:()=>[act_('archbishop',268,-1,1.0,'cast',{y:0}),act_('hero',86,1,1,'guard',{y:14})],castleEnd:()=>[]}[k]()}
+castleIn:()=>[act_('hero',90,1,.86,'idle',{y:26,wind:20})],archbishop:()=>[act_('archbishop',268,-1,1.0,'cast',{y:0}),act_('hero',86,1,1,'guard',{y:14})],castleEnd:()=>[],
+d5In:()=>[act_('hero',88,1,.86,'idle',{y:26,wind:22})],bellkeeper:()=>[act_('boss5',268,-1,1.0,'eidle',{y:0}),act_('hero',86,1,1,'guard',{y:14})],d5End:()=>[],
+d6In:()=>[act_('hero',90,1,.86,'idle',{y:26,wind:20})],fallenKnight:()=>[act_('boss6',268,-1,1.0,'eidle',{y:0}),act_('hero',86,1,1,'guard',{y:14})],d6End:()=>[],whiteford:()=>[]}[k]()}
 function tell(name,then){tale=TALE[name];ti=0;afterTale=then;mode='story';busy=true;if(typeof bars==='function')bars();foes=[];texts=[];fx=[];splats=[];parts=[];foc=0;cam={x:185,y:0,z:1};mood='map';$('title').hidden=$('pins').hidden=$('top').hidden=true;$('panel').hidden=false;$('panel').classList.add('st');['pots','skills','dmap','choice','info'].forEach(i=>$(i).hidden=true);page()}
-function page(){const[k,h,t]=tale[ti];taleT=GT;setCast(k);if(AC){k==='cup'?sfx.heart():k==='miracle'?sfx.win():k==='king'||k==='bear'||k==='treant'||k==='archbishop'?sfx.growl():k==='admiral'?sfx.howl():k==='mine'?sfx.clang(.4):k==='trial'?sfx.bell():sfx.bell();if(k==='trial')sfx.clang(.5)}
+function page(){const[k,h,t]=tale[ti];taleT=GT;setCast(k);if(AC){k==='cup'?sfx.heart():k==='miracle'?sfx.win():k==='king'||k==='bear'||k==='treant'||k==='archbishop'||k==='bellkeeper'||k==='fallenKnight'?sfx.growl():k==='admiral'?sfx.howl():k==='mine'?sfx.clang(.4):k==='trial'?sfx.bell():sfx.bell();if(k==='trial')sfx.clang(.5)}
  const n=$('tale');n.hidden=false;n.innerHTML=`<h2>${h}</h2><p>${t}</p><div class="row"><button class="lnk" id="skip">${tale.length>1&&ti<tale.length-1?'건너뛰기':''}</button><button class="go" id="next">${ti<tale.length-1?'다음':'계속'}</button></div>`;$('next').onclick=nextTale;$('skip').onclick=()=>{if(ti<tale.length-1)endTale()}}
 function nextTale(){if(GT-taleT<250)return;++ti<tale.length?page():endTale()}
 function endTale(){$('tale').hidden=true;$('panel').classList.remove('st');cast=[];tale=null;parts=[];const f=afterTale;afterTale=null;f()}
@@ -32,7 +34,7 @@ function cupArt(x,y,s,gl){at(x,y,0,()=>{c.scale(s,s);if(gl){const k=.6+.25*Math.
 function sky(l,r,a,b){const g=c.createLinearGradient(0,-330,0,10);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(l,-700,r-l,1000)}
 function ground(l,r,col){c.fillStyle=col;c.fillRect(l,-10,r-l,400);L(`M${l|0},-10 H${r|0}`,INK,3.4)}
 function hills(l,r,h,col,sd){const q=rng(sd),a=[l-60,10];for(let x=-900;x<1300;x+=46){const y=-h*(.55+q()*.6);if(x>l-60&&x<r+60)a.push(x,y)}a.push(r+60,10);poly(a,col,0)}
-function drawStory(l,r){const k=tale[ti][0],t=GT*.001,n=(GT-taleT)*.001;const DUNBG={king:1,bear:3,admiral:5,woodIn:6,treant:6,castleIn:8,archbishop:8};const SB=(k in DUNBG)?false:storyBg(k);
+function drawStory(l,r){const k=tale[ti][0],t=GT*.001,n=(GT-taleT)*.001;const DUNBG={king:1,bear:3,admiral:5,woodIn:6,treant:6,castleIn:8,archbishop:8,d5In:10,bellkeeper:11,d6In:12,fallenKnight:13};const SB=(k in DUNBG)?false:storyBg(k);
  if(!SB&&k==='front'){sky(l,r,'#1a0709','#b8321d');c.fillStyle='#f0b06a';c.beginPath();c.arc(185,-96,62,0,7);c.fill();hills(l,r,62,'#5a1a16',5);hills(l,r,34,'#34100f',8);const q=rng(31);for(let i=0;i<34;i++){const x=-420+q()*1200,h=60+q()*80,d=(q()-.5)*34;L(`M${x|0},0 L${x+d|0},${-h|0}`,'#1c0909',3);if(i%4===0){const w=Math.sin(t*2+i)*5;poly([x+d,-h,x+d+34,-h+5+w,x+d+24,-h+16+w,x+d+36,-h+28+w,x+d-2,-h+31],'#6b1416',2)}}ground(l,r,'#2a0f0d')}
  if(!SB&&k==='cup'){c.fillStyle='#0c0406';c.fillRect(l,-700,r-l,1200);c.save();c.translate(185,-118);for(let i=0;i<14;i++){c.rotate(PI/7);c.fillStyle=`rgba(170,25,18,${.13+.05*Math.sin(t*2+i)})`;c.beginPath();c.moveTo(0,0);c.lineTo(-26,-420);c.lineTo(26,-420);c.fill()}c.restore();
   cupArt(185,-24,2.35,1);const hnd=m=>at(185+m*66,-84,0,()=>{c.scale(m,1);F('M120,70 L30,34 L4,20 L-22,-8 Q-30,-22 -18,-26 L6,-10 L-20,-34 Q-26,-46 -13,-47 L16,-24 L-6,-50 Q-8,-61 4,-58 L30,-30 L48,-8 L140,30Z',steel,3.4);Sd('M120,70 L30,34 L4,20 L20,14 L48,24 L132,54Z');F('M52,-10 L42,38 L74,54 L88,4Z',steelD,3);L('M8,-10 L24,2 M18,-24 L32,-10 M56,8 L82,20',INK,2.4)});hnd(1);hnd(-1);const dy=(n*.55%1);if(!SIL){c.fillStyle='#c01d17';c.beginPath();c.ellipse(232,-150+dy*150,3.4,6,0,0,7);c.fill()}}

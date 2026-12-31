@@ -23,7 +23,15 @@ const FOE={skel:{n:'뼈 병사',g:9,hp:21,atk:[6,8],s:1},cult:{n:'속삭이는 �
  bloodpriest:{n:'피의 사제',g:36,hp:88,atk:[18,23],st:[20,28],ai:'ang',drain:1,s:1.02,hx:22},
  zealot:{n:'맹세의 광신도',g:34,hp:92,atk:[20,26],bl:.45,s:1.04,hx:20},
  inquisitor:{n:'교단 심문관',g:150,hp:300,atk:[26,32],hv:[44,54],st:[24,32],s:1.14,lg:78,fg:104,w:74,hx:26},
- archbishop:{n:'대주교 · 성녀의 재',g:520,hp:720,atk:[28,34],hv:[52,64],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30}};
+ archbishop:{n:'대주교 · 성녀의 재',g:520,hp:720,atk:[28,34],hv:[52,64],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30},
+ // 재의 종탑 (5번째 던전). bl=맞으면 출혈, ai:'ang'=정신 공격 주기, sum=원령 소환
+ d5a:{n:'잿빛 망꾼',g:32,hp:88,atk:[18,23],bl:.35,s:1.03,hx:22},
+ d5b:{n:'종의 원령',g:34,hp:82,atk:[16,21],st:[20,26],ai:'ang',s:1.02,hx:22},
+ boss5:{n:'종지기',g:430,hp:600,atk:[25,31],hv:[48,58],st:[22,30],bl:.4,s:1.22,sum:'d5b',sumT:'종소리와 함께 원령이 울면서 일어선다.',lg:90,fg:110,w:92,hx:28},
+ // 피의 회랑 (6번째 던전). ar=판금 피해 감소(처형으로 파괴), drain=흡혈
+ d6a:{n:'핏빛 순례자',g:35,hp:94,atk:[19,25],drain:1,s:1.03,hx:22},
+ d6b:{n:'쇠사슬 참회자',g:35,hp:98,atk:[20,26],ar:.22,s:1.05,hx:24},
+ boss6:{n:'부러진 검의 성기사',g:470,hp:660,atk:[27,33],hv:[50,62],st:[24,32],bl:.45,s:1.24,sum:'d6a',sumT:'흘린 피가 순례자를 불러 일으킨다.',lg:90,fg:112,w:96,hx:30}};
 const HB=4,BOOM=22;
 // 물약(영혼으로 구매). g=영혼 가격
 // 연금술소 정제 수치(실시간 반영): SV.up.alchHp/alchSt/alchRg
@@ -150,7 +158,7 @@ function draw(){c=X;c.setTransform(DPR,0,0,DPR,0,0);if(!CW)return;if(mode==='map
  if(mode==='town')AMB={c:'#3b4c62',a:.16};
  else if(mode==='story')AMB={c:'#3c3148',a:.10};
  else if(mode==='title')AMB={c:'#343a4c',a:.15};
- else if(mode==='dun'){const vv=(DG[dunId]?DG[dunId].tile:0)+(room&&room.t==='boss'?1:0);AMB=vv>=8?(vv===9?AMB_CASTLE.boss:AMB_CASTLE.castle):vv>=6?(vv===7?AMB_WOOD.boss:AMB_WOOD.wood):vv>=4?(vv===5?AMB_PORT.boss:AMB_PORT.port):vv===3?{c:'#80331f',a:.17}:vv===2?{c:'#7a4229',a:.15}:vv===1?{c:'#7a3527',a:.16}:{c:'#44586e',a:.15}}
+ else if(mode==='dun'){const vv=(DG[dunId]?DG[dunId].tile:0)+(room&&room.t==='boss'?1:0);AMB=vv>=12?(vv===13?AMB_D6.boss:AMB_D6.d6):vv>=10?(vv===11?AMB_D5.boss:AMB_D5.d5):vv>=8?(vv===9?AMB_CASTLE.boss:AMB_CASTLE.castle):vv>=6?(vv===7?AMB_WOOD.boss:AMB_WOOD.wood):vv>=4?(vv===5?AMB_PORT.boss:AMB_PORT.port):vv===3?{c:'#80331f',a:.17}:vv===2?{c:'#7a4229',a:.15}:vv===1?{c:'#7a3527',a:.16}:{c:'#44586e',a:.15}}
  else AMB={c:'#000000',a:0};
  c.fillStyle=impact?'#c01d17':'#120a0c';c.fillRect(0,0,CW,CH);c.save();c.translate(CW/2+shx,gy+shy);c.scale(s,s);c.translate(-cam.x,-cam.y);
  const l=cam.x-CW/2/s-20,r=cam.x+CW/2/s+20;
@@ -551,7 +559,7 @@ async function clearRun(){mood='';sfx.win();pose(hero,'roar',300);tw(cam,{x:hero
 function endPanel(h,p){ui();$('skills').hidden=true;$('info').hidden=false;log('');$('info').innerHTML=`<h2>${h}</h2><p>${p}</p><div style="display:grid;gap:8px;margin-top:8px"><button class="go" id="home" style="width:100%">마을로 돌아가기</button><a href="../" class="go" style="display:flex;align-items:center;justify-content:center;width:100%;background:#231b1d;border:2px solid #000;box-shadow:0 0 0 1px #59463b;color:#d6c7b2;text-decoration:none">← XIONSOFT 로비</a></div>`;$('home').onclick=toTown}
 // ===== 던전 이동 =====
 // 정복한 던전(SV.cl[dunId]>0)을 다시 돌 때 보스 방에는 보스 대신 잔당(일반 몹)이 나온다.
-const REPEAT_BOSS={0:['ghoul','skel'],1:['hollow','hound'],2:['miner','sapper'],3:['drowned','angler'],4:['ashguard','zealot']};
+const REPEAT_BOSS={0:['ghoul','skel'],1:['hollow','hound'],2:['miner','sapper'],3:['drowned','angler'],4:['ashguard','zealot'],5:['d5a','d5b'],6:['d6a','d6b']};
 const isRepeatDun=()=>(SV.cl[dunId]||0)>0;
 const soulMul=(cl=SV.cl[dunId]||0)=>cl>=5?.1:Math.max(.1,1-cl*.2);
 const scaleSoul=(n,cl=SV.cl[dunId]||0)=>Math.max(1,Math.round(n*soulMul(cl)));
@@ -581,6 +589,8 @@ function makeLayout(){const base=freshLayout(),bossI=base.findIndex(r=>r.t==='bo
  out.forEach((r,i)=>{r.p=ROOM[i].p.slice()});
  return out}
 function showMap(){ui();const m=$('dmap');m.hidden=false;const ok=adj(run.at),px=i=>[24+ROOM[i].p[0]*42.5,32+ROOM[i].p[1]*46];
+ // v1.5.0: 넓은 지도(검은 성 27칸·신규 20칸)는 가로 스크롤 — viewBox 폭을 방 수에 맞춰 늘린다
+ const vw=Math.max(390,Math.max(...ROOM.map(r=>r.p[0]))*42.5+48);
  // ★ 안개(Fog of War): 방문한 방+현재 방만 완전 공개, 인접 미탐험 방은 '?' 실루엣, 먼 방은 완전히 숨김.
  const visited=new Set([...(run.done||[]),run.at]);
  const adjSet=new Set();LINK.forEach(([a,b])=>{if(visited.has(a)&&!visited.has(b))adjSet.add(b);if(visited.has(b)&&!visited.has(a))adjSet.add(a)});
@@ -592,7 +602,8 @@ function showMap(){ui();const m=$('dmap');m.hidden=false;const ok=adj(run.at),px
  const nodes=ROOM.map((_,i)=>{const r=roomAt(i),here=i===run.at,vis=visited.has(i),adjc=!vis&&adjSet.has(i);if(!vis&&!adjc)return '';
   const[x,y]=px(i),go=!here&&reach.has(i),unk=!vis,dn=!here&&vis;
   return `<g transform="translate(${x} ${y})" ${go?`role="button" tabindex="0" data-r="${i}" aria-label="${unk?'알 수 없는 방':r.n}(으)로 이동"`:''}><rect x="-21" y="-23" width="42" height="46" fill="transparent"/>${go&&unk?`<path class="pul" d="${oct(19)}" fill="none" stroke="#e8392f" stroke-width="2.6" stroke-linejoin="miter"/>`:''}<path d="${oct(16.6)}" fill="#0a0506" stroke="#0a0506" stroke-width="1.6"/><path d="${oct(14)}" fill="${here?'#d9c9a8':unk?'#1a1116':dn?'#35282a':'#2b1b1c'}" stroke="${here?'#e2d6bd':unk?(go?'#8f4a3a':'#5a4038'):dn?(go?'#b8886e':'#7b6259'):go?'#c3302a':'#3f2d2d'}" stroke-width="1.6" stroke-linejoin="miter"/>${here?`<path d="${oct(9.6)}" fill="none" stroke="#0a0506" stroke-width="1.1" opacity=".5"/>`:''}${dn?`<path d="M4.2 -14.4 L10.8 -12.2 L8.2 -8.8 L10.8 -5.6 L4.2 -7Z" fill="#b3211c" stroke="#0a0506" stroke-width=".9"/>`:''}<g color="${here?'#20141a':unk?(go?'#d9b48a':'#8a7a6a'):dn?'#c2aa9c':go?'#ffdcab':'#bfae93'}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${unk?`<text text-anchor="middle" y="5.8" font-size="16" font-weight="700" fill="currentColor" stroke="none">?</text>`:IC[r.t]}</g></g>`}).join('');
- m.innerHTML=`<svg viewBox="0 0 390 156">${edge}${nodes}</svg><div class="row"><span style="font-size:14px;color:var(--dim)">? 는 인접한 미탐험 방</span><button class="lnk" id="flee">퇴각</button></div>`;
+ m.innerHTML=`<svg viewBox="0 0 ${vw} 156"${vw>390?` class="wide" style="width:${vw}px"`:''}>${edge}${nodes}</svg><div class="row"><span style="font-size:14px;color:var(--dim)">? 는 인접한 미탐험 방</span><button class="lnk" id="flee">퇴각</button></div>`;
+ if(vw>390){const cx=px(run.at)[0],cw=m.clientWidth||390;m.scrollLeft=Math.max(0,Math.min(vw-cw,Math.round(cx-cw/2)))}
  m.querySelectorAll('[data-r]').forEach(g=>{g.onclick=()=>walk(+g.dataset.r);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')walk(+g.dataset.r)}});$('flee').onclick=()=>{if(busy)return;if($('flee').dataset.y){SV.run=null;SV.hp=run.hp;save();toTown()}else{$('flee').dataset.y=1;$('flee').textContent='정말 퇴각할까요?'}}
 }
 let roomX=0;
@@ -673,7 +684,7 @@ $('info').addEventListener('click',async e=>{if(mode!=='town')return;const bk=e.
  if(ti1>ti0){callout(hero.x,-200,TIERN[ti1],'#ffe8a8',32,1300);txt(hero.x,-156,'무장 진화!','#ffd98a',22,1300);hero.gl=1;flashC='#f2d68a';flash=calm?0:2.2;sparks(hero.x,-68,26);tw(hero,{sq:1.16},130,'o').then(()=>{if(hero&&mode==='town')tw(hero,{sq:1},240,'o')});setTimeout(()=>{if(hero&&mode==='town'){hero.gl=.85;sparks(hero.x,-68,18)}},760)}
  log(`${u.n} Lv.${SV.up[k]} — ${u.line(l)}`+chg+(ti1>ti0?` · 무장 진화! ${TIERN[ti1]}`:''));bars();save();const aNew=!aW0&&awkW()?0:!aA0&&awkA()?1:!aS0&&awkS()?2:-1;if(aNew>=0){awkJust=aNew;flashC='#ffd98a';flash=calm?0:.45;sfx.horn();sparks(hero.x+18,-72,34);awkCall(hero.x+20,-185,`${AWK_NM[aNew]} 각성!`,'#ffe680',36,1500);log(AWK_LOG[aNew])}townUI()});
 // ===== 월드맵 =====
-let sel=0;const LORE0=['교단이 이름을 지운 자들을 묻은 곳. 왕관을 쓴 망자가 아직 잠들지 못했다.','나무가 살을 먹는다는 숲.','파낼수록 붉은 물이 솟는 갱도.','종소리가 물 밑에서 들리는 항구.','모든 길이 끝나는 곳.'];
+let sel=0;const LORE0=['교단이 이름을 지운 자들을 묻은 곳. 왕관을 쓴 망자가 아직 잠들지 못했다.','나무가 살을 먹는다는 숲.','파낼수록 붉은 물이 솟는 갱도.','종소리가 물 밑에서 들리는 항구.','모든 길이 끝나는 곳.','재만 내려앉은 종탑. 종지기가 아직 녹슨 종을 울리고 있다.','피가 마르지 않는 회랑. 부러진 검의 성기사가 길을 막고 있다.'];
 const LORE=LORE0.map((t,i)=>LORE2[i]||t),locked=i=>!DG[i]||(!SV.cl[i]&&DG[i].need!==null&&!SV.cl[DG[i].need]);
 function toMap(){mode='map';mapCv=null;run=null;hero=null;room=null;foes=[];parts=[];splats=[];texts=[];fx=[];foc=0;focus=[];busy=false;mood='map';cam={x:185,y:0,z:1};$('title').hidden=true;$('panel').hidden=false;$('top').hidden=false;$('pins').hidden=false;$('place').textContent='';$('sub').textContent='';log('');pins()}
 function pins(){if(!locked(sel))setDun(sel);mapCv=null;$('pins').innerHTML=DUN.map((d,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}">${d.n}</button>`).join('')+'<button data-i="t" aria-label="재의 마을로 가기"></button>';ui();const n=$('info');n.hidden=false;n.innerHTML=`<h2>${DUN[sel].n}</h2><p>${LORE[sel]}${locked(sel)?'':` ${ROOM.length}칸.${SV.cl[sel]?` 정복 ${SV.cl[sel]}번, 적이 ${Math.round((LV()-1)*100)}% 강해졌다.`:''}`}</p>${locked(sel)?`<button class="go" disabled style="opacity:.45">${DG[sel]?DUN[DG[sel].need].n+' 정복 후 열림':'아직 봉인됨'}</button>`:'<button class="go" id="ent">들어가기</button>'}`;if(!locked(sel))$('ent').onclick=()=>enterDun();pinsPos()}

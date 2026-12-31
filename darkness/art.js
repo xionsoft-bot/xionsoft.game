@@ -123,7 +123,7 @@ function pushBack(k,r){const T=r.y0,H=r.h,W=r.w,L=r.x0;
  const fv=k==='crypt'?.63:k==='mine'?.655:k==='port'?.66:k==='town'?.84:.80;
  const hy=T+H*fv;
  if(k!=='town'&&k!=='title'){
-  const mc=k==='mine'?'98,52,38':k==='port'?'108,146,166':'74,94,118';
+  const mc=k==='mine'?'98,52,38':k==='port'?'108,146,166':k==='d6'?'120,54,60':k==='d5'?'94,102,114':'74,94,118';
   const mg=c.createLinearGradient(0,hy-34,0,hy+40);
   mg.addColorStop(0,`rgba(${mc},0)`);mg.addColorStop(.5,`rgba(${mc},.20)`);mg.addColorStop(1,`rgba(${mc},0)`);
   c.fillStyle=mg;c.fillRect(L,hy-34,W,74);
@@ -176,9 +176,9 @@ function props(k,x,done){if(['cart','cage','vein'].includes(k))return mineProps(
  if(k==='altar'){F('M-34,4 L-26,-10 L-26,-40 L26,-40 L26,-10 L34,4Z','#5d5054',3);Sd('M-34,4 L-26,-10 L-26,-40 L-6,-40 L-6,4Z');F('M-34,-40 H34 V-50 H-34Z','#75666a',3);F('M-9,-50 L-13,-104 L0,-122 L13,-104 L9,-50Z','#847477',3);Sd('M-9,-50 L-13,-104 L0,-122 L0,-50Z');F('M0,-100 l6,9 l-6,9 l-6,-9Z',done?'#2a1d20':'#c42a22',2);if(!done){flame(-24,-52,.35);flame(24,-52,.35)}}
  c.restore()}
 // ---------- 월드맵 (양피지)
-const DUN=[{x:.352,y:.775,n:'잊힌 납골당',k:'crypt'},{x:.345,y:.305,n:'썩은 숲',k:'wood'},{x:.245,y:.615,n:'붉은 광산',k:'mine'},{x:.155,y:.355,n:'가라앉은 항구',k:'port'},{x:.465,y:.525,n:'검은 성',k:'castle'}];
+const DUN=[{x:.355,y:.775,n:'잊힌 납골당',k:'crypt'},{x:.385,y:.30,n:'썩은 숲',k:'wood'},{x:.25,y:.58,n:'붉은 광산',k:'mine'},{x:.16,y:.345,n:'가라앉은 항구',k:'port'},{x:.875,y:.175,n:'검은 성',k:'castle'},{x:.575,y:.36,n:'재의 종탑',k:'d5'},{x:.775,y:.665,n:'피의 회랑',k:'d6'}];
 // 던전 진행 순서 ①→⑤: 납골당(0) → 광산(2) → 항구(3) → 썩은 숲(1) → 검은 성(4)
-const DSTEP=[1,4,2,3,5];
+const DSTEP=[1,4,2,3,7,5,6];
 function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,'#d6c49c');g.addColorStop(.65,'#b99f72');g.addColorStop(1,'#43281c');c.fillStyle=g;c.fillRect(0,0,W,H);
  for(let i=0;i<90;i++){c.fillStyle=`rgba(70,35,15,${r()*.09})`;c.beginPath();c.ellipse(r()*W,r()*H,r()*46,r()*28,r()*3,0,7);c.fill()}
  const X=x=>x*W,Y=y=>y*H,s=Math.min(1.5,Math.max(.8,Math.min(W/390,H/480)));
@@ -198,7 +198,9 @@ function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRa
  wood(){for(const[x,k]of[[-18,1],[16,.95],[0,1.35]]){c.save();c.translate(x,12);c.scale(k,k);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26 M-6,-14 L-14,-13 M6,-20 L14,-19',INK,5);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26','#5f4a38',2);c.restore()}},
  mine(){F('M-32,14 L-16,-20 L-4,-12 L10,-32 L34,14Z','#7a4034',3);Sd('M10,-32 L34,14 L16,14Z');F('M-13,14 L-11,-6 L11,-6 L13,14Z','#0a0506',2);L('M-13,14 L-11,-7 L12,-7 L14,14','#5a3a24',4)},
  port(){F('M-30,8 L26,2 L20,16 L-20,18Z','#5a3a24',3);L('M-4,6 L4,-30 M-10,-14 L16,-20',INK,4);F('M2,-26 Q20,-20 14,0 L0,-4Z','#a89573',2.4)},
- castle(){F('M-30,14 V-14 H-24 V-8 H-18 V-14 H-12 V-24 L-6,-40 L0,-24 V-14 H6 V-30 L13,-48 L20,-30 V-10 H30 V14Z','#30232a',3);F('M-6,14 V2 Q0,-6 6,2 V14Z','#0a0506',1.5);Sd('M12,-26 h3 v6 h-3Z M-7,-20 h3 v5 h-3Z','#c42a22')}};
+ castle(){F('M-30,14 V-14 H-24 V-8 H-18 V-14 H-12 V-24 L-6,-40 L0,-24 V-14 H6 V-30 L13,-48 L20,-30 V-10 H30 V14Z','#30232a',3);F('M-6,14 V2 Q0,-6 6,2 V14Z','#0a0506',1.5);Sd('M12,-26 h3 v6 h-3Z M-7,-20 h3 v5 h-3Z','#c42a22')},
+ d5(){F('M-14,14 L-12,-16 L-10,-34 L-4,-46 L2,-34 L4,-16 L8,14Z','#4a4e55',3);F('M-10,-6 Q0,-14 10,-6 L8,2 Q0,-4 -8,2Z','#8a6a3a',2.6);F('M-4,14 V4 Q0,-1 4,4 V14Z','#0a0506',1.5)},
+ d6(){F('M-24,14 V-6 Q-24,-32 0,-36 Q24,-32 24,-6 V14Z','#3a2a2e',3);F('M-14,14 V-4 Q-14,-20 0,-22 Q14,-20 14,-4 V14Z','#7a1a1a',2);F('M-3,16 L3,16 L1,-10 L-10,-26 L-6,-30 L4,-16 L12,-28 L16,-24 L5,-8Z','#b9bfc7',2.2)}};
  DUN.forEach((d,i)=>{c.save();c.translate(X(d.x),Y(d.y)-10);c.scale(s,s);c.globalAlpha=lock(i)?.8:1;ico[d.k]();c.globalAlpha=1;if(lock(i)){c.translate(22,8);F('M-8,-6 H8 V8 H-8Z','#9a7a3a',2.4);L('M-4,-6 V-10 Q0,-15 4,-10 V-6',INK,3)}else if(won(i))F('M16,-34 L36,-30 L30,-23 L36,-16 L17,-18Z','#b3211c',2.4);c.restore()});
  c.save();c.translate(X(.5),Y(.88));c.scale(s,s);for(const[x,y]of[[-16,2],[14,4],[-1,-6]]){c.save();c.translate(x,y);F('M-9,8 V-3 L0,-12 L9,-3 V8Z','#9a8260',2.2);Sd('M0,-12 L9,-3 V8 H1Z');F('M-2,8 V1 H3 V8Z','#c4571f',1);c.restore()}c.font='800 15px Hahmlet,serif';c.textAlign='center';c.fillStyle='#2a1614';c.lineWidth=4;c.strokeStyle='#d0bc92';c.strokeText('마을',0,28);c.fillText('마을',0,28);c.restore();c.restore()}
 
@@ -208,7 +210,7 @@ const VIL_X=.128,VIL_Y=.815;
 function wmLayout(W,H){
  const img=IMG['map'],nw=(img&&img.naturalWidth)||1280,nh=(img&&img.naturalHeight)||720;
  const portrait=W/H<1.3;
- const cr=portrait?{x0:.006,y0:.02,x1:.585,y1:.995}:{x0:0,y0:0,x1:1,y1:1};
+ const cr=portrait?{x0:.006,y0:.02,x1:.994,y1:.995}:{x0:0,y0:0,x1:1,y1:1};
  const topPad=40,botPad=6,availW=W,availH=Math.max(80,H-topPad-botPad);
  const cw=(cr.x1-cr.x0)*nw,ch=(cr.y1-cr.y0)*nh;
  const s=Math.min(availW/cw,availH/ch),dw=cw*s,dh=ch*s;
@@ -336,19 +338,20 @@ function drawTown(sel){if(!bgOk('town'))return drawTownOld(sel);selShop=sel;draw
 // ---------- 판화풍 이미지 에셋 (2번 저퀄 단색 판화풍 + C안 부리 투구 성벽 방패 기사) ----------
 // 모든 PNG/JPG 는 assets/ 에서 미리 로드. 로드 전이거나 실패하면 기존 절차 드로잉으로 자동 폴백.
 const ASSET_DIR='assets/';
-const SPR_SRC={knight_t0:'knight_t0.png',knight_t1:'knight_t1.png',knight_t2:'knight_t2.png',knight_t3:'knight_t3.png',knight_t4:'knight_t4.png',knight_t5:'knight_t5.png',knight_atk:'knight_atk.png',knight_guard:'knight_guard.png',knight_exec:'knight_exec.png',knight_cry:'knight_cry.png',knight_t0_atk:'knight_t0_atk.png',knight_t0_guard:'knight_t0_guard.png',knight_t1_atk:'knight_t1_atk.png',knight_t1_guard:'knight_t1_guard.png',knight_t2_atk:'knight_t2_atk.png',knight_t2_guard:'knight_t2_guard.png',knight_t3_atk:'knight_t3_atk.png',knight_t3_guard:'knight_t3_guard.png',skel:'enemy_skel.png',cult:'enemy_cult.png',ghoul:'enemy_ghoul.png',keeper:'enemy_keeper.png',king:'enemy_king.png',miner:'enemy_miner.png',slime:'enemy_slime.png',sapper:'enemy_sapper.png',warden:'enemy_warden.png',bearer:'enemy_bearer.png',drowned:'enemy_drowned.png',angler:'enemy_angler.png',barnacle:'enemy_barnacle.png',siren:'enemy_siren.png',admiral:'enemy_admiral.png',hollow:'enemy_hollow.png',spore:'enemy_spore.png',hound:'enemy_hound.png',hag:'enemy_hag.png',treant:'enemy_treant.png',ashguard:'enemy_ashguard.png',bloodpriest:'enemy_bloodpriest.png',zealot:'enemy_zealot.png',inquisitor:'enemy_inquisitor.png',archbishop:'enemy_archbishop.png'};
-const BG_SRC={title:'bg_title.jpg',town:'bg_town.jpg',crypt:'bg_crypt.jpg',mine:'bg_mine.jpg',port:'bg_port.jpg',wood:'bg_wood.jpg',castle:'bg_castle.jpg'};
+const SPR_SRC={knight_t0:'knight_t0.png',knight_t1:'knight_t1.png',knight_t2:'knight_t2.png',knight_t3:'knight_t3.png',knight_t4:'knight_t4.png',knight_t5:'knight_t5.png',knight_atk:'knight_atk.png',knight_guard:'knight_guard.png',knight_exec:'knight_exec.png',knight_cry:'knight_cry.png',knight_t0_atk:'knight_t0_atk.png',knight_t0_guard:'knight_t0_guard.png',knight_t1_atk:'knight_t1_atk.png',knight_t1_guard:'knight_t1_guard.png',knight_t2_atk:'knight_t2_atk.png',knight_t2_guard:'knight_t2_guard.png',knight_t3_atk:'knight_t3_atk.png',knight_t3_guard:'knight_t3_guard.png',skel:'enemy_skel.png',cult:'enemy_cult.png',ghoul:'enemy_ghoul.png',keeper:'enemy_keeper.png',king:'enemy_king.png',miner:'enemy_miner.png',slime:'enemy_slime.png',sapper:'enemy_sapper.png',warden:'enemy_warden.png',bearer:'enemy_bearer.png',drowned:'enemy_drowned.png',angler:'enemy_angler.png',barnacle:'enemy_barnacle.png',siren:'enemy_siren.png',admiral:'enemy_admiral.png',hollow:'enemy_hollow.png',spore:'enemy_spore.png',hound:'enemy_hound.png',hag:'enemy_hag.png',treant:'enemy_treant.png',ashguard:'enemy_ashguard.png',bloodpriest:'enemy_bloodpriest.png',zealot:'enemy_zealot.png',inquisitor:'enemy_inquisitor.png',archbishop:'enemy_archbishop.png',d5a:'enemy_d5_a.png',d5b:'enemy_d5_b.png',boss5:'enemy_boss5.png',d6a:'enemy_d6_a.png',d6b:'enemy_d6_b.png',boss6:'enemy_boss6.png'};
+const BG_SRC={title:'bg_title.jpg',town:'bg_town.jpg',crypt:'bg_crypt.jpg',mine:'bg_mine.jpg',port:'bg_port.jpg',wood:'bg_wood.jpg',castle:'bg_castle.jpg',d5:'bg_d5.jpg',d6:'bg_d6.jpg'};
 // 항구 안개 환경광 (배경 오버레이 틴트)
 const AMB_PORT={port:{c:'#4b6b82',a:.17},boss:{c:'#3a6474',a:.20}};
 // 썩은 숲·검은 성 환경광 (배경 오버레이 틴트)
 const AMB_WOOD={wood:{c:'#3f5a42',a:.17},boss:{c:'#2f4a38',a:.20}};
 const AMB_CASTLE={castle:{c:'#4a3a56',a:.17},boss:{c:'#5a2632',a:.20}};
+const AMB_D5={d5:{c:'#59616e',a:.17},boss:{c:'#7a5a32',a:.20}},AMB_D6={d6:{c:'#5e3038',a:.17},boss:{c:'#6a1f26',a:.20}};
 const IMG={},TINT=new Map();
 for(const k in SPR_SRC){const i=new Image();i.src=ASSET_DIR+SPR_SRC[k];IMG[k]=i}
 for(const k in BG_SRC){const i=new Image();i.src=ASSET_DIR+BG_SRC[k];IMG['bg_'+k]=i}
-const STORY_SRC={front:'bg_story_front.jpg',cup:'bg_story_cup.jpg',miracle:'bg_story_miracle.jpg',trial:'bg_story_trial.jpg',road:'bg_story_road.jpg',mine:'bg_story_mine.jpg',sea:'bg_story_sea.jpg',truth:'bg_end_crypt.jpg',fallen:'bg_end_mine.jpg',captain:'bg_end_port.jpg',woodEnd:'bg_end_wood.jpg',castleEnd:'bg_end_castle.jpg'};
+const STORY_SRC={front:'bg_story_front.jpg',cup:'bg_story_cup.jpg',miracle:'bg_story_miracle.jpg',trial:'bg_story_trial.jpg',road:'bg_story_road.jpg',mine:'bg_story_mine.jpg',sea:'bg_story_sea.jpg',truth:'bg_end_crypt.jpg',fallen:'bg_end_mine.jpg',captain:'bg_end_port.jpg',woodEnd:'bg_end_wood.jpg',castleEnd:'bg_end_castle.jpg',d5End:'bg_end_d5.jpg',d6End:'bg_end_d6.jpg',whiteford:'bg_end_whiteford.jpg'};
 const PROP_SRC={chest:'prop_chest.png',chest_open:'prop_chest_open.png',camp:'prop_camp.png',altar:'prop_altar.png',cart:'prop_cart.png',cage:'prop_cage.png',vein:'prop_vein.png'};
-const ICON_SRC={crypt:'icon_crypt.png',mine:'icon_mine.png',port:'icon_port.png',wood:'icon_wood.png',castle:'icon_castle.png',village:'icon_village.png'};
+const ICON_SRC={crypt:'icon_crypt.png',mine:'icon_mine.png',port:'icon_port.png',wood:'icon_wood.png',castle:'icon_castle.png',village:'icon_village.png',d5:'icon_d5.png',d6:'icon_d6.png'};
 const SIGN_ALC_SRC='data:image/webp;base64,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';
 const SIGN_SRC={weapon:'sign_weapon.png',armor:'sign_armor.png',skill:'sign_skill.png'};
 for(const k in STORY_SRC){const i=new Image();i.src=ASSET_DIR+STORY_SRC[k];IMG['story_'+k]=i}
@@ -381,17 +384,17 @@ function drawBgFit(k,o={}){const img=IMG['bg_'+k],W=img.naturalWidth,H=img.natur
 function drawTitleBg(){const r=drawBgFit('title',{anchorV:.775,anchorY:0,pad:8});pushBack('title',r);return r}
 // 던전 배경: v<=1 납골당(bg_crypt) / v>=2 광산(bg_mine), 보스방은 붉은 톤 오버레이
 // 이동(bgx)에 맞춰 좌우 반전 이음새 없는 무한 타일링으로 실제 복도를 걸어가는 패럴랙스 구현
-function drawDungeonBg(v){const which=v>=8?'castle':v>=6?'wood':v>=4?'port':v>=2?'mine':'crypt';if(!bgOk(which))return false;
+function drawDungeonBg(v){const which=v>=12?'d6':v>=10?'d5':v>=8?'castle':v>=6?'wood':v>=4?'port':v>=2?'mine':'crypt';if(!bgOk(which))return false;
  const img=IMG['bg_'+which],W=img.naturalWidth,H=img.naturalHeight,vr=visRect();
  let sc=Math.max((vr.w+20)/W,(vr.h+8)/H);
  const w=W*sc,h=H*sc;
- const anchorV=which==='mine'?.72:which==='port'?.72:which==='wood'?.70:which==='castle'?.70:.70,anchorY=which==='mine'||which==='port'||which==='wood'||which==='castle'?0:-64;
+ const anchorV=which==='mine'?.72:which==='port'?.72:which==='wood'?.70:which==='castle'?.70:which==='d5'?.70:which==='d6'?.70:.70,anchorY=which==='mine'||which==='port'||which==='wood'||which==='castle'||which==='d5'||which==='d6'?0:-64;
  let y0=anchorY-anchorV*h;
  if(y0>vr.top)y0=vr.top;if(y0+h<vr.bot)y0=vr.bot-h;
  const bx=(typeof bgx==='number'?bgx:0)*.88;
  const base=(185-w*.5)-bx;
  const i0=Math.floor((vr.l-base)/w)-1,i1=Math.ceil((vr.r-base)/w)+1;
- const tint=v===1||v===3?(which==='mine'?'rgba(70,10,10,.34)':'rgba(120,20,16,.28)'):v===5?'rgba(24,64,86,.30)':v===7?'rgba(30,62,36,.28)':v===9?'rgba(70,14,26,.32)':null;
+ const tint=v===1||v===3?(which==='mine'?'rgba(70,10,10,.34)':'rgba(120,20,16,.28)'):v===5?'rgba(24,64,86,.30)':v===7?'rgba(30,62,36,.28)':v===9?'rgba(70,14,26,.32)':v===11?'rgba(84,62,28,.30)':v===13?'rgba(96,18,26,.32)':null;
  for(let i=i0;i<=i1;i++){
   const tx=base+i*w,flip=(Math.abs(i)%2)===1;
   c.save();
@@ -430,6 +433,22 @@ function drawDungeonBg(v){const which=v>=8?'castle':v>=6?'wood':v>=4?'port':v>=2
    c.fillStyle=fg;c.fillRect(tx,y0+h*.42,w+.8,h*.38);
    const wg=c.createLinearGradient(0,y0+h*.80,0,y0+h);
    wg.addColorStop(0,'rgba(120,40,50,0)');wg.addColorStop(1,`rgba(120,36,46,${.16+ph*.8})`);c.fillStyle=wg;c.fillRect(tx,y0+h*.80,w+.8,h*.20);
+  }else if(!SIL&&which==='d5'){
+   // 재의 종탑: 재가 천천히 내려앉는 회백 안개 워시 (횃불 없음)
+   const ph=Math.sin(GT*.0008+i*1.4)*.03;
+   const fg=c.createLinearGradient(0,y0+h*.36,0,y0+h*.82);
+   fg.addColorStop(0,'rgba(150,164,178,0)');fg.addColorStop(.5,`rgba(142,158,172,${.12+ph})`);fg.addColorStop(1,'rgba(142,158,172,0)');
+   c.fillStyle=fg;c.fillRect(tx,y0+h*.36,w+.8,h*.46);
+   const wg=c.createLinearGradient(0,y0+h*.84,0,y0+h);
+   wg.addColorStop(0,'rgba(120,140,160,0)');wg.addColorStop(1,`rgba(110,130,150,${.16+ph*.8})`);c.fillStyle=wg;c.fillRect(tx,y0+h*.84,w+.8,h*.16);
+  }else if(!SIL&&which==='d6'){
+   // 피의 회랑: 핏빛 안개와 붉은 잔광 워시 (횃불 없음)
+   const ph=Math.sin(GT*.0007+i*1.6)*.03;
+   const fg=c.createLinearGradient(0,y0+h*.40,0,y0+h*.82);
+   fg.addColorStop(0,'rgba(170,70,70,0)');fg.addColorStop(.5,`rgba(160,58,58,${.12+ph})`);fg.addColorStop(1,'rgba(160,58,58,0)');
+   c.fillStyle=fg;c.fillRect(tx,y0+h*.40,w+.8,h*.42);
+   const wg=c.createLinearGradient(0,y0+h*.82,0,y0+h);
+   wg.addColorStop(0,'rgba(130,24,26,0)');wg.addColorStop(1,`rgba(126,22,24,${.18+ph*.8})`);c.fillStyle=wg;c.fillRect(tx,y0+h*.82,w+.8,h*.18);
   }
  }
  return true}

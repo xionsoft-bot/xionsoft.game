@@ -91,7 +91,7 @@ let WEAPON_LV=0;
 function weaponLv(){try{if(typeof SV!=='undefined'&&SV&&SV.up)return Math.max(0,Math.min(10,SV.up.atk|0))}catch(e){}return WEAPON_LV}
 function weaponVoice(lv){return WVOICE[Math.max(0,Math.min(10,lv|0))]||WVOICE[0]}
 // 적 분류: 무기 있는 적(17종) — 강철 병기 타격음 [el_slash 키, 재생속도]
-const FOE_ARMED={skel:['el_slash4',1.10],cult:['el_slash2',1.06],keeper:['el_slash3',.97],king:['el_slash1',.88],miner:['el_slash4',1.05],sapper:['el_slash2',1.00],warden:['el_slash3',.95],bearer:['el_slash1',.86],drowned:['el_slash4',1.04],angler:['el_slash2',1.05],barnacle:['el_slash3',.94],admiral:['el_slash1',.85],hag:['el_slash2',.98],ashguard:['el_slash3',1.00],zealot:['el_slash2',1.02],inquisitor:['el_slash1',.90],archbishop:['el_slash1',.89]};
+const FOE_ARMED={skel:['el_slash4',1.10],cult:['el_slash2',1.06],keeper:['el_slash3',.97],king:['el_slash1',.88],miner:['el_slash4',1.05],sapper:['el_slash2',1.00],warden:['el_slash3',.95],bearer:['el_slash1',.86],drowned:['el_slash4',1.04],angler:['el_slash2',1.05],barnacle:['el_slash3',.94],admiral:['el_slash1',.85],hag:['el_slash2',.98],ashguard:['el_slash3',1.00],zealot:['el_slash2',1.02],inquisitor:['el_slash1',.90],archbishop:['el_slash1',.89],d5a:['el_slash3',.99],boss5:['el_slash1',.90],d6a:['el_slash2',1.03],d6b:['el_slash3',.96],boss6:['el_slash1',.88]};
 // 무기 없는 적(8종) — 둔탁한 육체 타격음 [punch 저피치 속도] (금속음 없음)
 const FOE_UNARMED={ghoul:['punch',.86],slime:['punch',.80],siren:['punch',.92],hollow:['punch',.82],spore:['punch',.90],hound:['punch',.95],treant:['punch',.72],bloodpriest:['punch',.88]};
 const sfx={
