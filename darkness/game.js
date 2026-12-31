@@ -3,35 +3,35 @@ const RULE={hp:80,stressMax:40,perTurn:.5,clearHeal:20,despairCut:.5,
  cut:[3,5],bleed:4,bleedTurns:3,exec:[8,12],execMul:2,counter:[6,8],counterCount:1,winHeal:6,relief:8,reliefCd:3,crit:.12};
 // 던전을 정복할 때마다 적이 강해지는 정도 (한 번당, 최대 횟수)
 const GROW=.12,GROWMAX=6;const LV=()=>1+GROW*Math.min(SV.cl[dunId]||0,GROWMAX);
-const FOE={skel:{n:'뼈 병사',g:9,hp:21,atk:[6,8],s:1},cult:{n:'속삭이는 자',g:10,hp:18,atk:[4,6],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:32,atk:[8,11],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:76,atk:[10,14],hv:[21,25],s:1.12},king:{n:'납골당의 왕',g:130,hp:130,atk:[10,13],hv:[22,28],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
+const FOE={skel:{n:'뼈 병사',g:9,hp:29,atk:[8,10],s:1},cult:{n:'속삭이는 자',g:10,hp:25,atk:[5,8],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:45,atk:[10,14],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:106,atk:[13,18],hv:[27,33],s:1.12},king:{n:'납골당의 왕',g:130,hp:176,atk:[13,17],hv:[29,36],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
  // 붉은 광산. bl=맞으면 출혈할 확률, drain=흡혈, bomb=자폭 피해
- miner:{n:'붉은 광부',g:13,hp:40,atk:[11,15],bl:.4,s:1},slime:{n:'핏물 덩어리',g:14,hp:46,atk:[10,14],drain:1,s:1,hx:20},sapper:{n:'화약꾼',g:15,hp:30,atk:[7,10],bomb:[26,32],s:1},warden:{n:'교단 감독관',g:90,hp:149,atk:[20,25],hv:[35,42],st:[14,20],s:1.12,lg:78,fg:104,w:70,hx:24},bearer:{n:'붉은 기수',g:200,hp:270,atk:[20,26],hv:[42,50],st:[12,18],bl:.5,s:1.16,sum:'slime',sumT:'떨어진 피가 꿈틀거리며 일어선다.',lg:84,fg:104,w:92,hx:26},
+ miner:{n:'붉은 광부',g:13,hp:56,atk:[14,20],bl:.4,s:1},slime:{n:'핏물 덩어리',g:14,hp:64,atk:[13,18],drain:1,s:1,hx:20},sapper:{n:'화약꾼',g:15,hp:42,atk:[9,13],bomb:[34,42],s:1},warden:{n:'교단 감독관',g:90,hp:209,atk:[26,33],hv:[46,55],st:[14,20],s:1.12,lg:78,fg:104,w:70,hx:24},bearer:{n:'붉은 기수',g:200,hp:351,atk:[25,33],hv:[53,63],st:[12,18],bl:.5,s:1.16,sum:'slime',sumT:'떨어진 피가 꿈틀거리며 일어선다.',lg:84,fg:104,w:92,hx:26},
  // 가라앉은 항구. ar=갑각 피해 감소(처형으로 파괴), ai=행동 패턴
- drowned:{n:'익사한 수부',g:20,hp:66,atk:[15,20],bl:.45,s:1.02},
- angler:{n:'심해 초롱꾼',g:24,hp:58,atk:[13,17],st:[14,20],ai:'ang',s:1.02,hx:20},
- barnacle:{n:'따개비 파수병',g:30,hp:101,atk:[18,23],ar:.3,s:1.06,hx:24},
- siren:{n:'안개 울음꾼',g:28,hp:64,atk:[12,16],st:[18,26],ai:'sir',s:1.04,hx:24},
- admiral:{n:'가라앉은 제독',g:320,hp:410,atk:[23,28],hv:[46,56],st:[16,24],s:1.2,sum:'angler',sumT:'안개 속에서 심해 초롱꾼이 기어 나온다.',lg:86,fg:108,w:92,hx:28},
+ drowned:{n:'익사한 수부',g:20,hp:102,atk:[22,29],bl:.45,s:1.02},
+ angler:{n:'심해 초롱꾼',g:24,hp:90,atk:[19,25],st:[14,20],ai:'ang',s:1.02,hx:20},
+ barnacle:{n:'따개비 파수병',g:30,hp:157,atk:[26,33],ar:.3,s:1.06,hx:24},
+ siren:{n:'안개 울음꾼',g:28,hp:99,atk:[17,23],st:[18,26],ai:'sir',s:1.04,hx:24},
+ admiral:{n:'가라앉은 제독',g:320,hp:615,atk:[31,38],hv:[62,76],st:[16,24],s:1.2,sum:'angler',sumT:'안개 속에서 심해 초롱꾼이 기어 나온다.',lg:86,fg:108,w:92,hx:28},
  // 썩은 숲. bl=맞으면 출혈, ar=갑각/판금 피해 감소(처형으로 파괴)
- hollow:{n:'빈 껍질 망령',g:26,hp:78,atk:[16,21],bl:.35,s:1.02,hx:20},
- spore:{n:'독포자 버섯',g:28,hp:70,atk:[14,18],st:[18,24],ai:'ang',s:1,hx:22},
- hound:{n:'이끼 사냥개',g:30,hp:74,atk:[17,23],bl:.5,s:1.04,hx:20},
- hag:{n:'숲의 노파',g:110,hp:200,atk:[21,27],hv:[38,46],st:[16,22],s:1.12,lg:78,fg:100,w:70,hx:24},
- treant:{n:'고목의 왕',g:380,hp:540,atk:[24,29],hv:[46,56],st:[20,28],bl:.45,s:1.22,sum:'spore',sumT:'뿌리 밑에서 독포자 버섯이 터져 나온다.',lg:88,fg:108,w:92,hx:28},
+ hollow:{n:'빈 껍질 망령',g:26,hp:129,atk:[25,33],bl:.35,s:1.02,hx:20},
+ spore:{n:'독포자 버섯',g:28,hp:116,atk:[22,28],st:[18,24],ai:'ang',s:1,hx:22},
+ hound:{n:'이끼 사냥개',g:30,hp:122,atk:[26,36],bl:.5,s:1.04,hx:20},
+ hag:{n:'숲의 노파',g:110,hp:330,atk:[33,42],hv:[59,71],st:[16,22],s:1.12,lg:78,fg:100,w:70,hx:24},
+ treant:{n:'고목의 왕',g:380,hp:864,atk:[35,42],hv:[67,81],st:[20,28],bl:.45,s:1.22,sum:'spore',sumT:'뿌리 밑에서 독포자 버섯이 터져 나온다.',lg:88,fg:108,w:92,hx:28},
  // 검은 성. ar=판금 피해 감소(처형으로 파괴), drain=흡혈
- ashguard:{n:'잿더미 근위병',g:34,hp:96,atk:[19,25],ar:.25,s:1.06,hx:24},
- bloodpriest:{n:'피의 사제',g:36,hp:88,atk:[18,23],st:[20,28],ai:'ang',drain:1,s:1.02,hx:22},
- zealot:{n:'맹세의 광신도',g:34,hp:92,atk:[20,26],bl:.45,s:1.04,hx:20},
- inquisitor:{n:'교단 심문관',g:150,hp:300,atk:[26,32],hv:[44,54],st:[24,32],s:1.14,lg:78,fg:104,w:74,hx:26},
- archbishop:{n:'대주교 · 성녀의 재',g:520,hp:720,atk:[28,34],hv:[52,64],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30},
+ ashguard:{n:'잿더미 근위병',g:34,hp:187,atk:[33,44],ar:.25,s:1.06,hx:24},
+ bloodpriest:{n:'피의 사제',g:36,hp:172,atk:[32,40],st:[20,28],ai:'ang',drain:1,s:1.02,hx:22},
+ zealot:{n:'맹세의 광신도',g:34,hp:179,atk:[35,46],bl:.45,s:1.04,hx:20},
+ inquisitor:{n:'교단 심문관',g:150,hp:585,atk:[46,56],hv:[77,95],st:[24,32],s:1.14,lg:78,fg:104,w:74,hx:26},
+ archbishop:{n:'대주교 · 성녀의 재',g:520,hp:1210,atk:[41,50],hv:[77,95],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30},
  // 재의 종탑 (5번째 던전). bl=맞으면 출혈, ai:'ang'=정신 공격 주기, sum=원령 소환
- d5a:{n:'잿빛 망꾼',g:32,hp:88,atk:[18,23],bl:.35,s:1.03,hx:22},
- d5b:{n:'종의 원령',g:34,hp:82,atk:[16,21],st:[20,26],ai:'ang',s:1.02,hx:22},
- boss5:{n:'종지기',g:430,hp:600,atk:[25,31],hv:[48,58],st:[22,30],bl:.4,s:1.22,sum:'d5b',sumT:'종소리와 함께 원령이 울면서 일어선다.',lg:90,fg:110,w:92,hx:28},
+ d5a:{n:'잿빛 망꾼',g:32,hp:154,atk:[29,37],bl:.35,s:1.03,hx:22},
+ d5b:{n:'종의 원령',g:34,hp:144,atk:[26,34],st:[20,26],ai:'ang',s:1.02,hx:22},
+ boss5:{n:'종지기',g:430,hp:1020,atk:[38,47],hv:[72,87],st:[22,30],bl:.4,s:1.22,sum:'d5b',sumT:'종소리와 함께 원령이 울면서 일어선다.',lg:90,fg:110,w:92,hx:28},
  // 피의 회랑 (6번째 던전). ar=판금 피해 감소(처형으로 파괴), drain=흡혈
- d6a:{n:'핏빛 순례자',g:35,hp:94,atk:[19,25],drain:1,s:1.03,hx:22},
- d6b:{n:'쇠사슬 참회자',g:35,hp:98,atk:[20,26],ar:.22,s:1.05,hx:24},
- boss6:{n:'부러진 검의 성기사',g:470,hp:660,atk:[27,33],hv:[50,62],st:[24,32],bl:.45,s:1.24,sum:'d6a',sumT:'흘린 피가 순례자를 불러 일으킨다.',lg:90,fg:112,w:96,hx:30}};
+ d6a:{n:'핏빛 순례자',g:35,hp:174,atk:[32,43],drain:1,s:1.03,hx:22},
+ d6b:{n:'쇠사슬 참회자',g:35,hp:181,atk:[34,44],ar:.22,s:1.05,hx:24},
+ boss6:{n:'부러진 검의 성기사',g:470,hp:1089,atk:[39,48],hv:[73,90],st:[24,32],bl:.45,s:1.24,sum:'d6a',sumT:'흘린 피가 순례자를 불러 일으킨다.',lg:90,fg:112,w:96,hx:30}};
 const HB=4,BOOM=22;
 // 물약(영혼으로 구매). g=영혼 가격
 // 연금술소 정제 수치(실시간 반영): SV.up.alchHp/alchSt/alchRg
@@ -612,12 +612,12 @@ async function walk(i){if(busy)return;busy=true;audioInit();sfx.click();const rm
 async function enter(){const repB=room.t==='boss'&&isRepeatDun();$('place').textContent=repB?'잔당 소탕':room.n;$('sub').textContent=`${DUN[dunId].n} ${run.done.length}/${ROOM.length}칸`;const dn=run.done.includes(run.at);foes=[];
  const bk='sawBoss'+(dunId||'');if(!dn&&room.t==='boss'&&!repB&&!SV[bk])return tell('boss'+(dunId||''),()=>{SV[bk]=true;save();mode='dun';$('top').hidden=false;fight()});if(!dn&&(room.e||repB))return fight();mood='dungeon';busy=false;
  if(dn){log('이미 지나온 방이다.');return showMap()}
- const CH={chest:['낡은 상자가 놓여 있다. 열어 볼까?',[['상자를 연다',`70% 유물(피해 +20%)과 영혼 ${scaleSoul(40)}, 30% 함정`,async()=>{if(Math.random()<.7){const s=scaleSoul(40);run.buff=1.2;SV.souls+=s;sfx.heal();sfx.soul();soulFx(hero.x,-70,24);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',24);log(`녹슨 부적과 영혼 ${s}을 찾았다. 이번 던전 피해 +20%.`)}else{const n=Math.min(10,run.hp-1);run.hp-=n;sfx.clang();sfx.hit(1);shake=14;blood(hero.x,-70,-1,20,'#8d1210');txt(hero.x,-140,n,'#ff4a3a',36);pose(hero,'hit',60);await wait(400);pose(hero,'idle',250);log(`함정이었다! ${n} 피해.`)}}],['그냥 지나간다','아무 일도 일어나지 않는다',async()=>log('상자를 두고 돌아섰다.')]]],
+ const CH={chest:['낡은 상자가 놓여 있다. 열어 볼까?',[['상자를 연다',`70% 유물(피해 +8%)과 영혼 ${scaleSoul(40)}, 30% 함정`,async()=>{if(Math.random()<.7){const s=scaleSoul(40);run.buff=1.08;SV.souls+=s;sfx.heal();sfx.soul();soulFx(hero.x,-70,24);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',24);log(`녹슨 부적과 영혼 ${s}을 찾았다. 이번 던전 피해 +8%.`)}else{const n=Math.min(10,run.hp-1);run.hp-=n;sfx.clang();sfx.hit(1);shake=14;blood(hero.x,-70,-1,20,'#8d1210');txt(hero.x,-140,n,'#ff4a3a',36);pose(hero,'hit',60);await wait(400);pose(hero,'idle',250);log(`함정이었다! ${n} 피해.`)}}],['그냥 지나간다','아무 일도 일어나지 않는다',async()=>log('상자를 두고 돌아섰다.')]]],
  camp:['쉼터다. 두 가지를 할 수 있다.',[['상처를 돌본다','체력 +30',async()=>{const n=Math.min(30,MH()-run.hp);run.hp+=n;sfx.heal();txt(hero.x,-150,'+'+n,'#ff8a6a',30);log('상처를 지졌다.')}],['불을 바라본다','스트레스 −12',async()=>{sfx.heal();await addStress(-12);log('마음이 조금 가라앉았다.')}],['칼을 간다','다음 전투 치명타 확률 +10%',async()=>{run.sharp=true;sfx.clang(.5);sparks(hero.x+30,-60,24);txt(hero.x,-150,'치명타 +10%','#ffe6a0',24);log('칼날이 불빛을 머금었다.')}]]],
- cart:['수레 안에서 굳은 피가 반짝인다.',[['영혼을 뒤진다',`60% 영혼 ${scaleSoul(70)}, 40% 무너져 피해 15`,async()=>{if(Math.random()<.6){const s=scaleSoul(70);SV.souls+=s;sfx.soul();soulFx(hero.x,-70,26);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',26);log(`광부의 품삯 주머니에서 영혼이 쏟아졌다. 영혼 +${s}.`)}else{const n=Math.min(15,run.hp-1);run.hp-=n;sfx.hit(1.2);shake=20;sparks(hero.x+20,-60,30);txt(hero.x,-140,n,'#ff4a3a',36);pose(hero,'hit',60);await wait(400);log(`받침대가 부러졌다. ${n} 피해.`)}}],['붉은 광석을 챙긴다','이번 던전 피해 +15%, 스트레스 +4',async()=>{run.buff=(run.buff||1)*1.15;sfx.clang(.6);txt(hero.x+20,-120,'피해 +15%','#ffe6a0',24);await addStress(4);log('손바닥이 욱신거린다. 피가 피를 알아본다.')}]]],
+ cart:['수레 안에서 굳은 피가 반짝인다.',[['영혼을 뒤진다',`60% 영혼 ${scaleSoul(70)}, 40% 무너져 피해 15`,async()=>{if(Math.random()<.6){const s=scaleSoul(70);SV.souls+=s;sfx.soul();soulFx(hero.x,-70,26);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',26);log(`광부의 품삯 주머니에서 영혼이 쏟아졌다. 영혼 +${s}.`)}else{const n=Math.min(15,run.hp-1);run.hp-=n;sfx.hit(1.2);shake=20;sparks(hero.x+20,-60,30);txt(hero.x,-140,n,'#ff4a3a',36);pose(hero,'hit',60);await wait(400);log(`받침대가 부러졌다. ${n} 피해.`)}}],['붉은 광석을 챙긴다','이번 던전 피해 +10%, 스트레스 +4',async()=>{run.buff=(run.buff||1)*1.10;sfx.clang(.6);txt(hero.x+20,-120,'피해 +10%','#ffe6a0',24);await addStress(4);log('손바닥이 욱신거린다. 피가 피를 알아본다.')}]]],
  cage:['철창 안에 사람들이 있다. 아직 살아 있다.',[['자물쇠를 부순다',`체력 −12, 스트레스 −18, 영혼 +${scaleSoul(40)}`,async()=>{const n=Math.min(12,run.hp-1),s=scaleSoul(40);run.hp-=n;pose(hero,'exS',120);sfx.clang(1.3);sfx.hit(.9);shake=16;sparks(hero.x+60,-60,40);await wait(350);SV.souls+=s;sfx.soul();soulFx(hero.x+40,-70,24);txt(hero.x+20,-150,`영혼 +${s}`,'#ffd98a',24);await addStress(-18);sfx.heal();log(`“고맙소, 수호자님.” 오랜만에 듣는 이름이었다. 영혼 +${s}.`)}],['지나친다','스트레스 +8',async()=>{sfx.heart();await addStress(8);log('방패를 든 팔이 더 심하게 떨린다.')}]]],
- vein:['벽이 심장처럼 뛴다.',[['한 번 더 마신다','체력 +40, 이번 던전 피해 +25%, 스트레스 +10',async()=>{const n=Math.min(40,MH()-run.hp);run.hp+=n;run.buff=(run.buff||1)*1.25;sfx.heart();sfx.charge();flashC='#7a0008';flash=1;shake=14;txt(hero.x+30,-110,'피해 +25%','#ff4a3a',26);await addStress(10);log('익숙한 맛이다. 그것이 가장 두려웠다.')}],['광맥을 부순다',`스트레스 −10, 영혼 +${scaleSoul(30)}`,async()=>{const s=scaleSoul(30);pose(hero,'exS',120);sfx.hit(1.4);sfx.clang(.8);shake=20;blood(240,-50,1,40,'#a3140f');await wait(300);SV.souls+=s;sfx.soul();soulFx(240,-60,26);txt(240,-130,`영혼 +${s}`,'#ffd98a',24);await addStress(-10);bars();save();log(`산이 신음했다. 맥박이 멎었다. 핏빛 광맥에서 영혼 +${s}.`)}]]],
- altar:['제단이 그의 피를 알아본다.',[['피를 바친다','체력 −10, 이번 던전 피해 +25%',async()=>{const n=Math.min(10,run.hp-1);run.hp-=n;run.buff=(run.buff||1)*1.25;sfx.flesh();sfx.charge();flashC='#7a0008';flash=.8;blood(hero.x+20,-70,1,18,'#8d1210');txt(hero.x,-150,'피해 +25%','#ff4a3a',24);log('칼날이 뜨거워진다.')}],['기도한다',`스트레스 −8, 영혼 +${scaleSoul(10)}`,async()=>{const s=scaleSoul(10);sfx.bell();SV.souls+=s;soulFx(hero.x,-70,22);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',22);await addStress(-8);bars();save();log(`침묵 속에서 숨을 골랐다. 제단 아래 영혼 ${s}이 빛났다.`)}]]]}[room.t];
+ vein:['벽이 심장처럼 뛴다.',[['한 번 더 마신다','체력 +40, 이번 던전 피해 +10%, 스트레스 +10',async()=>{const n=Math.min(40,MH()-run.hp);run.hp+=n;run.buff=(run.buff||1)*1.10;sfx.heart();sfx.charge();flashC='#7a0008';flash=1;shake=14;txt(hero.x+30,-110,'피해 +10%','#ff4a3a',26);await addStress(10);log('익숙한 맛이다. 그것이 가장 두려웠다.')}],['광맥을 부순다',`스트레스 −10, 영혼 +${scaleSoul(30)}`,async()=>{const s=scaleSoul(30);pose(hero,'exS',120);sfx.hit(1.4);sfx.clang(.8);shake=20;blood(240,-50,1,40,'#a3140f');await wait(300);SV.souls+=s;sfx.soul();soulFx(240,-60,26);txt(240,-130,`영혼 +${s}`,'#ffd98a',24);await addStress(-10);bars();save();log(`산이 신음했다. 맥박이 멎었다. 핏빛 광맥에서 영혼 +${s}.`)}]]],
+ altar:['제단이 그의 피를 알아본다.',[['피를 바친다','체력 −10, 이번 던전 피해 +10%',async()=>{const n=Math.min(10,run.hp-1);run.hp-=n;run.buff=(run.buff||1)*1.10;sfx.flesh();sfx.charge();flashC='#7a0008';flash=.8;blood(hero.x+20,-70,1,18,'#8d1210');txt(hero.x,-150,'피해 +10%','#ff4a3a',24);log('칼날이 뜨거워진다.')}],['기도한다',`스트레스 −8, 영혼 +${scaleSoul(10)}`,async()=>{const s=scaleSoul(10);sfx.bell();SV.souls+=s;soulFx(hero.x,-70,22);txt(hero.x,-150,`영혼 +${s}`,'#ffd98a',22);await addStress(-8);bars();save();log(`침묵 속에서 숨을 골랐다. 제단 아래 영혼 ${s}이 빛났다.`)}]]]}[room.t];
  if(!CH){run.done.push(run.at);return showMap()}
  ui();log(CH[0]);let acts=room.t==='camp'?2:1;const w=$('choice');w.hidden=false;w.innerHTML=CH[1].map((o,i)=>`<button class="ch" data-i="${i}"><div><b>${o[0]}</b><span>${o[1]}</span></div></button>`).join('');
  w.onclick=async e=>{const b=e.target.closest('.ch');if(!b||busy||b.disabled)return;busy=true;audioInit();const o=CH[1][+b.dataset.i];pose(hero,'kneel',250);await wait(380);await o[2]();bars();pose(hero,'idle',300);if(--acts>0){b.disabled=true;await wait(300);busy=false;return}run.done.push(run.at);SV.run=run;save();await wait(500);busy=false;const t=$('log').textContent;showMap();log(t)}}
