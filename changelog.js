@@ -15,6 +15,14 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
+      version: '1.3.1',
+      date: '2026-12-31',
+      title: '스토리 동료 수 조정 (12명 → 7명)',
+      items: [
+        '오프닝 · 납골당의 왕 · 붉은 기수 대사의 동료 수를 12명에서 7명으로 조정 (7 → 6 → 5 카운트다운 정비)',
+      ],
+    },
+    {
       version: '1.3.0',
       date: '2026-12-31',
       entries: [
