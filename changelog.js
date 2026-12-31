@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.0.0',
+      version: '1.0.1',
       date: '2026-12-31',
       entries: [
+        {
+          version: '1.0.1',
+          date: '2026-12-31',
+          title: '처형 · 출혈 소모 밸런스 패치',
+          items: [
+            '출혈 상태의 적에게 처형 사용 시 출혈 배율 피해를 입힌 뒤 출혈이 소모되어 사라짐',
+          ],
+        },
         {
           version: '1.0.0',
           date: '2026-12-31',
