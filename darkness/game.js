@@ -495,10 +495,10 @@ const log=t=>$('log').textContent=t;
 const mid=a=>-SKIN[a.k].h*a.s*.55;
 function bars(){const gb=$('gbadge');if(gb){const bt=mode==='dun';gb.hidden=!bt;if(bt)gb.innerHTML=`<span class="gbi">검</span> Lv.${U().atk}<i>·</i><span class="gbi def">방</span> Lv.${aLv()}`}
  const h=run?run.hp:SV.hp;$('hpt').textContent=`${h} / ${MH()}`;$('hpb').style.transform=`scaleX(${h/MH()})`;$('souls').textContent=SV.souls;$('stt').textContent=`${SV.stress.toFixed(1)} / ${SM()}`;$('stb').style.transform=`scaleX(${SV.stress/SM()})`;$('stl').textContent=SV.desp?'절망 상태':'스트레스';$('bars').classList.toggle('desp',SV.desp);$('hpl').textContent=run&&run.bleed>0?`체력 · 출혈 ${run.bleed}턴`:'체력'}
-// 스트레스: 최대치에 닿으면 절망, 체력 절반
+// 스트레스: 최대치에 닿을 때마다 최대 체력 50% 피해 + 스트레스 절반 감소 (반복)
 async function addStress(v,show=true){if(v>0)v=Math.round(v*(1-SRED())*10)/10;SV.stress=Math.max(0,Math.min(SM(),SV.stress+v));if(show&&hero&&v){if(v>0)stressLabel(hero.x+hero.dx,-174,v);else txt(hero.x+hero.dx,-150,'−'+Math.abs(v),'#ffe6a0',20)}
- if(SV.desp&&SV.stress<=SM()/2){SV.desp=false;log('절망에서 벗어났다.')}bars();save();
- if(run&&!SV.desp&&SV.stress>=SM()){SV.desp=true;const cut=Math.ceil(run.hp*RULE.despairCut);run.hp=Math.max(1,run.hp-cut);focus=[hero];tw(cam,{x:hero.x+20,z:1.7},260);foc=1;sfx.heart();pose(hero,'kneel',300);await wait(520);sfx.heart();sfx.shriek();flashC='#7a0008';flash=1;shake=calm?3:16;banner('절망',true);txt(hero.x+62,-70,'−'+cut,'#e8392f',34,1300);bars();log('“나는 구원받지 못한다.” 체력이 절반으로 줄었다.');await wait(1300);foc=0;focus=[];tw(cam,{x:185,z:1},300);pose(hero,idleOf(hero),300);await wait(300);save()}}
+ if(SV.desp&&SV.stress<=SM()/2)SV.desp=false;bars();save();
+ if(run&&SV.stress>=SM()){const cut=Math.round(MH()*0.5);run.hp=Math.max(0,run.hp-cut);SV.stress=Math.round((SM()*0.5)*10)/10;SV.desp=false;focus=[hero];tw(cam,{x:hero.x+20,z:1.7},260);foc=1;sfx.heart();pose(hero,'kneel',300);await wait(520);sfx.heart();sfx.shriek();flashC='#7a0008';flash=1;shake=calm?3:18;banner('공황!',true);txt(hero.x+62,-70,'−'+cut,'#e8392f',36,1300);txt(hero.x+42,-120,'스트레스 절반','#ffe6a0',20,1200);bars();log(`스트레스가 한계를 넘었다! 최대 체력 50%(−${cut}) 피해 · 스트레스 절반 감소.`);await wait(1300);foc=0;focus=[];tw(cam,{x:185,z:1},300);pose(hero,idleOf(hero),300);await wait(240);save();if(run.hp<=0&&!foes.length)await lose()}}
 // 타격감: 정지, 붉은 화면, 흔들림, 피
 function strike(a,b,n,o={}){if(o.exec){camZ=Math.max(camZ,1.095);critVig=Math.max(critVig,1);hitstop(95)}else if(o.crit){camZ=Math.max(camZ,1.05);critVig=Math.max(critVig,.72);hitstop(72)}
  const big=o.big,dir=a.x+a.dx<b.x+b.dx?1:-1,x=b.x+b.dx,y=mid(b);stop=big?190:95;if(big&&!calm){impact=1}flashC=big?'#fff':'#ffd9c0';flash=big?.45:.5;shake=calm?3:big?26:14;
