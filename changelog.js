@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.6.4',
+      version: '1.6.5',
       date: '2027-01-01',
       entries: [
+        {
+          version: '1.6.5',
+          date: '2027-01-01',
+          title: '적 연타(방패 파괴) 발동 확률 20% → 25%',
+          items: [
+            '보스 및 검은 성 적의 2연타(방패 무시 · 반격 초기화) 발동 확률을 20%에서 25%로 상향'
+          ]
+        },
         {
           version: '1.6.4',
           date: '2027-01-01',
