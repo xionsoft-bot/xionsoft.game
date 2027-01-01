@@ -562,7 +562,7 @@ function endPanel(h,p){ui();$('skills').hidden=true;$('info').hidden=false;log('
 // 정복한 던전(SV.cl[dunId]>0)을 다시 돌 때 보스 방에는 보스 대신 잔당(일반 몹)이 나온다.
 const REPEAT_BOSS={0:['ghoul','skel'],1:['hollow','hound'],2:['miner','sapper'],3:['drowned','angler'],4:['ashguard','zealot'],5:['d5a','d5b'],6:['d6a','d6b']};
 const isRepeatDun=()=>(SV.cl[dunId]||0)>0;
-const soulMul=(cl=SV.cl[dunId]||0)=>cl>=5?.1:Math.max(.1,1-cl*.2);
+const soulMul=(cl=SV.cl[dunId]||0)=>cl>=5?.1:Math.max(.1,1-cl*.1);
 const scaleSoul=(n,cl=SV.cl[dunId]||0)=>Math.max(1,Math.round(n*soulMul(cl)));
 const roomEnemies=()=>room&&room.t==='boss'&&isRepeatDun()?(REPEAT_BOSS[dunId]||room.e):room.e;
 const IC={
