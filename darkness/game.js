@@ -3,35 +3,35 @@ const RULE={hp:80,stressMax:40,perTurn:.5,clearHeal:20,despairCut:.5,
  cut:[3,5],bleed:4,bleedTurns:3,exec:[8,12],execMul:2,counter:[6,8],counterCount:1,winHeal:6,relief:8,reliefCd:3,crit:.12};
 // 던전을 정복할 때마다 적이 강해지는 정도 (한 번당, 최대 횟수)
 const GROW=.12,GROWMAX=6;const LV=()=>1+GROW*Math.min(SV.cl[dunId]||0,GROWMAX);
-const FOE={skel:{n:'뼈 병사',g:9,hp:29,atk:[8,10],s:1},cult:{n:'속삭이는 자',g:10,hp:25,atk:[5,8],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:45,atk:[10,14],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:106,atk:[13,18],hv:[27,33],s:1.12},king:{n:'납골당의 왕',g:130,hp:176,atk:[13,17],hv:[29,36],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
+const FOE={skel:{n:'뼈 병사',g:9,hp:29,atk:[8,10],s:1},cult:{n:'속삭이는 자',g:10,hp:25,atk:[5,8],st:[8,12],s:1},ghoul:{n:'굶주린 구울',g:14,hp:45,atk:[10,14],s:1.05},keeper:{n:'묘지기',g:45,lg:78,fg:84,w:70,hp:106,atk:[13,18],hv:[27,33],s:1.12},king:{n:'납골당의 왕',g:130,hp:194,atk:[13,17],hv:[29,36],st:[12,16],s:1.2,sum:'skel',sumT:'왕의 부름에 뼈가 일어선다.',lg:88,fg:96,w:92,hx:26},
  // 붉은 광산. bl=맞으면 출혈할 확률, drain=흡혈, bomb=자폭 피해
- miner:{n:'붉은 광부',g:13,hp:56,atk:[14,20],bl:.4,s:1},slime:{n:'핏물 덩어리',g:14,hp:64,atk:[13,18],drain:1,s:1,hx:20},sapper:{n:'화약꾼',g:15,hp:42,atk:[9,13],bomb:[34,42],s:1},warden:{n:'교단 감독관',g:90,hp:209,atk:[26,33],hv:[46,55],st:[14,20],s:1.12,lg:78,fg:104,w:70,hx:24},bearer:{n:'붉은 기수',g:200,hp:351,atk:[25,33],hv:[53,63],st:[12,18],bl:.5,s:1.16,sum:'slime',sumT:'떨어진 피가 꿈틀거리며 일어선다.',lg:84,fg:104,w:92,hx:26},
+ miner:{n:'붉은 광부',g:13,hp:56,atk:[14,20],bl:.4,s:1},slime:{n:'핏물 덩어리',g:14,hp:64,atk:[13,18],drain:1,s:1,hx:20},sapper:{n:'화약꾼',g:15,hp:42,atk:[9,13],bomb:[34,42],s:1},warden:{n:'교단 감독관',g:90,hp:209,atk:[26,33],hv:[46,55],st:[14,20],s:1.12,lg:78,fg:104,w:70,hx:24},bearer:{n:'붉은 기수',g:200,hp:386,atk:[25,33],hv:[53,63],st:[12,18],bl:.5,s:1.16,sum:'slime',sumT:'떨어진 피가 꿈틀거리며 일어선다.',lg:84,fg:104,w:92,hx:26},
  // 가라앉은 항구. ar=갑각 피해 감소(처형으로 파괴), ai=행동 패턴
  drowned:{n:'익사한 수부',g:20,hp:102,atk:[22,29],bl:.45,s:1.02},
  angler:{n:'심해 초롱꾼',g:24,hp:90,atk:[19,25],st:[14,20],ai:'ang',s:1.02,hx:20},
  barnacle:{n:'따개비 파수병',g:30,hp:157,atk:[26,33],ar:.3,s:1.06,hx:24},
  siren:{n:'안개 울음꾼',g:28,hp:99,atk:[17,23],st:[18,26],ai:'sir',s:1.04,hx:24},
- admiral:{n:'가라앉은 제독',g:320,hp:615,atk:[31,38],hv:[62,76],st:[16,24],s:1.2,sum:'angler',sumT:'안개 속에서 심해 초롱꾼이 기어 나온다.',lg:86,fg:108,w:92,hx:28},
+ admiral:{n:'가라앉은 제독',g:320,hp:677,atk:[31,38],hv:[62,76],st:[16,24],s:1.2,sum:'angler',sumT:'안개 속에서 심해 초롱꾼이 기어 나온다.',lg:86,fg:108,w:92,hx:28},
  // 썩은 숲. bl=맞으면 출혈, ar=갑각/판금 피해 감소(처형으로 파괴)
  hollow:{n:'빈 껍질 망령',g:26,hp:129,atk:[25,33],bl:.35,s:1.02,hx:20},
  spore:{n:'독포자 버섯',g:28,hp:116,atk:[22,28],st:[18,24],ai:'ang',s:1,hx:22},
  hound:{n:'이끼 사냥개',g:30,hp:122,atk:[26,36],bl:.5,s:1.04,hx:20},
  hag:{n:'숲의 노파',g:110,hp:330,atk:[33,42],hv:[59,71],st:[16,22],s:1.12,lg:78,fg:100,w:70,hx:24},
- treant:{n:'고목의 왕',g:380,hp:864,atk:[35,42],hv:[67,81],st:[20,28],bl:.45,s:1.22,sum:'spore',sumT:'뿌리 밑에서 독포자 버섯이 터져 나온다.',lg:88,fg:108,w:92,hx:28},
+ treant:{n:'고목의 왕',g:380,hp:950,atk:[35,42],hv:[67,81],st:[20,28],bl:.45,s:1.22,sum:'spore',sumT:'뿌리 밑에서 독포자 버섯이 터져 나온다.',lg:88,fg:108,w:92,hx:28},
  // 검은 성. ar=판금 피해 감소(처형으로 파괴), drain=흡혈
  ashguard:{n:'잿더미 근위병',g:34,hp:187,atk:[33,44],ar:.25,s:1.06,hx:24},
  bloodpriest:{n:'피의 사제',g:36,hp:172,atk:[32,40],st:[20,28],ai:'ang',drain:1,s:1.02,hx:22},
  zealot:{n:'맹세의 광신도',g:34,hp:179,atk:[35,46],bl:.45,s:1.04,hx:20},
  inquisitor:{n:'교단 심문관',g:150,hp:585,atk:[46,56],hv:[77,95],st:[24,32],s:1.14,lg:78,fg:104,w:74,hx:26},
- archbishop:{n:'대주교 · 성녀의 재',g:520,hp:1210,atk:[41,50],hv:[77,95],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30},
+ archbishop:{n:'대주교 · 성녀의 재',g:520,hp:1331,atk:[41,50],hv:[77,95],st:[24,36],bl:.4,s:1.24,sum:'zealot',sumT:'성좌 뒤에서 맹세의 광신도가 기어 나온다.',lg:90,fg:112,w:96,hx:30},
  // 재의 종탑 (5번째 던전). bl=맞으면 출혈, ai:'ang'=정신 공격 주기, sum=원령 소환
  d5a:{n:'잿빛 망꾼',g:32,hp:154,atk:[29,37],bl:.35,s:1.03,hx:22},
  d5b:{n:'종의 원령',g:34,hp:144,atk:[26,34],st:[20,26],ai:'ang',s:1.02,hx:22},
- boss5:{n:'종지기',g:430,hp:1020,atk:[38,47],hv:[72,87],st:[22,30],bl:.4,s:1.22,sum:'d5b',sumT:'종소리와 함께 원령이 울면서 일어선다.',lg:90,fg:110,w:92,hx:28},
+ boss5:{n:'종지기',g:430,hp:1122,atk:[38,47],hv:[72,87],st:[22,30],bl:.4,s:1.22,sum:'d5b',sumT:'종소리와 함께 원령이 울면서 일어선다.',lg:90,fg:110,w:92,hx:28},
  // 피의 회랑 (6번째 던전). ar=판금 피해 감소(처형으로 파괴), drain=흡혈
  d6a:{n:'핏빛 순례자',g:35,hp:174,atk:[32,43],drain:1,s:1.03,hx:22},
  d6b:{n:'쇠사슬 참회자',g:35,hp:181,atk:[34,44],ar:.22,s:1.05,hx:24},
- boss6:{n:'부러진 검의 성기사',g:470,hp:1089,atk:[39,48],hv:[73,90],st:[24,32],bl:.45,s:1.24,sum:'d6a',sumT:'흘린 피가 순례자를 불러 일으킨다.',lg:90,fg:112,w:96,hx:30}};
+ boss6:{n:'부러진 검의 성기사',g:470,hp:1198,atk:[39,48],hv:[73,90],st:[24,32],bl:.45,s:1.24,sum:'d6a',sumT:'흘린 피가 순례자를 불러 일으킨다.',lg:90,fg:112,w:96,hx:30}};
 const HB=4,BOOM=22;
 // 물약(영혼으로 구매). g=영혼 가격
 // 연금술소 정제 수치(실시간 반영): SV.up.alchHp/alchSt/alchRg
@@ -511,7 +511,8 @@ function boom(x,y){sfx.boom();stop=170;if(!calm)impact=1;flashC='#ffd28a';flash=
 function die(f){if(f.dead)return;f.dead=true;if(f.it&&(f.it.k==='bomb')&&!f.used){f.used=1;boom(f.x+f.dx,-50);const o=alive();o.forEach(q=>{const n=Math.round(BOOM*LV());q.hp=Math.max(0,q.hp-n);txt(q.x,mid(q)-46,n,'#ff8a2c',34,1200);pose(q,SKIN[q.k].hitP||'hit',60);if(q.hp<=0)die(q);else setTimeout(()=>!q.dead&&pose(q,idleOf(q),300),420)});if(o.length)wait(520).then(()=>log(`화약이 터져 옆의 적까지 휩쓸었다! ${Math.round(BOOM*LV())} 피해.`))}f.show=false;sfx.hit(.7);SKIN[f.k].blood==='#cbbd9b'&&sfx.bones();blood(f.x+f.dx,mid(f),1,30,SKIN[f.k].blood);pose(f,'down',380,'i');tw(f,{al:0},900,'i').then(()=>foes=foes.filter(q=>q!==f));if(target===f)target=foes.find(q=>!q.dead)||null;
  const sg=scaleSoul(FOE[f.k].g);SV.souls+=sg;sfx.soul();txt(f.x+f.dx,mid(f)-84,`영혼 +${sg}`,'#ffd98a',22,1350);soulFx(f.x+f.dx,mid(f)-10,26);bars();save()}
 async function back(...as){if(hero)hero.spr=null;for(const a of as)if(!a.dead){pose(a,idleOf(a),260,'io');tw(a,{dx:0,y:0,wind:0},260,'io')}tw(cam,{x:185,z:1},280,'io');const o={v:foc};tw(o,{v:0},200);foc=0;await wait(280);focus=[]}
-function hurt(f,n){f.hp=Math.max(0,f.hp-n);if(f.hp<=0)die(f)}
+const isBoss=f=>!!(f&&FOE[f.k]&&FOE[f.k].sum);
+function hurt(f,n){if(f.dead||f.hp<=0)return;if(isBoss(f)&&Math.random()<.2){const hl=Math.max(1,Math.round(f.max*.1));f.hp=Math.min(f.max,f.hp+hl);sfx.clang(1.1);rippleFx(f.x+f.dx,mid(f),58);txt(f.x+f.dx,mid(f)-68,`막기! +${hl}`,'#ffd98a',26,1250);callout(f.x+f.dx,mid(f)-112,'보스 막기!!','#ffe680',34,1200);log(`${FOE[f.k].n}이(가) 공격을 막아냈다! 피해 0 · 체력 +${hl}(10%) 회복.`);return}f.hp=Math.max(0,f.hp-n);if(f.hp<=0)die(f)}
 // ===== 전사 스킬 =====
 const pow=(r,t,am=1)=>{let n=(RI(r)+Math.round(ATK()*am))*(run.buff||1)*(run.zeal||1)*(run.weak>0?.85:1),cr=Math.random()<CRIT()+(run.sharp?.1:0);if(t&&t.max>=60)n*=1+U().pierce*.06;if(t&&t.ar&&!t.broken)n=Math.max(1,Math.round(n*(1-t.ar)));if(cr)n*=CRITM();run.zeal=1;return[Math.round(n),cr]};
 async function lunge(t,W,ms=230){focus=[hero,t];foc=1;const gap=FOE[t.k].lg||66;tw(cam,{x:t.x-gap*.45,z:1.42},ms+60,'o');pose(hero,W,ms,'o');hero.wind=0;tw(hero,{dx:t.x-gap-hero.x,wind:34},ms+40,'io');sfx.stepf()}
@@ -545,7 +546,9 @@ async function foeTurn(){for(const f of alive()){if(run.hp<=0)return;if(f.dead)c
   if(q.k==='bomb'){focus=[f,hero];foc=1;tw(cam,{x:hero.x+36,z:1.35},300);sfx.fuse();pose(f,'saS',260);tw(f,{dx:hero.x+46-f.x},420,'i');await wait(520);f.used=1;boom(hero.x+34,-50);let n=q.v;const awk=tryAwkGuard();if(awk)n=0;else if(run.brace>0)n=Math.max(1,Math.round(n*(1-CRYD()/100)));if(awk){if(run.guard>0)run.guard--;heroSpr('knight_guard');pose(hero,'block',50);rippleFx(hero.x+34,-58,72)}else if(run.guard>0){n=Math.max(1,Math.round(n*GUARDT()));run.guard--;heroSpr('knight_guard');pose(hero,'block',50);sfx.clang(1.2);rippleFx(hero.x+34,-58,72);log(`방패로 폭발을 막았다. ${n} 피해.`)}else{pose(hero,'hit',50);log(`폭발에 휩쓸렸다. ${n} 피해.`)}run.hp=Math.max(0,run.hp-n);tw(hero,{dx:-26},140);if(!awk)txt(hero.x,-140,n,'#ff4a3a',46,1200);bars();f.hp=0;die(f);await wait(800);if(run.hp<=0){foc=0;focus=[];return}await back(hero);continue}
   if(q.k==='st'){focus=[f,hero];foc=1;tw(cam,{x:195,z:1.12},240);pose(f,'cast',240);await wait(330);sfx.howl();const sx=f.x-26,sy=-104,tx=Math.min(hero.x+hero.dx-8,f.x-116),ty=-80;fx.push({t:'wave',x:sx,y:sy,tx,ty,c:'#b9a5f0',a:0,d:1000});callout((f.x+hero.x)/2+8,-232,'도발!!','#f3e8ff',40,1150);await wait(380);pose(hero,'hit',90);shake=calm?2:9;flashC='#5b3f9a';flash=.2;vig=1;dreadFx(hero.x+hero.dx,-126);if(f.k==='siren'){run.weak=2;log(`${nm}의 울음이 뼛속을 갉아먹는다. 잠시 공격이 약해진다. 스트레스 +${q.v}`)}else{log(`${nm}의 속삭임이 머릿속을 긁는다. 스트레스 +${q.v}`)}await addStress(q.v);await wait(520);await back(f,hero);continue}
   const hv=q.k==='hv',g=f.k==='ghoul',gap=FOE[f.k].fg||64,ap=SKIN[f.k].ap||(g?['gW','gS']:['eW','eS']);focus=[f,hero];foc=1;tw(cam,{x:hero.x+gap*.5,z:1.4},260);pose(f,ap[0],240);g?sfx.growl():sfx.stepf();tw(f,{dx:hero.x+gap-f.x},270,'io');await wait(hv?620:360);sfx.eSwing(f.k,hv?.55:.85);pose(f,ap[1],80,'i');tw(f,{dx:hero.x+gap-12-f.x},80);await wait(50);arcFx(f.x+f.dx-10,-74*f.s,(hv?104:76)*f.s,-2.4,.7,hv?'#e8392f':'#b89',-1,hv?1.4:1);if(g)arcFx(f.x+f.dx-18,-60,60,-2.2,.9,'#e8392f',-1,.7);await wait(30);
-  if(run.guard>0){let n=Math.max(1,Math.round(q.v*GUARDT()));const awk=tryAwkGuard();if(awk)n=0;else if(run.brace>0)n=Math.max(1,Math.round(n*(1-CRYD()/100)));run.hp=Math.max(0,run.hp-n);stop=110;sfx.clang(1.2);sfx.hit(.6);shake=calm?3:hv?22:14;sparks(hero.x+38,-72,34);burst(hero.x+38,-72,54,'#ffe6a0',10);rippleFx(hero.x+38,-72,68);heroSpr('knight_guard');pose(hero,'block',50);tw(hero,{dx:-14},110);if(!awk)txt(hero.x-4,-130,n,'#c8ced4',28);bars();await wait(190);
+  const dblHit=isBoss(f)&&Math.random()<.2;
+  if(dblHit){callout((f.x+hero.x)/2+8,-210,'연타!! 방패 무시','#ff6a5a',36,1200);for(let hi=0;hi<2;hi++){if(run.hp<=0)break;let n=q.v;if(run.brace>0)n=Math.max(1,Math.round(n*(1-CRYD()/100)));run.hp=Math.max(0,run.hp-n);const bl=Math.random()<(FOE[f.k].bl||0);if(bl)run.bleed=3;strike(f,hero,n,{big:hv||hi===1,tag:`방패 무시 · ${hi+1}타${bl?' · 출혈':''}`});bars();log(`${nm}의 연타 (${hi+1}/2)! 방패 무시 · 반격 불가 · ${n} 피해${bl?', 피가 멎지 않는다':''}.`);if(FOE[f.k].drain){const h=Math.min(n,f.max-f.hp);if(h>0){f.hp+=h;txt(f.x,mid(f)-52,'+'+h,'#ff8a6a',26)}}if(hi===0&&run.hp>0){await wait(340);sfx.eSwing(f.k,.7);pose(f,ap[1],80,'i');await wait(55);arcFx(f.x+f.dx-10,-74*f.s,(hv?104:76)*f.s,-2.4,.7,'#ff4a3a',-1,1.3)}else await wait(hv?620:430)}}
+  else if(run.guard>0){let n=Math.max(1,Math.round(q.v*GUARDT()));const awk=tryAwkGuard();if(awk)n=0;else if(run.brace>0)n=Math.max(1,Math.round(n*(1-CRYD()/100)));run.hp=Math.max(0,run.hp-n);stop=110;sfx.clang(1.2);sfx.hit(.6);shake=calm?3:hv?22:14;sparks(hero.x+38,-72,34);burst(hero.x+38,-72,54,'#ffe6a0',10);rippleFx(hero.x+38,-72,68);heroSpr('knight_guard');pose(hero,'block',50);tw(hero,{dx:-14},110);if(!awk)txt(hero.x-4,-130,n,'#c8ced4',28);bars();await wait(190);
    if(run.hp>0){run.guard--;if(Math.random()<CTRC()){sfx.swing(1.2);heroSpr('knight_atk');pose(hero,'bash',80,'i');tw(hero,{dx:12},80);await wait(85);sfx.slice();let[k,cr]=pow(RULE.counter.map(v=>v+CTRB()),f);strike(hero,f,k,{big:hv||cr,crit:cr,tag:'반격!'});arcFx(hero.x+30,-70,64,1.2,-1.2,'#c42a22');log(awk?'완전방어로 흘려내고 '+k+' 되갚았다.':`${n}만 받아내고 ${k} 되갚았다.`);await wait(hv?600:440);hurt(f,k);tryChain(f,k);tryAwkBleed(f)}else{txt(hero.x+10,-152,'반격 실패','#b8b0a8',20,900);log(awk?'완전방어로 흘려냈지만 반격에 실패했다.':`${n}만 받아냈지만 반격에 실패했다.`);await wait(320)}}}
   else if(tryAwkGuard()){heroSpr('knight_guard');pose(hero,'block',50);tw(hero,{dx:-14},110);sfx.hit(.6);shake=calm?3:hv?18:10;bars();await wait(190)}
   else{let n=q.v;if(run.brace>0)n=Math.max(1,Math.round(n*(1-CRYD()/100)));run.hp=Math.max(0,run.hp-n);const bl=Math.random()<(FOE[f.k].bl||0);if(bl)run.bleed=3;strike(f,hero,n,{big:hv,tag:bl?'출혈':''});bars();log(`${nm}의 공격. ${n} 피해${bl?', 피가 멎지 않는다':''}.`);if(FOE[f.k].drain){const h=Math.min(n,f.max-f.hp);if(h>0){f.hp+=h;txt(f.x,mid(f)-52,'+'+h,'#ff8a6a',26);log(`${nm}이(가) 피를 빨아 ${h} 회복했다.`)}}await wait(hv?620:430)}
