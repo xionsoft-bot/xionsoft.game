@@ -8,16 +8,25 @@
    · order 는 '전체' 탭과 탭 순서입니다. (최신 게임이 먼저)
    ───────────────────────────────────────────────────────────── */
 window.XIONSOFT_CHANGELOG = {
-  updatedAt: '2027-01-01',
+  updatedAt: '2027-01-02',
   order: ['darkness', 'galaxy', 'four-knights'],
   games: {
     darkness: {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.6.6',
-      date: '2027-01-01',
+      version: '1.6.7',
+      date: '2027-01-02',
       entries: [
+        {
+          version: '1.6.7',
+          date: '2027-01-02',
+          title: '던전 지도 빠른 이동 · 전투 텍스트 겹침 방지',
+          items: [
+            '이미 다녀온 방은 중간에 멈추지 않고 한 번에 지나쳐 목표 방으로 바로 이동',
+            '데미지 · 회복 · 각성 문구가 동시에 뜰 때 위아래로 자동 간격을 벌려 겹침 방지'
+          ]
+        },
         {
           version: '1.6.6',
           date: '2027-01-01',

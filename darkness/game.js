@@ -460,9 +460,10 @@ function foeHud(a){if(a.dead)return;const w=FOE[a.k].w||50,x=a.x-w/2,y=15;
   L('M0,-8 V7',INK,4.4);L('M0,-8 V7','#ffb14d',2);L('M-5.5,-2 L0,-8 L5.5,-2',INK,4.4);L('M-5.5,-2 L0,-8 L5.5,-2','#ffb14d',2)}
  c.font='600 12px "IBM Plex Sans KR",sans-serif';c.fillStyle='#e2d6bd';c.textAlign='left';c.fillText(q.k==='chg'||q.k==='fuse'?'!':q.v,q.v>9?9:12,4.5);c.restore()}
 // ===== 효과 =====
-function txt(x,y,v,col='#fff',s=26,d=1000){texts.push({x,y,v,c:col,s,d,a:0})}
-function callout(x,y,v,col='#f3e8ff',s=40,d=1150){texts.push({x,y,v,c:col,s,d,a:0,st:'call'})}
-function stressLabel(x,y,v){texts.push({x,y,v:'스트레스 +'+v,c:'#f3e8ff',s:28,d:1300,a:0,st:'stress'})}
+function _spreadTxt(x,y,s,st){const gap=st==='call'?s*1.12:s*1.08;for(let k=0;k<8;k++){let hit=false;for(const o of texts){if(o.a>o.d*.78)continue;const minX=Math.max(46,(String(o.v).length+String(s>0?st==='call'?3:1:1).length)*8);if(Math.abs(o.x-x)<Math.max(minX,s*2.6)&&Math.abs(o.y-y)<gap){hit=true;break}}if(!hit)break;y-=gap}return y}
+function txt(x,y,v,col='#fff',s=26,d=1000){y=_spreadTxt(x,y,s);texts.push({x,y,v,c:col,s,d,a:0})}
+function callout(x,y,v,col='#f3e8ff',s=40,d=1150){y=_spreadTxt(x,y,s,'call');texts.push({x,y,v,c:col,s,d,a:0,st:'call'})}
+function stressLabel(x,y,v){y=_spreadTxt(x,y,28,'stress');texts.push({x,y,v:'스트레스 +'+v,c:'#f3e8ff',s:28,d:1300,a:0,st:'stress'})}
 // ===== 효과 (고해상도 벡터) =====
 const INKC='#0a0506',BONEC='#f2e6c8',AMBERC='#d9a23c';
 function _rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
@@ -561,7 +562,7 @@ async function winFight(){await wait(700);if(hero)hero.spr=null;foes=[];target=n
  if(room&&room.t==='boss')return clearRun();sfx.heal();run.hp=Math.min(MH(),run.hp+RULE.winHeal);txt(hero.x,-150,'+'+RULE.winHeal,'#ff8a6a',26);const msg=`적을 모두 쓰러뜨렸다. 정리 보상 영혼 +${gd}, 체력 +${RULE.winHeal}.`;mood='dungeon';busy=false;SV.run=run;save();showMap();log(msg)}
 async function lose(){if(hero)hero.spr=null;pose(hero,'down',600,'i');sfx.lose();tw(cam,{x:hero.x,z:1.5},800);SV.stress=Math.min(SV.stress,20);SV.desp=false;SV.run=null;SV.hp=Math.round(MH()*.3);save();banner('쓰러졌다',true);await wait(1700);mode='dun';endPanel('전사가 쓰러졌다',`${run.turns}턴을 버텼습니다. 그래도 팔은 방패를 놓지 않았습니다. 마을 사람들이 끌어냈고, 모은 영혼은 그대로입니다.`)}
 async function clearRun(){mood='';sfx.win();pose(hero,'roar',300);tw(cam,{x:hero.x+40,z:1.4},600);const b=SV.stress;const prevCl=SV.cl[dunId]||0;const isRepeat=prevCl>0;const pct=Math.round(soulMul(prevCl)*100);SV.clears++;SV.cl[dunId]=prevCl+1;SV.run=null;SV.hp=run.hp;const bonus=isRepeat?scaleSoul(DG[dunId].bonus||100,prevCl):Math.round((DG[dunId].bonus||100)*1.3);SV.souls+=bonus;sfx.soul();txt(hero.x+96,-128,`${isRepeat?'잔당 보상':'정복 보상'} 영혼 +${bonus}`,'#ffd98a',26,1800);soulFx(hero.x+96,-80,30);bars();save();banner(isRepeat?'잔당 소탕':'던전 정복');await addStress(-RULE.clearHeal);await wait(1500);const ek='sawEnd'+(dunId||'');if(!SV[ek]&&!isRepeat){await new Promise(r=>tell('end'+(dunId||''),r));SV[ek]=true;save();mode='dun';$('top').hidden=false;mood=''}endPanel(isRepeat?'잔당을 소탕했다':DG[dunId].win,isRepeat?`${run.turns}턴 만에 잔당을 소탕했다. 스트레스 ${b.toFixed(1)} → ${SV.stress.toFixed(1)} · 재클리어 보상 영혼 +${bonus} (${pct}%)`:`${run.turns}턴 만에 ${DG[dunId].wt} 스트레스 ${b.toFixed(1)} → ${SV.stress.toFixed(1)} · 정복 보상 영혼 +${bonus}`)}
-function endPanel(h,p){ui();$('skills').hidden=true;$('info').hidden=false;log('');$('info').innerHTML=`<h2>${h}</h2><p>${p}</p><div style="display:grid;gap:8px;margin-top:8px"><button class="go" id="home" style="width:100%">마을로 돌아가기</button><a href="../" class="go" style="display:flex;align-items:center;justify-content:center;width:100%;background:#231b1d;border:2px solid #000;box-shadow:0 0 0 1px #59463b;color:#d6c7b2;text-decoration:none">← XIONSOFT 로비</a></div>`;$('home').onclick=toTown}
+function endPanel(h,p){ui();$('skills').hidden=true;$('info').hidden=false;log('');$('info').innerHTML=`<h2>${h}</h2><p>${p}</p><button class="go" id="home">마을로 돌아가기</button>`;$('home').onclick=toTown}
 // ===== 던전 이동 =====
 // 정복한 던전(SV.cl[dunId]>0)을 다시 돌 때 보스 방에는 보스 대신 잔당(일반 몹)이 나온다.
 const REPEAT_BOSS={0:['ghoul','skel'],1:['hollow','hound'],2:['miner','sapper'],3:['drowned','angler'],4:['ashguard','zealot'],5:['d5a','d5b'],6:['d6a','d6b']};
@@ -602,7 +603,8 @@ function showMap(){ui();const m=$('dmap');m.hidden=false;const ok=adj(run.at),px
  const adjSet=new Set();LINK.forEach(([a,b])=>{if(visited.has(a)&&!visited.has(b))adjSet.add(b);if(visited.has(b)&&!visited.has(a))adjSet.add(a)});
  // v1.5.3: 예지의 물약으로 미리 비춘 방(run.seen) — 방문 전에도 실제 방 종류를 청록 점선으로 보여 준다
  const seenF=new Set(Array.isArray(run.seen)?run.seen:[]);const hasRev=ROOM.some((_,i)=>!visited.has(i)&&seenF.has(i));
- const reach=new Set(ok);
+ // v1.6.7: 이미 방문한 방(visited)은 한 번에 지나쳐 갈 수 있도록 BFS로 도달 가능한 모든 방을 활성화
+ const reach=new Set();{const q=[run.at],seenB=new Set([run.at]);while(q.length){const cur=q.shift();for(const nb of adj(cur)){if(seenB.has(nb))continue;seenB.add(nb);reach.add(nb);if(visited.has(nb))q.push(nb)}}}
  const oct=r=>`M${-r*.5} ${-r} L${r*.5} ${-r} L${r} ${-r*.5} L${r} ${r*.5} L${r*.5} ${r} L${-r*.5} ${r} L${-r} ${r*.5} L${-r} ${-r*.5}Z`;
  // 통로는 한쪽 끝이라도 방문한 방과 이어질 때만 표시 (미탐험↔미탐험 연결은 누설하지 않음)
  const edge=LINK.filter(([a,b])=>visited.has(a)||visited.has(b)||(seenF.has(a)&&seenF.has(b))).map(([a,b])=>{const[x1,y1]=px(a),[x2,y2]=px(b),d=`M${x1} ${y1} L${x2} ${y2}`,va=visited.has(a),vb=visited.has(b),dk=va&&vb,fv=!dk&&(va?seenF.has(b):seenF.has(a));
