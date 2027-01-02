@@ -250,18 +250,21 @@ async function flush(){
   inflight=true;let bad=false;
   try{
     if(pendingPlan){
-      const v=planVer,snap=JSON.stringify(cfg),ss=JSON.stringify(settings);
-      await cloudPost({type:'savePlan',plan:cfg,settings});
-      if(planVer===v&&JSON.stringify(cfg)===snap&&JSON.stringify(settings)===ss)pendingPlan=false;
+      try{
+        const v=planVer,snap=JSON.stringify(cfg),ss=JSON.stringify(settings);
+        await cloudPost({type:'savePlan',plan:cfg,settings});
+        if(planVer===v&&JSON.stringify(cfg)===snap&&JSON.stringify(settings)===ss)pendingPlan=false;
+      }catch(e){bad=true}
     }
     for(const d of Object.keys(pending)){
-      const v=ver[d]||0;
-      await cloudPost({type:'saveDay',date:d,habits:days[d]||{}});
-      if((ver[d]||0)===v)delete pending[d];
+      try{
+        const v=ver[d]||0;
+        await cloudPost({type:'saveDay',date:d,habits:days[d]||{}});
+        if((ver[d]||0)===v)delete pending[d];
+      }catch(e){bad=true;break}
     }
     if(!bad)lastSync=Date.now();
-  }catch(e){bad=true}
-  inflight=false;saveLocal();
+  }finally{inflight=false;saveLocal()}
   if(bad){
     syncErr=true;note('아직 저장하지 못했어요. 이 화면을 켜 두면 다시 저장해 볼게요.');
     clearTimeout(timer);timer=setTimeout(flush,6000);
