@@ -15,9 +15,17 @@ window.XIONSOFT_CHANGELOG = {
       title: '어둠속으로',
       short: '어둠속으로',
       subtitle: '잿더미가 된 맹세',
-      version: '1.6.8',
+      version: '1.6.9',
       date: '2027-01-02',
       entries: [
+        {
+          version: '1.6.9',
+          date: '2027-01-02',
+          title: '스트레스 → 공황수치 용어 전면 변경',
+          items: [
+            '게임 내 HUD·전투 로그·상점·물약·포털 소개의 스트레스 문구를 공황수치로 통일'
+          ]
+        },
         {
           version: '1.6.8',
           date: '2027-01-02',

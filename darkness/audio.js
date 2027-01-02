@@ -208,7 +208,7 @@ const sfx={
   osc('sawtooth',140,196,.8,.22,.06,{lp:1800,a:.16,rv:1,sweep:.3,pan:.2});
   noi('bandpass',520,980,.75,.5,0,{q:1.4,a:.16,rv:1,pan:.1});
   for(const[i,f]of[293,440,587].entries())osc('triangle',f,f,1.3,.16,.42+i*.08,{rv:1,a:.05});return false},
- // 적의 공포 울음(도발!!/스트레스 공격): 실제 괴물 비명 MP3 + 심저음
+ // 적의 공포 울음(도발!!/공황수치 공격): 실제 괴물 비명 MP3 + 심저음
  howl(){if(playSfxBuf('el_howl',1.0,1)){osc('sine',92,40,.5,.5,0,{sweep:.3});return true}
   if(playSfxBuf('howl',1.0,.97)){osc('sine',92,40,.5,.5,0,{sweep:.3});return true}
   osc('sawtooth',1150,380,.95,.24,0,{rv:1,a:.05,lp:3800,dist:1});osc('sawtooth',1223,331,.95,.2,0,{rv:1,a:.07,lp:3600});noi('bandpass',2600,900,.9,.38,0,{q:3,a:.05,rv:1});osc('sine',90,40,.5,.6,0,{sweep:.3});return false},
