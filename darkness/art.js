@@ -175,68 +175,43 @@ function props(k,x,done){if(['cart','cage','vein'].includes(k))return mineProps(
  if(k==='camp'){L('M-24,2 L18,-8 M24,2 L-18,-8',INK,12);L('M-24,2 L18,-8 M24,2 L-18,-8','#5a3a24',7);flame(0,-6,done?.6:1.5)}
  if(k==='altar'){F('M-34,4 L-26,-10 L-26,-40 L26,-40 L26,-10 L34,4Z','#5d5054',3);Sd('M-34,4 L-26,-10 L-26,-40 L-6,-40 L-6,4Z');F('M-34,-40 H34 V-50 H-34Z','#75666a',3);F('M-9,-50 L-13,-104 L0,-122 L13,-104 L9,-50Z','#847477',3);Sd('M-9,-50 L-13,-104 L0,-122 L0,-50Z');F('M0,-100 l6,9 l-6,9 l-6,-9Z',done?'#2a1d20':'#c42a22',2);if(!done){flame(-24,-52,.35);flame(24,-52,.35)}}
  c.restore()}
-// ---------- 월드맵 (세로형 고딕 양피지 지도 · 길(SVG) + 봉인 핀) ----------
+// ---------- 월드맵 (세로형 고딕 양피지 지도 · 판화 이름표) ----------
 // 지도 이미지(bg_worldmap.jpg, 756×1344) 위의 8개 거점 좌표(0~1). DUN 순서는 DG 인덱스와 같다.
 // [0]잊힌 납골당 [1]썩은 숲 [2]붉은 광산 [3]가라앉은 항구 [4]검은 성 [5]재의 종탑 [6]피의 회랑
 const DUN=[{x:.700,y:.757,n:'잊힌 납골당',k:'crypt'},{x:.295,y:.458,n:'썩은 숲',k:'wood'},{x:.330,y:.678,n:'붉은 광산',k:'mine'},{x:.660,y:.572,n:'가라앉은 항구',k:'port'},{x:.500,y:.140,n:'검은 성',k:'castle'},{x:.705,y:.328,n:'재의 종탑',k:'d5'},{x:.295,y:.292,n:'피의 회랑',k:'d6'}];
 const VIL_X=.335,VIL_Y=.895;
 // 진행 순서: 마을(-1) → 납골당(0) → 광산(2) → 항구(3) → 썩은 숲(1) → 재의 종탑(5) → 피의 회랑(6) → 검은 성(4)
 const MAP_CHAIN=[-1,0,2,3,1,5,6,4];
-// 구간별 길 제어점(정규화 좌표) — 지도에 그려진 구불구불한 돌길을 따라 마을에서 검은 성까지 이어진다.
-const WM_SEG=[
- [[.335,.895],[.43,.912],[.52,.928],[.585,.912],[.635,.878],[.62,.845],[.588,.825],[.60,.808],[.617,.802],[.66,.785],[.700,.757]],
- [[.617,.802],[.59,.782],[.562,.752],[.553,.722],[.505,.722],[.445,.716],[.395,.71],[.355,.70],[.330,.678]],
- [[.330,.678],[.36,.655],[.375,.636],[.43,.628],[.49,.622],[.55,.616],[.59,.607],[.625,.593],[.655,.58],[.660,.572]],
- [[.660,.572],[.625,.555],[.595,.538],[.55,.522],[.49,.52],[.43,.527],[.37,.534],[.32,.53],[.295,.505],[.295,.458]],
- [[.295,.458],[.36,.45],[.43,.452],[.49,.446],[.545,.438],[.59,.43],[.62,.418],[.648,.403],[.672,.392],[.69,.37],[.705,.328]],
- [[.705,.328],[.696,.352],[.665,.35],[.635,.34],[.59,.332],[.53,.326],[.47,.32],[.42,.323],[.375,.328],[.33,.318],[.295,.292]],
- [[.295,.292],[.33,.31],[.365,.318],[.39,.30],[.405,.28],[.43,.266],[.475,.257],[.51,.245],[.50,.232],[.46,.222],[.415,.213],[.41,.204],[.45,.197],[.49,.187],[.475,.176],[.46,.163],[.50,.140]]
-];
-const WM_VB=[756,1344];
-function wmD(pts){
- const P=pts.map(p=>[p[0]*WM_VB[0],p[1]*WM_VB[1]]);
- let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
- for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],cc=P[i+1],e=P[Math.min(P.length-1,i+2)];
-  const c1=[b[0]+(cc[0]-a[0])/6,b[1]+(cc[1]-a[1])/6],c2=[cc[0]-(e[0]-b[0])/6,cc[1]-(e[1]-b[1])/6];
-  d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${cc[0].toFixed(1)} ${cc[1].toFixed(1)}`}
- return d}
-// 핀 메달리온 안의 판화 문양(48×48)
-const WM_ICO={
- vil:'<path d="M24 5c3.4 7 11 11 10 21-1 8-5.4 12.6-10 15-4.8-2.4-9.8-6.8-9.8-14 0-3 1.4-5.4 3.2-7.8.4 2.4 1.6 3.6 2.8 4.4C20 17 21 11 24 5Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 29c1.8 2.4 3.2 4 2.8 6.8-.4 2.6-1.6 4-2.8 4.8-1.4-.8-2.6-2.2-3-4.8-.4-2.8 1.2-4.4 3-6.8Z" fill="#2a1008"/><path d="M11 42.5h26" stroke="#0a0506" stroke-width="4.6" stroke-linecap="round"/><path d="M11 42.5h26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
- crypt:'<path d="M9 42V22c0-8.6 6.4-15 15-15s15 6.4 15 15v20Z" fill="currentColor" stroke="#0a0506" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 13v13M18 19h12" stroke="#0a0506" stroke-width="3.2" stroke-linecap="round"/><path d="M19 42V32c0-3 2.2-5 5-5s5 2 5 5v10Z" fill="#0a0506"/>',
- mine:'<path d="M4 42 18 17l6 8 5-13 14 30Z" fill="currentColor" stroke="#0a0506" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 42V32c0-4.4 3-8 7-8s7 3.6 7 8v10Z" fill="#0a0506"/><path d="M27 42l2-11 3 2 2-6 4 15Z" fill="#c42a22" stroke="#0a0506" stroke-width="2" stroke-linejoin="round"/>',
- port:'<path d="M7 33h34l-5.4 8.4H13Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 7v26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M26 10 39 27H26Z" fill="currentColor" stroke="#0a0506" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 44q6-3.6 12 0t12 0 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
- wood:'<path d="M24 43V27M24 31l-9-9M24 27l10-10M17 25l-4-8M31 23l4-8M24 37l-8 6M24 36l8 5M29 17l-2-7M19 20l-3-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
- d5:'<path d="M13 24c0-7 4-12 11-12s11 5 11 12c0 5 .8 8 4 11H9c3.2-3 4-6 4-11Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 12v24" stroke="#0a0506" stroke-width="1.8" opacity=".55"/><circle cx="24" cy="39.5" r="3.6" fill="currentColor" stroke="#0a0506" stroke-width="2.2"/>',
- d6:'<path d="M9 43V21c0-8 6.4-13.6 15-13.6S39 13 39 21v22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M24 10l4.4 6-2 13.6-2.4 3-2.4-3-2-13.6Z" fill="currentColor" stroke="#0a0506" stroke-width="2.2" stroke-linejoin="round"/><path d="M15.6 34h16.8M24 33.6V44" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
- castle:'<path d="M6 43V20l5-2v-7l5 3V9l4 5 4-8 4 8 4-5v5l5-3v7l5 2v23Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 43V34c0-3 2.2-5 5-5s5 2 5 5v9Z" fill="#0a0506"/><path d="M13 30h3v5h-3ZM32 30h3v5h-3Z" fill="#b3211c"/>'
-};
-const WM_FLAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V2" stroke="#0a0506" stroke-width="3.6" stroke-linecap="round"/><path d="M5 22V2" stroke="#e2d6bd" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 3.5 20 6.5l-4.5 4.5L20 15.5 5.5 14Z" fill="#c42a22" stroke="#0a0506" stroke-width="2" stroke-linejoin="round"/></svg>';
-const WM_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#d8c7a4" stroke-width="2.4"/><rect x="4.5" y="10.5" width="15" height="11" rx="2" fill="#5d5044" stroke="#0a0506" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.9" fill="#0a0506"/><path d="M12 16.4v3" stroke="#0a0506" stroke-width="2" stroke-linecap="round"/></svg>';
+// 상단 바(저장·영혼·소리)와 스크림을 피해 이름표가 머무는 안전선(px). #mapfade 높이(48px)+여유.
+const WM_SAFE_TOP=50;
 let wmScroll=0;
-// 지도 위 길(정복=황금/붉은 실선, 도전 가능=맥동하는 밝은 황금/주홍, 잠김=흐린 먹선 점선)과 거점 핀을 그린다. 숫자 없음.
+// 지도 위에는 덧그린 길·원형 문양 없이 거점 이름표만 얹는다(자물쇠·깃발은 CSS ::after/::before 판화 아이콘).
 function wmBuild(lock,won,sel){
- const svg=$('mapsvg'),pins=$('pins');if(!svg||!pins)return;
- let s='';
- WM_SEG.forEach((pts,j)=>{
-  const to=MAP_CHAIN[j+1],d=wmD(pts),st=won(to)?'done':!lock(to)?'open':'lock';
-  if(st==='lock')s+=`<path class="wm-l" d="${d}"/><path class="wm-p st-lock" d="${d}"/>`;
-  else{s+=`<path class="wm-u" d="${d}"/><path class="wm-p st-${st}" d="${d}"/>`;if(st==='open')s+=`<path class="wm-f" d="${d}"/>`}
- });
- svg.innerHTML=s;
- let h=`<button class="wp vil" data-i="t" style="left:${VIL_X*100}%;top:${VIL_Y*100}%" aria-label="재의 마을 — 마을로 이동"><span class="seal"><svg viewBox="0 0 48 48" aria-hidden="true">${WM_ICO.vil}</svg></span><span class="nm">재의 마을</span></button>`;
+ const pins=$('pins');if(!pins)return;
+ let h=`<button class="wp vil" data-i="t" style="left:${VIL_X*100}%;top:${VIL_Y*100}%" aria-label="재의 마을 — 마을로 이동"><span class="nm">재의 마을</span></button>`;
  DUN.forEach((q,i)=>{
   const lk=lock(i),wn=!lk&&won(i),on=i===sel;
-  h+=`<button class="wp ${lk?'lk':wn?'wn':'op'}${on?' sel':''}" data-i="${i}" style="left:${q.x*100}%;top:${q.y*100}%" aria-label="${q.n}${lk?' — 봉인됨':wn?' — 정복 완료':' — 도전 가능'}"><span class="seal"><svg viewBox="0 0 48 48" aria-hidden="true">${WM_ICO[q.k]}</svg>${wn?'<i class="flag">'+WM_FLAG+'</i>':lk?'<i class="lock">'+WM_LOCK+'</i>':''}</span><span class="nm">${q.n}</span></button>`;
+  h+=`<button class="wp ${lk?'lk':wn?'wn':'op'}${on?' sel':''}" data-i="${i}" style="left:${q.x*100}%;top:${q.y*100}%" aria-label="${q.n}${lk?' — 봉인됨':wn?' — 정복 완료':' — 도전 가능'}"><span class="nm">${q.n}</span></button>`;
  });
  pins.innerHTML=h;
 }
 // 월드맵에 들어올 때(wmScroll=1) 선택된 거점이 화면 가운데 오도록 세로 스크롤을 잡는다.
+// 선택 거점을 44% 높이에 두되, 상단 바·스크림 띠에 걸리는 이름표(특히 검은 성)가 있으면 그만큼 덜 스크롤한다.
 function wmReveal(){
  if(!wmScroll)return;wmScroll=0;
- const v=$('mapview'),b=$('pins')&&$('pins').querySelector('.wp.sel');if(!v||v.hidden||!b)return;
+ const v=$('mapview'),pins=$('pins'),b=pins&&pins.querySelector('.wp.sel');if(!v||v.hidden||!b)return;
  const vr=v.getBoundingClientRect(),br=b.getBoundingClientRect();if(!vr.height||!br.height)return;
- v.scrollTop=Math.max(0,v.scrollTop+(br.top+br.height/2)-(vr.top+vr.height*.44));
+ const old=v.scrollTop,maxSt=Math.max(0,v.scrollHeight-v.clientHeight),lim=vr.top+WM_SAFE_TOP;
+ let st=Math.min(maxSt,Math.max(0,old+(br.top+br.height/2)-(vr.top+vr.height*.44)));
+ if(pins)for(let pass=0;pass<3;pass++){
+  let cut=0;
+  for(const n of pins.querySelectorAll('.wp .nm')){
+   const r=n.getBoundingClientRect(),t=r.top-(st-old),bm=r.bottom-(st-old);
+   if(Math.min(bm,lim)-Math.max(t,vr.top)>10)cut=Math.max(cut,lim-t);
+  }
+  if(!cut)break;st=Math.max(0,st-cut);
+ }
+ v.scrollTop=st;
 }
 // ---------- 스토리 배경(에셋) ----------
 function storyBg(k){const img=IMG['story_'+k];if(!imgOk(img))return false;
