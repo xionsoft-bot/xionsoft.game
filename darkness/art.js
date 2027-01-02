@@ -175,102 +175,68 @@ function props(k,x,done){if(['cart','cage','vein'].includes(k))return mineProps(
  if(k==='camp'){L('M-24,2 L18,-8 M24,2 L-18,-8',INK,12);L('M-24,2 L18,-8 M24,2 L-18,-8','#5a3a24',7);flame(0,-6,done?.6:1.5)}
  if(k==='altar'){F('M-34,4 L-26,-10 L-26,-40 L26,-40 L26,-10 L34,4Z','#5d5054',3);Sd('M-34,4 L-26,-10 L-26,-40 L-6,-40 L-6,4Z');F('M-34,-40 H34 V-50 H-34Z','#75666a',3);F('M-9,-50 L-13,-104 L0,-122 L13,-104 L9,-50Z','#847477',3);Sd('M-9,-50 L-13,-104 L0,-122 L0,-50Z');F('M0,-100 l6,9 l-6,9 l-6,-9Z',done?'#2a1d20':'#c42a22',2);if(!done){flame(-24,-52,.35);flame(24,-52,.35)}}
  c.restore()}
-// ---------- 월드맵 (양피지)
-const DUN=[{x:.355,y:.775,n:'잊힌 납골당',k:'crypt'},{x:.385,y:.30,n:'썩은 숲',k:'wood'},{x:.25,y:.58,n:'붉은 광산',k:'mine'},{x:.16,y:.345,n:'가라앉은 항구',k:'port'},{x:.875,y:.175,n:'검은 성',k:'castle'},{x:.575,y:.36,n:'재의 종탑',k:'d5'},{x:.775,y:.665,n:'피의 회랑',k:'d6'}];
-// 던전 진행 순서 ①→⑤: 납골당(0) → 광산(2) → 항구(3) → 썩은 숲(1) → 검은 성(4)
-const DSTEP=[1,4,2,3,7,5,6];
-function worldMapOld(W,H,lock,won){const r=rng(4242);c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,'#d6c49c');g.addColorStop(.65,'#b99f72');g.addColorStop(1,'#43281c');c.fillStyle=g;c.fillRect(0,0,W,H);
- for(let i=0;i<90;i++){c.fillStyle=`rgba(70,35,15,${r()*.09})`;c.beginPath();c.ellipse(r()*W,r()*H,r()*46,r()*28,r()*3,0,7);c.fill()}
- const X=x=>x*W,Y=y=>y*H,s=Math.min(1.5,Math.max(.8,Math.min(W/390,H/480)));
- // 바다
- c.beginPath();c.moveTo(W,Y(.28));c.bezierCurveTo(X(.86),Y(.32),X(.95),Y(.42),X(.87),Y(.47));c.bezierCurveTo(X(.8),Y(.53),X(.98),Y(.56),W,Y(.62));c.closePath();c.fillStyle='#5a4a3e';c.fill();c.lineWidth=3;c.strokeStyle='#2a1614';c.stroke();
- for(let i=1;i<5;i++){c.lineWidth=1;c.strokeStyle='rgba(225,205,165,.5)';c.beginPath();c.moveTo(W-i*4-20,Y(.34+i*.05));c.quadraticCurveTo(W-12,Y(.33+i*.05),W,Y(.34+i*.05));c.stroke()}
- // 강
- c.beginPath();c.moveTo(X(.45),Y(.2));c.bezierCurveTo(X(.35),Y(.36),X(.62),Y(.42),X(.5),Y(.54));c.bezierCurveTo(X(.42),Y(.64),X(.44),Y(.76),X(.36),H);c.lineWidth=9*s;c.strokeStyle='#2a1614';c.stroke();c.lineWidth=5*s;c.strokeStyle='#8d7a5e';c.stroke();
- const near=(x,y,d)=>DUN.some(q=>Math.hypot(X(q.x)-x,Y(q.y)-y)<d*s)||Math.hypot(X(.5)-x,Y(.88)-y)<46*s;
- const mt=(x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);F('M-26,10 L-9,-24 L-3,-16 L6,-36 L30,10Z','#a58c65',2.4);Sd('M6,-36 L30,10 L10,10 L12,-4 L4,-12Z','#3a221b');L('M-9,-24 L-12,-6 M-18,2 l3,-8 M-3,-16 l0,14','#3a221b',1.4);c.restore()};
- const tr=(x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);L('M0,8 L0,-14 M0,-3 L-8,-12 M0,-7 L7,-16 M-4,-8 L-9,-7 M4,-12 L9,-10','#2a1614',2.2);c.restore()};
- const M=[];for(let i=0;i<60;i++){const x=r()*W,y=Y(.05+r()*.36);if(!near(x,y,54)&&x<W*.86&&Math.abs(x-X(.46))>22)M.push([x,y])}M.sort((a,b)=>a[1]-b[1]).forEach(m=>mt(...m,s*(.55+r()*.4)));
- for(let i=0;i<110;i++){const x=X(.52+r()*.48),y=Y(.6+r()*.38);if(!near(x,y,46)&&x>X(.58))tr(x,y,s*(.6+r()*.5))}for(let i=0;i<22;i++){const x=X(r()*.42),y=Y(.72+r()*.26);if(!near(x,y,46))tr(x,y,s*(.5+r()*.5))}
- // 길
- // (v1.2.0) 점선 길 제거 — 지도 그림 자체의 돌길을 사용
- const ico={crypt(){F('M-26,14 L-26,-10 L0,-30 L26,-10 L26,14Z','#7d6a57',3);Sd('M-26,14 L-26,-10 L0,-30 L-6,-10 L-6,14Z');F('M-10,14 L-10,-2 Q0,-13 10,-2 L10,14Z','#0a0506',2);c.save();c.translate(0,-12);c.scale(.5,.5);skullF();c.restore();F('M-34,16 l0,-13 l5,-4 l5,4 l0,13Z','#8d7a66',2);F('M25,16 l0,-11 l5,-4 l5,4 l0,11Z','#8d7a66',2)},
- wood(){for(const[x,k]of[[-18,1],[16,.95],[0,1.35]]){c.save();c.translate(x,12);c.scale(k,k);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26 M-6,-14 L-14,-13 M6,-20 L14,-19',INK,5);L('M0,4 Q3,-12 0,-26 M1,-8 L-12,-20 M0,-14 L11,-26','#5f4a38',2);c.restore()}},
- mine(){F('M-32,14 L-16,-20 L-4,-12 L10,-32 L34,14Z','#7a4034',3);Sd('M10,-32 L34,14 L16,14Z');F('M-13,14 L-11,-6 L11,-6 L13,14Z','#0a0506',2);L('M-13,14 L-11,-7 L12,-7 L14,14','#5a3a24',4)},
- port(){F('M-30,8 L26,2 L20,16 L-20,18Z','#5a3a24',3);L('M-4,6 L4,-30 M-10,-14 L16,-20',INK,4);F('M2,-26 Q20,-20 14,0 L0,-4Z','#a89573',2.4)},
- castle(){F('M-30,14 V-14 H-24 V-8 H-18 V-14 H-12 V-24 L-6,-40 L0,-24 V-14 H6 V-30 L13,-48 L20,-30 V-10 H30 V14Z','#30232a',3);F('M-6,14 V2 Q0,-6 6,2 V14Z','#0a0506',1.5);Sd('M12,-26 h3 v6 h-3Z M-7,-20 h3 v5 h-3Z','#c42a22')},
- d5(){F('M-14,14 L-12,-16 L-10,-34 L-4,-46 L2,-34 L4,-16 L8,14Z','#4a4e55',3);F('M-10,-6 Q0,-14 10,-6 L8,2 Q0,-4 -8,2Z','#8a6a3a',2.6);F('M-4,14 V4 Q0,-1 4,4 V14Z','#0a0506',1.5)},
- d6(){F('M-24,14 V-6 Q-24,-32 0,-36 Q24,-32 24,-6 V14Z','#3a2a2e',3);F('M-14,14 V-4 Q-14,-20 0,-22 Q14,-20 14,-4 V14Z','#7a1a1a',2);F('M-3,16 L3,16 L1,-10 L-10,-26 L-6,-30 L4,-16 L12,-28 L16,-24 L5,-8Z','#b9bfc7',2.2)}};
- DUN.forEach((d,i)=>{c.save();c.translate(X(d.x),Y(d.y)-10);c.scale(s,s);c.globalAlpha=lock(i)?.8:1;ico[d.k]();c.globalAlpha=1;if(lock(i)){c.translate(22,8);F('M-8,-6 H8 V8 H-8Z','#9a7a3a',2.4);L('M-4,-6 V-10 Q0,-15 4,-10 V-6',INK,3)}else if(won(i))F('M16,-34 L36,-30 L30,-23 L36,-16 L17,-18Z','#b3211c',2.4);c.restore()});
- c.save();c.translate(X(.5),Y(.88));c.scale(s,s);for(const[x,y]of[[-16,2],[14,4],[-1,-6]]){c.save();c.translate(x,y);F('M-9,8 V-3 L0,-12 L9,-3 V8Z','#9a8260',2.2);Sd('M0,-12 L9,-3 V8 H1Z');F('M-2,8 V1 H3 V8Z','#c4571f',1);c.restore()}c.font='800 15px Hahmlet,serif';c.textAlign='center';c.fillStyle='#2a1614';c.lineWidth=4;c.strokeStyle='#d0bc92';c.strokeText('마을',0,28);c.fillText('마을',0,28);c.restore();c.restore()}
-
-// ---------- 월드맵 (12구역 고딕 양피지 판화 지도 + 봉인 인장 핀) ----------
-const VIL_X=.128,VIL_Y=.815;
-// 화면 비율에 맞춘 지도판 배치: 세로 화면은 좌측 6구역(마을+던전5)만 크게, 가로 화면은 12구역 전체 지도를 보여 준다.
-function wmLayout(W,H){
- const img=IMG['map'],nw=(img&&img.naturalWidth)||1280,nh=(img&&img.naturalHeight)||720;
- const portrait=W/H<1.3;
- const cr=portrait?{x0:.006,y0:.02,x1:.994,y1:.995}:{x0:0,y0:0,x1:1,y1:1};
- const topPad=40,botPad=6,availW=W,availH=Math.max(80,H-topPad-botPad);
- const cw=(cr.x1-cr.x0)*nw,ch=(cr.y1-cr.y0)*nh;
- const s=Math.min(availW/cw,availH/ch),dw=cw*s,dh=ch*s;
- const visX=(W-dw)/2,visY=topPad+(availH-dh)*(portrait?.42:.5);
- return {s,ox:visX-cr.x0*nw*s,oy:visY-cr.y0*nh*s,nw,nh,visX,visY,dw,dh,portrait};
+// ---------- 월드맵 (세로형 고딕 양피지 지도 · 길(SVG) + 봉인 핀) ----------
+// 지도 이미지(bg_worldmap.jpg, 756×1344) 위의 8개 거점 좌표(0~1). DUN 순서는 DG 인덱스와 같다.
+// [0]잊힌 납골당 [1]썩은 숲 [2]붉은 광산 [3]가라앉은 항구 [4]검은 성 [5]재의 종탑 [6]피의 회랑
+const DUN=[{x:.700,y:.757,n:'잊힌 납골당',k:'crypt'},{x:.295,y:.458,n:'썩은 숲',k:'wood'},{x:.330,y:.678,n:'붉은 광산',k:'mine'},{x:.660,y:.572,n:'가라앉은 항구',k:'port'},{x:.500,y:.140,n:'검은 성',k:'castle'},{x:.705,y:.328,n:'재의 종탑',k:'d5'},{x:.295,y:.292,n:'피의 회랑',k:'d6'}];
+const VIL_X=.335,VIL_Y=.895;
+// 진행 순서: 마을(-1) → 납골당(0) → 광산(2) → 항구(3) → 썩은 숲(1) → 재의 종탑(5) → 피의 회랑(6) → 검은 성(4)
+const MAP_CHAIN=[-1,0,2,3,1,5,6,4];
+// 구간별 길 제어점(정규화 좌표) — 지도에 그려진 구불구불한 돌길을 따라 마을에서 검은 성까지 이어진다.
+const WM_SEG=[
+ [[.335,.895],[.43,.912],[.52,.928],[.585,.912],[.635,.878],[.62,.845],[.588,.825],[.60,.808],[.617,.802],[.66,.785],[.700,.757]],
+ [[.617,.802],[.59,.782],[.562,.752],[.553,.722],[.505,.722],[.445,.716],[.395,.71],[.355,.70],[.330,.678]],
+ [[.330,.678],[.36,.655],[.375,.636],[.43,.628],[.49,.622],[.55,.616],[.59,.607],[.625,.593],[.655,.58],[.660,.572]],
+ [[.660,.572],[.625,.555],[.595,.538],[.55,.522],[.49,.52],[.43,.527],[.37,.534],[.32,.53],[.295,.505],[.295,.458]],
+ [[.295,.458],[.36,.45],[.43,.452],[.49,.446],[.545,.438],[.59,.43],[.62,.418],[.648,.403],[.672,.392],[.69,.37],[.705,.328]],
+ [[.705,.328],[.696,.352],[.665,.35],[.635,.34],[.59,.332],[.53,.326],[.47,.32],[.42,.323],[.375,.328],[.33,.318],[.295,.292]],
+ [[.295,.292],[.33,.31],[.365,.318],[.39,.30],[.405,.28],[.43,.266],[.475,.257],[.51,.245],[.50,.232],[.46,.222],[.415,.213],[.41,.204],[.45,.197],[.49,.187],[.475,.176],[.46,.163],[.50,.140]]
+];
+const WM_VB=[756,1344];
+function wmD(pts){
+ const P=pts.map(p=>[p[0]*WM_VB[0],p[1]*WM_VB[1]]);
+ let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
+ for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],cc=P[i+1],e=P[Math.min(P.length-1,i+2)];
+  const c1=[b[0]+(cc[0]-a[0])/6,b[1]+(cc[1]-a[1])/6],c2=[cc[0]-(e[0]-b[0])/6,cc[1]-(e[1]-b[1])/6];
+  d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${cc[0].toFixed(1)} ${cc[1].toFixed(1)}`}
+ return d}
+// 핀 메달리온 안의 판화 문양(48×48)
+const WM_ICO={
+ vil:'<path d="M24 5c3.4 7 11 11 10 21-1 8-5.4 12.6-10 15-4.8-2.4-9.8-6.8-9.8-14 0-3 1.4-5.4 3.2-7.8.4 2.4 1.6 3.6 2.8 4.4C20 17 21 11 24 5Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 29c1.8 2.4 3.2 4 2.8 6.8-.4 2.6-1.6 4-2.8 4.8-1.4-.8-2.6-2.2-3-4.8-.4-2.8 1.2-4.4 3-6.8Z" fill="#2a1008"/><path d="M11 42.5h26" stroke="#0a0506" stroke-width="4.6" stroke-linecap="round"/><path d="M11 42.5h26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ crypt:'<path d="M9 42V22c0-8.6 6.4-15 15-15s15 6.4 15 15v20Z" fill="currentColor" stroke="#0a0506" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 13v13M18 19h12" stroke="#0a0506" stroke-width="3.2" stroke-linecap="round"/><path d="M19 42V32c0-3 2.2-5 5-5s5 2 5 5v10Z" fill="#0a0506"/>',
+ mine:'<path d="M4 42 18 17l6 8 5-13 14 30Z" fill="currentColor" stroke="#0a0506" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 42V32c0-4.4 3-8 7-8s7 3.6 7 8v10Z" fill="#0a0506"/><path d="M27 42l2-11 3 2 2-6 4 15Z" fill="#c42a22" stroke="#0a0506" stroke-width="2" stroke-linejoin="round"/>',
+ port:'<path d="M7 33h34l-5.4 8.4H13Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 7v26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M26 10 39 27H26Z" fill="currentColor" stroke="#0a0506" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 44q6-3.6 12 0t12 0 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+ wood:'<path d="M24 43V27M24 31l-9-9M24 27l10-10M17 25l-4-8M31 23l4-8M24 37l-8 6M24 36l8 5M29 17l-2-7M19 20l-3-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+ d5:'<path d="M13 24c0-7 4-12 11-12s11 5 11 12c0 5 .8 8 4 11H9c3.2-3 4-6 4-11Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 12v24" stroke="#0a0506" stroke-width="1.8" opacity=".55"/><circle cx="24" cy="39.5" r="3.6" fill="currentColor" stroke="#0a0506" stroke-width="2.2"/>',
+ d6:'<path d="M9 43V21c0-8 6.4-13.6 15-13.6S39 13 39 21v22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M24 10l4.4 6-2 13.6-2.4 3-2.4-3-2-13.6Z" fill="currentColor" stroke="#0a0506" stroke-width="2.2" stroke-linejoin="round"/><path d="M15.6 34h16.8M24 33.6V44" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
+ castle:'<path d="M6 43V20l5-2v-7l5 3V9l4 5 4-8 4 8 4-5v5l5-3v7l5 2v23Z" fill="currentColor" stroke="#0a0506" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 43V34c0-3 2.2-5 5-5s5 2 5 5v9Z" fill="#0a0506"/><path d="M13 30h3v5h-3ZM32 30h3v5h-3Z" fill="#b3211c"/>'
+};
+const WM_FLAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V2" stroke="#0a0506" stroke-width="3.6" stroke-linecap="round"/><path d="M5 22V2" stroke="#e2d6bd" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 3.5 20 6.5l-4.5 4.5L20 15.5 5.5 14Z" fill="#c42a22" stroke="#0a0506" stroke-width="2" stroke-linejoin="round"/></svg>';
+const WM_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#d8c7a4" stroke-width="2.4"/><rect x="4.5" y="10.5" width="15" height="11" rx="2" fill="#5d5044" stroke="#0a0506" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.9" fill="#0a0506"/><path d="M12 16.4v3" stroke="#0a0506" stroke-width="2" stroke-linecap="round"/></svg>';
+let wmScroll=0;
+// 지도 위 길(정복=황금/붉은 실선, 도전 가능=맥동하는 밝은 황금/주홍, 잠김=흐린 먹선 점선)과 거점 핀을 그린다. 숫자 없음.
+function wmBuild(lock,won,sel){
+ const svg=$('mapsvg'),pins=$('pins');if(!svg||!pins)return;
+ let s='';
+ WM_SEG.forEach((pts,j)=>{
+  const to=MAP_CHAIN[j+1],d=wmD(pts),st=won(to)?'done':!lock(to)?'open':'lock';
+  if(st==='lock')s+=`<path class="wm-l" d="${d}"/><path class="wm-p st-lock" d="${d}"/>`;
+  else{s+=`<path class="wm-u" d="${d}"/><path class="wm-p st-${st}" d="${d}"/>`;if(st==='open')s+=`<path class="wm-f" d="${d}"/>`}
+ });
+ svg.innerHTML=s;
+ let h=`<button class="wp vil" data-i="t" style="left:${VIL_X*100}%;top:${VIL_Y*100}%" aria-label="재의 마을 — 마을로 이동"><span class="seal"><svg viewBox="0 0 48 48" aria-hidden="true">${WM_ICO.vil}</svg></span><span class="nm">재의 마을</span></button>`;
+ DUN.forEach((q,i)=>{
+  const lk=lock(i),wn=!lk&&won(i),on=i===sel;
+  h+=`<button class="wp ${lk?'lk':wn?'wn':'op'}${on?' sel':''}" data-i="${i}" style="left:${q.x*100}%;top:${q.y*100}%" aria-label="${q.n}${lk?' — 봉인됨':wn?' — 정복 완료':' — 도전 가능'}"><span class="seal"><svg viewBox="0 0 48 48" aria-hidden="true">${WM_ICO[q.k]}</svg>${wn?'<i class="flag">'+WM_FLAG+'</i>':lk?'<i class="lock">'+WM_LOCK+'</i>':''}</span><span class="nm">${q.n}</span></button>`;
+ });
+ pins.innerHTML=h;
 }
-const wmPt=(x,y,ML)=>[ML.ox+x*ML.nw*ML.s,ML.oy+y*ML.nh*ML.s];
-const wmPinR=ML=>Math.max(12,ML.dw*.035);
-// 핀: 놋쇠 테두리 봉인 인장(번호·자물쇠·모닥불) — 지도 그림의 건물을 가리지 않고 그 위에 얹는다.
-function wmSeal(cx,cy,r,o){
- c.save();
- if(o.on&&!o.lk){const g=c.createRadialGradient(cx,cy,r*.4,cx,cy,r*2.3);g.addColorStop(0,'rgba(214,72,50,.5)');g.addColorStop(1,'rgba(214,72,50,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*2.3,0,7);c.fill()}
- c.beginPath();c.arc(cx,cy+r*.2,r,0,7);c.fillStyle='rgba(5,3,4,.62)';c.fill();
- c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle=o.lk?'#2a2224':o.vil?'#33261a':'#3b1b16';c.fill();
- c.lineWidth=Math.max(2.4,r*.24);c.strokeStyle='#0a0506';c.stroke();
- c.beginPath();c.arc(cx,cy,r*.72,0,7);c.lineWidth=Math.max(1.2,r*.11);c.strokeStyle=o.lk?'#7a6857':'#d9a23c';c.stroke();
- if(o.vil){
-  c.beginPath();c.moveTo(cx,cy-r*.44);c.quadraticCurveTo(cx+r*.46,cy-r*.02,cx+r*.22,cy+r*.4);c.quadraticCurveTo(cx,cy+r*.52,cx-r*.26,cy+r*.36);c.quadraticCurveTo(cx-r*.46,cy-r*.02,cx,cy-r*.44);c.closePath();c.fillStyle='#e8842c';c.fill();c.lineWidth=Math.max(1.2,r*.1);c.strokeStyle='#0a0506';c.stroke();
-  c.beginPath();c.moveTo(cx,cy-r*.08);c.quadraticCurveTo(cx+r*.2,cy+r*.12,cx,cy+r*.34);c.quadraticCurveTo(cx-r*.2,cy+r*.12,cx,cy-r*.08);c.closePath();c.fillStyle='#ffe08a';c.fill();
- }else if(o.lk){
-  const k=r*.72;c.translate(cx,cy);c.scale(k,k);
-  c.lineWidth=.3;c.strokeStyle='#b7a488';c.beginPath();c.arc(0,-.04,.4,Math.PI,0);c.stroke();
-  c.fillStyle='#6a5c4e';c.strokeStyle='#0a0506';c.lineWidth=.16;c.beginPath();c.rect(-.58,-.04,1.16,1.0);c.fill();c.stroke();
-  c.fillStyle='#0a0506';c.beginPath();c.arc(0,.34,.17,0,7);c.fill();c.fillRect(-.08,.36,.16,.42);
- }else{
-  c.font=`800 ${Math.round(r*1.22)}px Hahmlet,serif`;c.textAlign='center';c.textBaseline='middle';
-  c.lineWidth=Math.max(2,r*.26);c.lineJoin='round';c.strokeStyle='#0a0506';c.strokeText(String(o.num),cx,cy+r*.05);
-  c.fillStyle=o.on?'#ffe2a6':'#ecd9b0';c.fillText(String(o.num),cx,cy+r*.05);
- }
- if(o.won&&!o.lk){const fk=Math.min(1.5,r/14);c.translate(cx+r*.72,cy-r*.95);c.scale(fk,fk);L('M0,-2 V24',INK,3.6);F('M0,0 L17,3 L12,7 L17,12 L0,11Z','#b3211c',2.2)}
- c.restore();
-}
-function worldMap(W,H,lock,won){
- const img=IMG['map'];
- if(!imgOk(img))return worldMapOld(W,H,lock,won);
- const ML=wmLayout(W,H);
- c.save();
- c.fillStyle='#0a0708';c.fillRect(0,0,W,H);
- c.drawImage(img,ML.ox,ML.oy,ML.nw*ML.s,ML.nh*ML.s);
- c.strokeStyle='rgba(140,104,62,.5)';c.lineWidth=1.5;c.strokeRect(ML.visX+.75,ML.visY+.75,ML.dw-3,ML.dh-3);
- const sg=Math.max(46,ML.visY+30);let g=c.createLinearGradient(0,0,0,sg);g.addColorStop(0,'rgba(7,4,6,.9)');g.addColorStop(1,'rgba(7,4,6,0)');c.fillStyle=g;c.fillRect(0,0,W,sg);
- const r=wmPinR(ML);
- const vp=wmPt(VIL_X,VIL_Y,ML);wmSeal(vp[0],vp[1],r,{vil:true});
- DUN.forEach((d,i)=>{const p=wmPt(d.x,d.y,ML);wmSeal(p[0],p[1],r,{num:DSTEP[i],lk:lock(i),won:won(i),on:i===sel})});
- c.font='800 15px Hahmlet,serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
- c.lineWidth=4.5;c.strokeStyle='rgba(10,5,6,.92)';c.strokeText('재의 마을',vp[0],vp[1]+r+19);c.fillStyle='#d9cbae';c.fillText('재의 마을',vp[0],vp[1]+r+19);
- c.restore();
-}
-// 선택 노드 문장(맥동) — mapCv 위에 매 프레임
-function worldMapPulse(W,H){
- if(!imgOk(IMG['map'])||sel<0||locked(sel))return;
- const ML=wmLayout(W,H),d=DUN[sel],p=wmPt(d.x,d.y,ML),cx=p[0],cy=p[1],r=wmPinR(ML);
- const pr=r+6+Math.sin(GT*.005)*2.0;
- c.save();
- c.lineWidth=5.6;c.strokeStyle='rgba(8,4,5,.85)';c.beginPath();c.arc(cx,cy,pr,0,7);c.stroke();
- c.lineWidth=2.6;c.strokeStyle='#e2573f';c.beginPath();c.arc(cx,cy,pr,0,7);c.stroke();
- for(let k=0;k<12;k++){const a=k/12*PI*2+GT*.0007,r0=pr,r1=pr+(k%2?6:3.5)*Math.max(.85,r/14);
-  c.beginPath();c.moveTo(cx+Math.cos(a-.1)*r0,cy+Math.sin(a-.1)*r0);c.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a+.1)*r0,cy+Math.sin(a+.1)*r0);c.closePath();
-  c.fillStyle=k%2?'#d0362c':'#e2d6bd';c.fill();c.lineWidth=1.8;c.strokeStyle='#0a0506';c.lineJoin='miter';c.stroke()}
- c.restore();
+// 월드맵에 들어올 때(wmScroll=1) 선택된 거점이 화면 가운데 오도록 세로 스크롤을 잡는다.
+function wmReveal(){
+ if(!wmScroll)return;wmScroll=0;
+ const v=$('mapview'),b=$('pins')&&$('pins').querySelector('.wp.sel');if(!v||v.hidden||!b)return;
+ const vr=v.getBoundingClientRect(),br=b.getBoundingClientRect();if(!vr.height||!br.height)return;
+ v.scrollTop=Math.max(0,v.scrollTop+(br.top+br.height/2)-(vr.top+vr.height*.44));
 }
 // ---------- 스토리 배경(에셋) ----------
 function storyBg(k){const img=IMG['story_'+k];if(!imgOk(img))return false;
@@ -365,7 +331,7 @@ for(const k in SPR_DATA){const i=new Image();i.src=SPR_DATA[k];IMG[k]=i}
 for(const k in V150_IMG){if(k.startsWith('img_bg_'))continue;const i=new Image();i.src=V150_IMG[k];IMG[k]=i}
 {const i=new Image();i.src=V150_IMG.img_bg_d5;IMG['bg_d5']=i}
 {const i=new Image();i.src=V150_IMG.img_bg_d6;IMG['bg_d6']=i}
-{const i=new Image();i.src=ASSET_DIR+'bg_worldmap.jpg';IMG['map']=i}
+{const mi=document.getElementById('mapimg');if(mi)IMG['map']=mi}
 const imgOk=i=>!!(i&&i.complete&&i.naturalWidth>0);
 const bgOk=k=>imgOk(IMG['bg_'+k]);
 const TOWN_SKY='#131419';
